@@ -51,22 +51,29 @@ class NfcHandlerActivity : ComponentActivity() {
     }
 
     private fun handleValidTag() {
-        if (!isServiceRunning(this, AppMonitoringService::class.java)) {
+        // A session the OS killed mid-way still counts as active, so the scan stops it
+        // instead of starting a new one (which also reset breaks and attempt counts)
+        if (!isSessionActive(this)) {
             startMonitoringService(this)
             Toast.makeText(this, "Monitoring started.", Toast.LENGTH_SHORT).show()
             return
         }
+        val serviceAlive = isServiceRunning(this, AppMonitoringService::class.java)
 
         val strictMode = AppSettings.prefs(this).getBoolean(AppSettings.KEY_STRICT_MODE, false)
         val blockedPackage = AppForeground.blockedPackage
         when {
             !strictMode -> stopSession()
             // Scanning on a block screen grants a timed unlock for that app only
-            AppForeground.isBlockingVisible() && blockedPackage != null ->
+            AppForeground.isBlockingVisible() && blockedPackage != null -> {
+                if (!serviceAlive) startMonitoringService(this)
                 grantTemporaryUnlock(blockedPackage)
+            }
             // Stopping the whole session requires TapBlok itself to be open
             AppForeground.isMainVisible() -> stopSession()
             else -> {
+                // The session stays on, so bring a killed service back now
+                if (!serviceAlive) startMonitoringService(this)
                 Toast.makeText(this, "Strict mode: open TapBlok, then scan again to stop.", Toast.LENGTH_LONG).show()
                 showStrictModeNotification()
             }
@@ -74,7 +81,7 @@ class NfcHandlerActivity : ComponentActivity() {
     }
 
     private fun stopSession() {
-        stopService(Intent(this, AppMonitoringService::class.java))
+        stopMonitoringSession(this)
         Toast.makeText(this, "Monitoring stopped.", Toast.LENGTH_SHORT).show()
     }
 

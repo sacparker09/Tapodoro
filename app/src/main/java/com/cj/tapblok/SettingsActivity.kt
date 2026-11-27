@@ -28,6 +28,7 @@ object AppSettings {
     const val KEY_OVERRIDE_SECONDS = "override_seconds"
     const val KEY_BREAKS_ALLOWED = "breaks_allowed"
     const val KEY_STRICT_MODE = "strict_mode_enabled"
+    const val KEY_MONITORING_ACTIVE = "monitoring_active"
     const val KEY_UNLOCK_MINUTES = "strict_unlock_minutes"
     const val KEY_QR_TOKEN = "qr_token"
     const val KEY_EXTERNAL_AUTOMATION = "external_automation_enabled"
@@ -38,7 +39,7 @@ object AppSettings {
     // Bit 0 = Monday … bit 6 = Sunday
     const val KEY_SCHEDULE_DAYS = "schedule_days"
 
-    const val DEFAULT_OVERRIDE_SECONDS = 90
+    const val DEFAULT_OVERRIDE_SECONDS = 30
     const val DEFAULT_BREAKS_ALLOWED = 3
     const val DEFAULT_UNLOCK_MINUTES = 5
     const val DEFAULT_START_MINUTES = 22 * 60

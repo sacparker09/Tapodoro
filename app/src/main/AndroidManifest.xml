@@ -54,9 +54,15 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+        <!-- Own empty-affinity task so a scan from another app doesn't bring TapBlok's
+             main task to the front (which left the user in TapBlok after each scan) -->
         <activity
             android:name=".NfcHandlerActivity"
             android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />

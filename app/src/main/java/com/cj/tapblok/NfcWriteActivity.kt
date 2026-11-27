@@ -7,6 +7,7 @@ import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.Ndef
+import android.nfc.tech.NdefFormatable
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -34,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cj.tapblok.ui.theme.TapBlokTheme
-import java.io.IOException
 
 class NfcWriteActivity : ComponentActivity() {
 
@@ -121,8 +121,9 @@ class NfcWriteActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val tag: Tag? = intent.getParcelableExtraCompat<Tag>(NfcAdapter.EXTRA_TAG)
-        if (tag != null && ndefMessage != null) {
-            writeNdefMessageToTag(ndefMessage!!, tag)
+        val message = ndefMessage
+        // Only leave the screen on success, so a failed write can be retried
+        if (tag != null && message != null && writeNdefMessageToTag(message, tag)) {
             finish()
         }
     }
@@ -130,29 +131,59 @@ class NfcWriteActivity : ComponentActivity() {
     private fun createNdefMessage(payload: String): NdefMessage {
         val mimeType = NFC_MIME_TYPE
         val mimeRecord = NdefRecord.createMime(mimeType, payload.toByteArray(Charsets.UTF_8))
-        return NdefMessage(arrayOf(mimeRecord))
+        // Android Application Record: makes Android route the tag to TapBlok even if another
+        // app claims the MIME type. It must stay after the MIME record, which drives
+        // NDEF_DISCOVERED dispatch and is what NfcHandlerActivity checks (records[0])
+        val appRecord = NdefRecord.createApplicationRecord(packageName)
+        return NdefMessage(arrayOf(mimeRecord, appRecord))
     }
 
-    private fun writeNdefMessageToTag(message: NdefMessage, tag: Tag) {
-        val ndef = Ndef.get(tag)
-        ndef?.use {
-            try {
-                it.connect()
-                val messageBytes = message.toByteArray()
-                if (it.maxSize < messageBytes.size) {
-                    Toast.makeText(this, "Tag is too small!", Toast.LENGTH_SHORT).show()
-                    return
+    /** Returns true when the tag now holds [message]; shows a toast explaining any failure. */
+    private fun writeNdefMessageToTag(message: NdefMessage, tag: Tag): Boolean {
+        Ndef.get(tag)?.let { return writeToNdefTag(it, message) }
+        // New blank tags usually aren't NDEF-formatted yet, so Ndef.get() returns null
+        // for them; format them and write in one step
+        NdefFormatable.get(tag)?.let { return formatAndWrite(it, message) }
+
+        Log.w("NfcWriteActivity", "Tag supports neither Ndef nor NdefFormatable: ${tag.techList.joinToString()}")
+        showToast("This tag type isn't supported. Use an NTAG213/215/216 tag.")
+        return false
+    }
+
+    private fun writeToNdefTag(ndef: Ndef, message: NdefMessage): Boolean = try {
+        ndef.use {
+            it.connect()
+            when {
+                !it.isWritable -> { showToast("Tag is read-only!"); false }
+                it.maxSize < message.toByteArray().size -> { showToast("Tag is too small!"); false }
+                else -> {
+                    it.writeNdefMessage(message)
+                    showToast("Tag written successfully!")
+                    true
                 }
-                if (!it.isWritable) {
-                    Toast.makeText(this, "Tag is read-only!", Toast.LENGTH_SHORT).show()
-                    return
-                }
-                it.writeNdefMessage(message)
-                Toast.makeText(this, "Tag written successfully!", Toast.LENGTH_SHORT).show()
-            } catch (e: IOException) {
-                Log.e("NfcWriteActivity", "Error writing NFC tag", e)
-                Toast.makeText(this, "Failed to write tag.", Toast.LENGTH_SHORT).show()
             }
         }
+    } catch (e: Exception) {
+        // IOException (incl. TagLostException when the tag moves away), FormatException,
+        // or SecurityException if the tag object went stale
+        Log.e("NfcWriteActivity", "Error writing NFC tag", e)
+        showToast("Failed to write tag. Hold it still against the phone and try again.")
+        false
     }
+
+    private fun formatAndWrite(formatable: NdefFormatable, message: NdefMessage): Boolean = try {
+        formatable.use {
+            it.connect()
+            it.format(message)
+            showToast("Tag written successfully!")
+            true
+        }
+    } catch (e: Exception) {
+        Log.e("NfcWriteActivity", "Error formatting NFC tag", e)
+        showToast("Failed to format tag. Hold it still against the phone and try again.")
+        false
+    }
+
+    private fun showToast(text: String) =
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }

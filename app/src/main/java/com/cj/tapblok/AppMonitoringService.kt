@@ -43,6 +43,8 @@ class AppMonitoringService : Service() {
         const val ACTION_UNLOCK_APP = "com.cj.tapblok.ACTION_UNLOCK_APP"
         const val EXTRA_UNLOCK_PACKAGE = "com.cj.tapblok.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
+        // Shared with cancelPendingServiceRestart so a stop can cancel a pending restart
+        const val RESTART_REQUEST_CODE = 1
         @Volatile var isRunning = false
     }
 
@@ -184,9 +186,9 @@ class AppMonitoringService : Service() {
             val restartIntent = Intent(applicationContext, AppMonitoringService::class.java)
             val flags = PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
             val pendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                PendingIntent.getForegroundService(this, 1, restartIntent, flags)
+                PendingIntent.getForegroundService(this, RESTART_REQUEST_CODE, restartIntent, flags)
             } else {
-                PendingIntent.getService(this, 1, restartIntent, flags)
+                PendingIntent.getService(this, RESTART_REQUEST_CODE, restartIntent, flags)
             }
             val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
             alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 1000, pendingIntent)

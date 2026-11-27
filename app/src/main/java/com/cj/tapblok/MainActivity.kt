@@ -76,6 +76,7 @@ fun MainScreen() {
     var canDrawOverlays by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var isServiceRunning by remember { mutableStateOf(isServiceRunning(context, AppMonitoringService::class.java)) }
     var blockedAppAttempts by remember { mutableStateOf(0) }
+    var nfcLaunchBlocked by remember { mutableStateOf(isNfcLaunchBlocked(context)) }
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -157,6 +158,7 @@ fun MainScreen() {
                     isServiceRunning = true
                 }
                 blockedAppAttempts = prefs.getInt("blocked_app_attempts", 0)
+                nfcLaunchBlocked = isNfcLaunchBlocked(context)
                 overrideEnabled = prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)
                 overrideSeconds = prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)
                 hasCameraPermission = ContextCompat.checkSelfPermission(
@@ -250,6 +252,31 @@ fun MainScreen() {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                    }
+                }
+
+                // Tag scans outside the app are silently dropped while this is off
+                if (nfcLaunchBlocked) {
+                    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "NFC tags can't open TapBlok",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                text = "Scanning your tag outside TapBlok won't work until you allow " +
+                                        "\"Launch via NFC\" for TapBlok.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = { openNfcLaunchSettings(context) }) {
+                                Text("Open Settings")
+                            }
                         }
                     }
                 }
