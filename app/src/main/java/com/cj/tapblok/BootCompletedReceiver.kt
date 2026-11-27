@@ -20,6 +20,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 // Recompute alarms, and start blocking if we're inside a scheduled window
                 // whose start alarm was missed while the phone was off
                 ScheduleManager.reschedule(context, startIfInWindow = true)
+                // A break between focus sessions was pending when the phone went off
+                FocusRestart.restoreAfterBoot(context)
             }
         }
     }

@@ -46,6 +46,11 @@ object AppSettings {
     // Epoch millis; 0 = untimed (scheduled or automation sessions)
     const val KEY_SESSION_STARTED_AT = "session_started_at"
     const val KEY_SESSION_END_AT = "session_end_at"
+    // Length of the last timed session, reused when a break restarts focus
+    const val KEY_LAST_SESSION_MINUTES = "last_session_minutes"
+    // Epoch millis: when a between-sessions break ends, and when an in-session break ends
+    const val KEY_RESTART_AT = "focus_restart_at"
+    const val KEY_BREAK_END_AT = "break_end_at"
     val SESSION_LENGTH_OPTIONS = listOf(15, 30, 45, 60)
     const val DEFAULT_SESSION_MINUTES = 30
 

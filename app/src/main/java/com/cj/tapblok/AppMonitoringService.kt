@@ -8,7 +8,6 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.IBinder
 import android.provider.Settings
@@ -42,10 +41,8 @@ class AppMonitoringService : Service() {
     companion object {
         const val NOTIFICATION_ID = 1
         // 2 is NfcHandlerActivity's strict-mode notification
-        private const val SESSION_ENDED_NOTIFICATION_ID = 3
-        // Notification.EXTRA_REQUEST_PROMOTED_ONGOING (API 36); literal so it compiles
-        // against the compat library without new symbols
-        private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+        // 4 is FocusRestart's between-sessions break notification
+        const val SESSION_ENDED_NOTIFICATION_ID = 3
         const val CHANNEL_ID = "app_monitoring_channel"
         const val ACTION_START_BREAK = "com.cj.tapblok.ACTION_START_BREAK"
         const val ACTION_UNLOCK_APP = "com.cj.tapblok.ACTION_UNLOCK_APP"
@@ -136,6 +133,15 @@ class AppMonitoringService : Service() {
                     stopMonitoringSession(localContext)
                     showSessionEndedNotification()
                     vibrateSessionEnded(localContext)
+                    // Ask whether to take a break and lock again, or stop here
+                    try {
+                        startActivity(
+                            Intent(localContext, SessionEndActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (e: Exception) {
+                        Log.w("AppMonitoringService", "Could not show session end screen", e)
+                    }
                     break
                 }
 
@@ -191,7 +197,17 @@ class AppMonitoringService : Service() {
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-        if (endAt > 0) {
+        val breakEnd = breakEndAt(this)
+        if (breakEnd > 0) {
+            // During a break the pill counts down to when blocking resumes
+            builder.setContentTitle("Break")
+                .setContentText("Blocking resumes at ${formatClockTime(this, breakEnd)}.")
+                .setWhen(breakEnd)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+            requestLiveUpdate(builder)
+        } else if (endAt > 0) {
             // Live countdown in the notification header
             builder.setContentText("Blocking ends at ${formatClockTime(this, endAt)}.")
                 .setWhen(endAt)
@@ -201,9 +217,7 @@ class AppMonitoringService : Service() {
             // Android 16+ Live Update: asks the system to promote this countdown to the
             // status-bar chip, lock screen and always-on display. The system (and the user,
             // per app) decides; if refused it stays a normal ongoing notification.
-            if (Build.VERSION.SDK_INT >= 36) {
-                builder.addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
-            }
+            requestLiveUpdate(builder)
         } else {
             builder.setContentText("App monitoring and blocking is running.")
         }
@@ -243,15 +257,27 @@ class AppMonitoringService : Service() {
         Log.d("AppMonitoringService", "Break started.")
 
         val minutes = prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
+        prefs.edit { putLong(AppSettings.KEY_BREAK_END_AT, System.currentTimeMillis() + minutes * 60_000L) }
+        refreshNotification()
         breakTimer = object : CountDownTimer(minutes * 60_000L, 1000) {
             override fun onTick(millisUntilFinished: Long) {
             }
 
             override fun onFinish() {
                 isBreakActive = false
+                prefs.edit { remove(AppSettings.KEY_BREAK_END_AT) }
+                refreshNotification()
                 Log.d("AppMonitoringService", "Break finished.")
             }
         }.start()
+    }
+
+    private fun refreshNotification() {
+        try {
+            notificationManager().notify(NOTIFICATION_ID, buildNotification(sessionEndAt(this)))
+        } catch (e: SecurityException) {
+            // POST_NOTIFICATIONS not granted
+        }
     }
 
     override fun onDestroy() {
@@ -260,6 +286,7 @@ class AppMonitoringService : Service() {
         prefs.edit {
             putBoolean("monitoring_active", false)
             putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+            remove(AppSettings.KEY_BREAK_END_AT)
         }
         serviceScope.cancel()
         breakTimer?.cancel()

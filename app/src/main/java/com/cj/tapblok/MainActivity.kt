@@ -39,6 +39,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -94,6 +95,9 @@ fun MainScreen() {
     var sessionMinutes by rememberSaveable { mutableStateOf(AppSettings.DEFAULT_SESSION_MINUTES) }
     var endAt by remember { mutableStateOf(sessionEndAt(context)) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    // Between-sessions break (next session starts at restartAt) and in-session break end
+    var restartAt by remember { mutableStateOf(FocusRestart.restartAt(context)) }
+    var breakEnd by remember { mutableStateOf(breakEndAt(context)) }
 
     var holdProgress by remember { mutableStateOf(0f) }
     var isHolding by remember { mutableStateOf(false) }
@@ -175,6 +179,8 @@ fun MainScreen() {
                 blockedAppAttempts = prefs.getInt("blocked_app_attempts", 0)
                 endAt = sessionEndAt(context)
                 now = System.currentTimeMillis()
+                restartAt = FocusRestart.restartAt(context)
+                breakEnd = breakEndAt(context)
                 nfcLaunchBlocked = isNfcLaunchBlocked(context)
                 overrideEnabled = prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)
                 overrideSeconds = prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)
@@ -188,11 +194,14 @@ fun MainScreen() {
     }
 
     // Keep the remaining time current, and notice when the service ends the session itself
-    LaunchedEffect(isServiceRunning) {
-        while (isServiceRunning) {
+    // or a break restarts it
+    LaunchedEffect(isServiceRunning, restartAt > 0) {
+        while (isServiceRunning || restartAt > 0) {
             delay(1_000)
             now = System.currentTimeMillis()
             endAt = sessionEndAt(context)
+            breakEnd = breakEndAt(context)
+            restartAt = FocusRestart.restartAt(context)
             blockedAppAttempts = appPrefs.getInt("blocked_app_attempts", 0)
             isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java)
         }
@@ -230,10 +239,28 @@ fun MainScreen() {
             ) {
                 // Header
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "TapOut",
-                        style = MaterialTheme.typography.headlineLarge
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "TapOut",
+                            style = MaterialTheme.typography.headlineLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        // "Break m:ss" pill during an in-session break or between sessions
+                        val pillEnd = if (isServiceRunning) breakEnd else restartAt
+                        if (pillEnd > now) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ) {
+                                Text(
+                                    text = "Break ${formatCountdown(pillEnd - now)}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = "App blocking with real-world friction",
                         style = MaterialTheme.typography.bodyMedium,
@@ -276,12 +303,33 @@ fun MainScreen() {
                                 )
                             }
                         }
+                        val onBreakBetween = !isServiceRunning && restartAt > now
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = if (isServiceRunning) "Monitoring Active" else "Monitoring Inactive",
+                                text = when {
+                                    isServiceRunning && breakEnd > now -> "On a Break"
+                                    isServiceRunning -> "Monitoring Active"
+                                    onBreakBetween -> "On a Break"
+                                    else -> "Monitoring Inactive"
+                                },
                                 style = MaterialTheme.typography.titleMedium
                             )
-                            Text(
+                            if (onBreakBetween) {
+                                Text(
+                                    text = "Lock starts again at ${formatClockTime(context, restartAt)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                TextButton(
+                                    onClick = {
+                                        FocusRestart.cancel(context)
+                                        restartAt = 0L
+                                    },
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text("Don't restart")
+                                }
+                            } else Text(
                                 text = run {
                                     val timeLeft = if (isServiceRunning && endAt > 0) {
                                         val mins = ((endAt - now).coerceAtLeast(0) + 59_999) / 60_000

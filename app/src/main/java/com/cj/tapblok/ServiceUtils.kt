@@ -73,16 +73,20 @@ fun isSessionExpired(context: Context): Boolean {
 
 /** Starts a session that ends on its own after [minutes]. */
 fun startTimedSession(context: Context, minutes: Int) {
+    // Starting any session replaces a pending break restart
+    FocusRestart.cancel(context)
     val now = System.currentTimeMillis()
     AppSettings.prefs(context).edit()
         .putLong(AppSettings.KEY_SESSION_STARTED_AT, now)
         .putLong(AppSettings.KEY_SESSION_END_AT, now + minutes * 60_000L)
+        .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
         .apply()
     startMonitoringService(context)
 }
 
 /** Starts a session with no time limit (schedules and automation set their own end). */
 fun startUntimedSession(context: Context) {
+    FocusRestart.cancel(context)
     AppSettings.prefs(context).edit()
         .putLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
         .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
@@ -132,7 +136,29 @@ fun vibrateSessionEnded(context: Context) {
 fun setSessionLength(context: Context, minutes: Int) {
     val prefs = AppSettings.prefs(context)
     val startedAt = prefs.getLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
-    prefs.edit().putLong(AppSettings.KEY_SESSION_END_AT, startedAt + minutes * 60_000L).apply()
+    prefs.edit()
+        .putLong(AppSettings.KEY_SESSION_END_AT, startedAt + minutes * 60_000L)
+        .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
+        .apply()
+}
+
+/**
+ * Notification.EXTRA_REQUEST_PROMOTED_ONGOING (API 36): asks Android to show an ongoing
+ * countdown notification as a Live Update (status-bar pill, lock screen, always-on display).
+ * A literal so it compiles against the compat library.
+ */
+const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+
+fun requestLiveUpdate(builder: androidx.core.app.NotificationCompat.Builder) {
+    if (Build.VERSION.SDK_INT >= 36) {
+        builder.addExtras(android.os.Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+    }
+}
+
+/** Epoch millis when the in-session break ends, or 0 when no break is running. */
+fun breakEndAt(context: Context): Long {
+    val end = AppSettings.prefs(context).getLong(AppSettings.KEY_BREAK_END_AT, 0L)
+    return if (end > System.currentTimeMillis()) end else 0L
 }
 
 /** Ends a session whether or not the service process is currently alive. */
@@ -142,6 +168,7 @@ fun stopMonitoringSession(context: Context) {
     AppSettings.prefs(context).edit()
         .putBoolean(AppSettings.KEY_MONITORING_ACTIVE, false)
         .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        .remove(AppSettings.KEY_BREAK_END_AT)
         .apply()
     cancelPendingServiceRestart(context)
 }

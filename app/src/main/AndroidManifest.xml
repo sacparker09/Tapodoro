@@ -119,6 +119,16 @@
             android:taskAffinity=""
             android:theme="@style/Theme.TapBlok"
             tools:targetApi="o_mr1" />
+        <!-- "Focus time is over": pick a break before the next session, or don't restart -->
+        <activity
+            android:name=".SessionEndActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.TapBlok"
+            tools:targetApi="o_mr1" />
         <activity
             android:name=".OverlayAppsActivity"
             android:exported="false"
@@ -142,6 +152,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Monitors app usage to provide blocking functionality." />
         </service>
+
+        <!-- Break alarm (starts the next session) and the notification's Cancel action -->
+        <receiver
+            android:name=".FocusRestartReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".BootCompletedReceiver"
