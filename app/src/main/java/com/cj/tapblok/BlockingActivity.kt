@@ -291,7 +291,9 @@ fun BlockingScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Take a Break ($breaksRemaining remaining)")
+                    val breakMinutes = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                        .getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
+                    Text("Take a $breakMinutes-min Break ($breaksRemaining remaining)")
                 }
             }
         }

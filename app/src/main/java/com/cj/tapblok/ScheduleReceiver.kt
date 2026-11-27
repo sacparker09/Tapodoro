@@ -37,7 +37,7 @@ class ScheduleReceiver : BroadcastReceiver() {
             ACTION_SCHEDULE_START -> {
                 if (!isServiceRunning(context, AppMonitoringService::class.java)) {
                     Log.d("ScheduleReceiver", "Starting session (${if (fromAlarm) "schedule" else "automation"}).")
-                    startMonitoringService(context)
+                    startUntimedSession(context)
                 }
             }
             ACTION_SCHEDULE_STOP -> {

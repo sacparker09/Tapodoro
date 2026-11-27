@@ -2,6 +2,7 @@ package com.cj.tapblok
 
 import android.app.TimePickerDialog
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +28,7 @@ object AppSettings {
     const val KEY_OVERRIDE_ENABLED = "override_enabled"
     const val KEY_OVERRIDE_SECONDS = "override_seconds"
     const val KEY_BREAKS_ALLOWED = "breaks_allowed"
+    const val KEY_BREAK_MINUTES = "break_minutes"
     const val KEY_STRICT_MODE = "strict_mode_enabled"
     const val KEY_MONITORING_ACTIVE = "monitoring_active"
     const val KEY_UNLOCK_MINUTES = "strict_unlock_minutes"
@@ -38,9 +40,21 @@ object AppSettings {
     const val KEY_SCHEDULE_STOP_MINUTES = "schedule_stop_minutes"
     // Bit 0 = Monday … bit 6 = Sunday
     const val KEY_SCHEDULE_DAYS = "schedule_days"
+    const val KEY_OVERLAY_ENABLED = "overlay_enabled"
+    const val KEY_OVERLAY_APPS = "overlay_apps"
+
+    // Epoch millis; 0 = untimed (scheduled or automation sessions)
+    const val KEY_SESSION_STARTED_AT = "session_started_at"
+    const val KEY_SESSION_END_AT = "session_end_at"
+    val SESSION_LENGTH_OPTIONS = listOf(15, 30, 45, 60)
+    const val DEFAULT_SESSION_MINUTES = 30
+
+    const val OVERLAY_MAX_APPS = 6
+    const val OVERLAY_REAPPEAR_MS = 30_000L
 
     const val DEFAULT_OVERRIDE_SECONDS = 30
     const val DEFAULT_BREAKS_ALLOWED = 3
+    const val DEFAULT_BREAK_MINUTES = 5
     const val DEFAULT_UNLOCK_MINUTES = 5
     const val DEFAULT_START_MINUTES = 22 * 60
     const val DEFAULT_STOP_MINUTES = 7 * 60
@@ -91,12 +105,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var overrideEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)) }
     var overrideSeconds by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)) }
     var breaksAllowed by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED)) }
+    var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var externalAutomation by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_EXTERNAL_AUTOMATION, false)) }
     var scheduleEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_SCHEDULE_ENABLED, false)) }
     var startMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_START_MINUTES, AppSettings.DEFAULT_START_MINUTES)) }
     var stopEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_SCHEDULE_STOP_ENABLED, true)) }
     var stopMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_STOP_MINUTES, AppSettings.DEFAULT_STOP_MINUTES)) }
     var daysMask by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_DAYS, AppSettings.DEFAULT_DAYS_MASK)) }
+    var overlayEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERLAY_ENABLED, true)) }
+    var overlayAppCount by remember { mutableStateOf(prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size) }
 
     // All inputs lock while a session runs so settings can't be loosened mid-session
     val editable = !isServiceActive
@@ -219,6 +236,71 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     )
                 }
             }
+            if (breaksAllowed > 0) {
+                Text(
+                    text = "Break length",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1, 5, 10).forEach { minutes ->
+                        FilterChip(
+                            selected = breakMinutes == minutes,
+                            enabled = editable,
+                            onClick = {
+                                breakMinutes = minutes
+                                prefs.edit { putInt(AppSettings.KEY_BREAK_MINUTES, minutes) }
+                            },
+                            label = { Text("$minutes min") }
+                        )
+                    }
+                }
+            }
+        }
+
+        SettingsSection(title = "Lock Screen") {
+            SettingsSwitchRow(
+                label = "Cover the screen during a session",
+                caption = "A full-screen countdown covers everything except your allowed apps, " +
+                        "TapBlok, calls and the camera. The – button lifts it for 30 seconds.",
+                checked = overlayEnabled,
+                enabled = editable,
+                onCheckedChange = {
+                    overlayEnabled = it
+                    prefs.edit { putBoolean(AppSettings.KEY_OVERLAY_ENABLED, it) }
+                }
+            )
+            if (overlayEnabled) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = editable) {
+                            context.startActivity(Intent(context, OverlayAppsActivity::class.java))
+                        }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Allowed apps",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = if (overlayAppCount == 0) "None chosen"
+                               else "$overlayAppCount/${AppSettings.OVERLAY_MAX_APPS}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (editable) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    )
+                }
+                if (overlayAppCount == 0) {
+                    Text(
+                        text = "With no allowed apps, only TapBlok, calls and the camera can be used during a session.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
         SettingsSection(title = "Scheduled Blocking") {
@@ -319,6 +401,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 isServiceActive = isServiceRunning(context, AppMonitoringService::class.java)
+                overlayAppCount = prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

@@ -50,7 +50,7 @@ object ScheduleManager {
         if (currentWindowStart != null) {
             if (startIfInWindow && !isServiceRunning(context, AppMonitoringService::class.java)) {
                 Log.d(TAG, "Inside a scheduled window — starting session now.")
-                startMonitoringService(context)
+                startUntimedSession(context)
             }
             setAlarm(context, alarmManager, stopPi, currentWindowStart + windowMinutes * 60_000L)
         }

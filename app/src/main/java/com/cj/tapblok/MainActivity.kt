@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +89,10 @@ fun MainScreen() {
     var overrideEnabled by remember { mutableStateOf(appPrefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)) }
     var overrideSeconds by remember { mutableStateOf(appPrefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)) }
 
+    var sessionMinutes by rememberSaveable { mutableStateOf(AppSettings.DEFAULT_SESSION_MINUTES) }
+    var endAt by remember { mutableStateOf(sessionEndAt(context)) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+
     var holdProgress by remember { mutableStateOf(0f) }
     var isHolding by remember { mutableStateOf(false) }
 
@@ -127,9 +133,10 @@ fun MainScreen() {
                 Toast.makeText(context, "Monitoring stopped.", Toast.LENGTH_SHORT).show()
                 isServiceRunning = false
             } else {
-                startMonitoringService(context)
+                startTimedSession(context, sessionMinutes)
                 Toast.makeText(context, "Monitoring started.", Toast.LENGTH_SHORT).show()
                 isServiceRunning = true
+                endAt = sessionEndAt(context)
             }
         } else if (result.contents == QrCodeActivity.LEGACY_QR_CONTENT) {
             Toast.makeText(
@@ -149,6 +156,12 @@ fun MainScreen() {
                 canDrawOverlays = Settings.canDrawOverlays(context)
                 isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java)
                 val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                // A timed session whose end passed while the service was dead is over
+                if (!isServiceRunning && prefs.getBoolean("monitoring_active", false) &&
+                    isSessionExpired(context)
+                ) {
+                    stopMonitoringSession(context)
+                }
                 // If the OS killed the service mid-session (task swiped away, OEM task
                 // killer), monitoring_active is still true — resume the session silently
                 if (!isServiceRunning && prefs.getBoolean("monitoring_active", false) &&
@@ -158,6 +171,8 @@ fun MainScreen() {
                     isServiceRunning = true
                 }
                 blockedAppAttempts = prefs.getInt("blocked_app_attempts", 0)
+                endAt = sessionEndAt(context)
+                now = System.currentTimeMillis()
                 nfcLaunchBlocked = isNfcLaunchBlocked(context)
                 overrideEnabled = prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)
                 overrideSeconds = prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)
@@ -168,6 +183,17 @@ fun MainScreen() {
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    // Keep the remaining time current, and notice when the service ends the session itself
+    LaunchedEffect(isServiceRunning) {
+        while (isServiceRunning) {
+            delay(1_000)
+            now = System.currentTimeMillis()
+            endAt = sessionEndAt(context)
+            blockedAppAttempts = appPrefs.getInt("blocked_app_attempts", 0)
+            isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java)
+        }
     }
 
     LaunchedEffect(isHolding) {
@@ -243,11 +269,21 @@ fun MainScreen() {
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                text = when {
-                                    isServiceRunning && blockedAppAttempts > 0 ->
-                                        "$blockedAppAttempts blocked attempt${if (blockedAppAttempts != 1) "s" else ""} this session"
-                                    isServiceRunning -> "Session in progress"
-                                    else -> "Tap below to start a session"
+                                text = run {
+                                    val timeLeft = if (isServiceRunning && endAt > 0) {
+                                        val mins = ((endAt - now).coerceAtLeast(0) + 59_999) / 60_000
+                                        "Ends at ${formatClockTime(context, endAt)} · $mins min left"
+                                    } else null
+                                    val attempts = if (isServiceRunning && blockedAppAttempts > 0) {
+                                        "$blockedAppAttempts blocked attempt${if (blockedAppAttempts != 1) "s" else ""}"
+                                    } else null
+                                    when {
+                                        timeLeft != null && attempts != null -> "$timeLeft\n$attempts"
+                                        timeLeft != null -> timeLeft
+                                        attempts != null -> "$attempts this session"
+                                        isServiceRunning -> "Session in progress"
+                                        else -> "Tap below to start a session"
+                                    }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -283,10 +319,31 @@ fun MainScreen() {
 
                 // Primary action button — only shown when not monitoring
                 if (!isServiceRunning) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Session length",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppSettings.SESSION_LENGTH_OPTIONS.forEach { minutes ->
+                                FilterChip(
+                                    selected = sessionMinutes == minutes,
+                                    onClick = { sessionMinutes = minutes },
+                                    label = { Text("$minutes min") }
+                                )
+                            }
+                        }
+                    }
                     Button(
                         onClick = {
-                            startMonitoringService(context)
+                            startTimedSession(context, sessionMinutes)
                             isServiceRunning = true
+                            endAt = sessionEndAt(context)
+                            now = System.currentTimeMillis()
                         },
                         modifier = Modifier
                             .fillMaxWidth()

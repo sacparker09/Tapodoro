@@ -35,9 +35,13 @@ class AppMonitoringService : Service() {
     private var currentForegroundApp: String? = null
     // Strict mode: apps granted a timed unlock, package -> expiry epoch millis
     private val temporarilyUnlockedApps = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private lateinit var overlay: SessionCover
+    @Volatile private var notifiedEndAt = 0L
 
     companion object {
         const val NOTIFICATION_ID = 1
+        // 2 is NfcHandlerActivity's strict-mode notification
+        private const val SESSION_ENDED_NOTIFICATION_ID = 3
         const val CHANNEL_ID = "app_monitoring_channel"
         const val ACTION_START_BREAK = "com.cj.tapblok.ACTION_START_BREAK"
         const val ACTION_UNLOCK_APP = "com.cj.tapblok.ACTION_UNLOCK_APP"
@@ -52,6 +56,7 @@ class AppMonitoringService : Service() {
         super.onCreate()
         db = AppDatabase.getDatabase(this)
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        overlay = SessionCover(this)
         isRunning = true
     }
 
@@ -80,23 +85,9 @@ class AppMonitoringService : Service() {
             putBoolean("monitoring_active", true)
         }
 
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            notificationIntent,
-            PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TapBlok is Active")
-            .setContentText("App monitoring and blocking is running.")
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .build()
-
-        startForeground(NOTIFICATION_ID, notification)
+        notifiedEndAt = sessionEndAt(this)
+        startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
+        overlay.start()
 
         if (isMonitoring) return START_STICKY
         isMonitoring = true
@@ -104,6 +95,7 @@ class AppMonitoringService : Service() {
         serviceScope.launch {
             db.blockedAppDao().getAllBlockedApps().collect { list ->
                 blockedApps = list.map { it.packageName }.toSet()
+                overlay.updateBlocked(blockedApps)
                 if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked apps updated from DB: $blockedApps")
             }
         }
@@ -118,10 +110,30 @@ class AppMonitoringService : Service() {
                     break
                 }
 
-                if (!isBreakActive) {
-                    val foregroundApp = getForegroundApp()
-                    if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Current App: $foregroundApp")
+                // Timed sessions end on their own; also catches a restart after the end passed
+                if (isSessionExpired(localContext)) {
+                    Log.d("AppMonitoringService", "Session time is up. Stopping.")
+                    stopMonitoringSession(localContext)
+                    showSessionEndedNotification()
+                    break
+                }
 
+                // The quick picker can change the length just after the session starts
+                val endAt = sessionEndAt(localContext)
+                if (endAt != notifiedEndAt) {
+                    notifiedEndAt = endAt
+                    notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
+                }
+
+                // Tracked even during breaks so the cover knows what's in front
+                val foregroundApp = getForegroundApp()
+                if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Current App: $foregroundApp")
+                overlay.onForeground(
+                    foregroundApp,
+                    lift = isBreakActive || (foregroundApp != null && isTemporarilyUnlocked(foregroundApp))
+                )
+
+                if (!isBreakActive) {
                     if (foregroundApp != null && foregroundApp in blockedApps &&
                         foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp)
                     ) {
@@ -145,6 +157,50 @@ class AppMonitoringService : Service() {
         return START_STICKY
     }
 
+    private fun notificationManager() =
+        getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+
+    private fun buildNotification(endAt: Long): android.app.Notification {
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("TapBlok is Active")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+        if (endAt > 0) {
+            // Live countdown in the notification header
+            builder.setContentText("Blocking ends at ${formatClockTime(this, endAt)}.")
+                .setWhen(endAt)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+        } else {
+            builder.setContentText("App monitoring and blocking is running.")
+        }
+        return builder.build()
+    }
+
+    private fun showSessionEndedNotification() {
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("TapBlok session ended")
+            .setContentText("Your blocked apps are available again.")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        try {
+            notificationManager().notify(SESSION_ENDED_NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            // POST_NOTIFICATIONS not granted
+        }
+    }
+
     private fun isTemporarilyUnlocked(packageName: String): Boolean {
         val expiry = temporarilyUnlockedApps[packageName] ?: return false
         if (expiry <= System.currentTimeMillis()) {
@@ -159,7 +215,8 @@ class AppMonitoringService : Service() {
         isBreakActive = true
         Log.d("AppMonitoringService", "Break started.")
 
-        breakTimer = object : CountDownTimer(300000, 1000) {
+        val minutes = prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
+        breakTimer = object : CountDownTimer(minutes * 60_000L, 1000) {
             override fun onTick(millisUntilFinished: Long) {
             }
 
@@ -173,9 +230,13 @@ class AppMonitoringService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
-        prefs.edit { putBoolean("monitoring_active", false) }
+        prefs.edit {
+            putBoolean("monitoring_active", false)
+            putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        }
         serviceScope.cancel()
         breakTimer?.cancel()
+        overlay.stop()
         Log.d("AppMonitoringService", "Service has been destroyed.")
     }
 

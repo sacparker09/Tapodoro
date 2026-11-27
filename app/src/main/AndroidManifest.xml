@@ -94,6 +94,20 @@
             android:exported="false"
             android:label="@string/title_activity_qr_code"
             android:theme="@style/Theme.TapBlok" />
+        <!-- Own task like NfcHandlerActivity, so the picker closes back to whatever app
+             the user was in instead of TapBlok's main screen -->
+        <activity
+            android:name=".SessionLengthActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".OverlayAppsActivity"
+            android:exported="false"
+            android:label="Allowed Apps"
+            android:theme="@style/Theme.TapBlok" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false"

@@ -54,8 +54,9 @@ class NfcHandlerActivity : ComponentActivity() {
         // A session the OS killed mid-way still counts as active, so the scan stops it
         // instead of starting a new one (which also reset breaks and attempt counts)
         if (!isSessionActive(this)) {
-            startMonitoringService(this)
+            startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
             Toast.makeText(this, "Monitoring started.", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, SessionLengthActivity::class.java))
             return
         }
         val serviceAlive = isServiceRunning(this, AppMonitoringService::class.java)

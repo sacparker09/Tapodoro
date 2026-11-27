@@ -14,9 +14,10 @@ class ShortcutHandlerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         if (intent?.action == ACTION_START_MONITORING) {
-            if (!isServiceRunning(this, AppMonitoringService::class.java)) {
-                startMonitoringService(this)
+            if (!isSessionActive(this)) {
+                startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
                 Toast.makeText(this, "Monitoring started.", Toast.LENGTH_SHORT).show()
+                startActivity(android.content.Intent(this, SessionLengthActivity::class.java))
             } else {
                 Toast.makeText(this, "Monitoring is already running.", Toast.LENGTH_SHORT).show()
             }

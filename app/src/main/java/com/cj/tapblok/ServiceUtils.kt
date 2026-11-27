@@ -59,13 +59,56 @@ fun isServiceRunning(@Suppress("UNUSED_PARAMETER") context: Context, serviceClas
  */
 fun isSessionActive(context: Context): Boolean =
     AppMonitoringService.isRunning ||
-        AppSettings.prefs(context).getBoolean(AppSettings.KEY_MONITORING_ACTIVE, false)
+        (AppSettings.prefs(context).getBoolean(AppSettings.KEY_MONITORING_ACTIVE, false) &&
+            !isSessionExpired(context))
+
+/** Epoch millis when the current timed session ends, or 0 for an untimed session. */
+fun sessionEndAt(context: Context): Long =
+    AppSettings.prefs(context).getLong(AppSettings.KEY_SESSION_END_AT, 0L)
+
+fun isSessionExpired(context: Context): Boolean {
+    val endAt = sessionEndAt(context)
+    return endAt > 0 && System.currentTimeMillis() >= endAt
+}
+
+/** Starts a session that ends on its own after [minutes]. */
+fun startTimedSession(context: Context, minutes: Int) {
+    val now = System.currentTimeMillis()
+    AppSettings.prefs(context).edit()
+        .putLong(AppSettings.KEY_SESSION_STARTED_AT, now)
+        .putLong(AppSettings.KEY_SESSION_END_AT, now + minutes * 60_000L)
+        .apply()
+    startMonitoringService(context)
+}
+
+/** Starts a session with no time limit (schedules and automation set their own end). */
+fun startUntimedSession(context: Context) {
+    AppSettings.prefs(context).edit()
+        .putLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
+        .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        .apply()
+    startMonitoringService(context)
+}
+
+/** "1:15 PM" or "13:15", following the phone's 12/24-hour setting. */
+fun formatClockTime(context: Context, epochMillis: Long): String =
+    android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(epochMillis))
+
+/** Changes a running timed session's length, measured from when it started. */
+fun setSessionLength(context: Context, minutes: Int) {
+    val prefs = AppSettings.prefs(context)
+    val startedAt = prefs.getLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
+    prefs.edit().putLong(AppSettings.KEY_SESSION_END_AT, startedAt + minutes * 60_000L).apply()
+}
 
 /** Ends a session whether or not the service process is currently alive. */
 fun stopMonitoringSession(context: Context) {
     context.stopService(Intent(context, AppMonitoringService::class.java))
     // onDestroy normally clears this, but it never runs if the service is already dead
-    AppSettings.prefs(context).edit().putBoolean(AppSettings.KEY_MONITORING_ACTIVE, false).apply()
+    AppSettings.prefs(context).edit()
+        .putBoolean(AppSettings.KEY_MONITORING_ACTIVE, false)
+        .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        .apply()
     cancelPendingServiceRestart(context)
 }
 
@@ -82,6 +125,7 @@ fun cancelPendingServiceRestart(context: Context) {
     pending.cancel()
 }
 
+/** Starts or resumes the service without touching the session's end time. */
 fun startMonitoringService(context: Context) {
     val intent = Intent(context, AppMonitoringService::class.java)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
