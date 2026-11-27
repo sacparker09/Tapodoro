@@ -67,10 +67,11 @@ class SessionCover(private val context: Context) {
         private const val LAUNCH_GRACE_MS = 3_000L
         private const val TICK_MS = 1_000L
 
-        private const val COLOR_BG = 0xFF0E1311.toInt()
+        // Brand palette from the launcher icon (see ui/theme/Color.kt)
+        private const val COLOR_BG = 0xFF0E1A2B.toInt()
         private const val COLOR_TEXT = 0xFFFFFFFF.toInt()
-        private const val COLOR_MUTED = 0xFFB8C4BE.toInt()
-        private const val COLOR_ACCENT = 0xFF66D9AE.toInt()
+        private const val COLOR_MUTED = 0xFFB9C3D1.toInt()
+        private const val COLOR_ACCENT = 0xFFFF7A4D.toInt()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -226,7 +227,12 @@ class SessionCover(private val context: Context) {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(24), 0, dp(24), 0)
         }
-        column.addView(text("🔒  BLOCKING", 14f, COLOR_ACCENT).apply {
+        // App icon as the lock-screen badge
+        column.addView(ImageView(context).apply {
+            runCatching { setImageDrawable(context.packageManager.getApplicationIcon(context.packageName)) }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(16) })
+        column.addView(text("BLOCKING", 14f, COLOR_ACCENT).apply {
             letterSpacing = 0.15f
             typeface = Typeface.DEFAULT_BOLD
         })
@@ -249,7 +255,7 @@ class SessionCover(private val context: Context) {
         val apps = allowedApps()
         column.addView(space(dp(40)))
         if (apps.isEmpty()) {
-            column.addView(text("No allowed apps chosen. Pick some in TapBlok Settings.", 14f, COLOR_MUTED).apply {
+            column.addView(text("No allowed apps chosen. Pick some in TapOut Settings.", 14f, COLOR_MUTED).apply {
                 gravity = Gravity.CENTER
             })
         } else {
@@ -266,7 +272,7 @@ class SessionCover(private val context: Context) {
         }
 
         column.addView(space(dp(32)))
-        column.addView(text("Open TapBlok", 15f, COLOR_ACCENT).apply {
+        column.addView(text("Open TapOut", 15f, COLOR_ACCENT).apply {
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(16), dp(12), dp(16), dp(12))
             setOnClickListener {

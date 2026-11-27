@@ -25,6 +25,8 @@
     <uses-permission android:name="android.permission.NFC" />
     <!-- Three pulses when a timed session ends -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Android 16+ Live Updates: session countdown on the status bar chip, lock screen and AOD -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <uses-feature
         android:name="android.hardware.nfc"
@@ -105,6 +107,18 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Countdown over Android's lock screen; own task so it never drags TapOut's main
+             screen in front, and closes itself once the phone is unlocked -->
+        <activity
+            android:name=".LockScreenCountdownActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.TapBlok"
+            tools:targetApi="o_mr1" />
         <activity
             android:name=".OverlayAppsActivity"
             android:exported="false"

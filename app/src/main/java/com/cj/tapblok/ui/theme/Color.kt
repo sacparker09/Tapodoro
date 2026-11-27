@@ -2,45 +2,63 @@ package com.cj.tapblok.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Dark scheme — green/teal brand palette
-val DarkPrimary = Color(0xFF67DBAF)
-val DarkOnPrimary = Color(0xFF003828)
-val DarkPrimaryContainer = Color(0xFF005139)
-val DarkOnPrimaryContainer = Color(0xFF84F8CB)
-val DarkSecondary = Color(0xFFB2CCBF)
-val DarkOnSecondary = Color(0xFF1E352A)
-val DarkSecondaryContainer = Color(0xFF344B40)
-val DarkOnSecondaryContainer = Color(0xFFCEE9D9)
-val DarkBackground = Color(0xFF0F1510)
-val DarkOnBackground = Color(0xFFDEE4DE)
-val DarkSurface = Color(0xFF0F1510)
-val DarkOnSurface = Color(0xFFDEE4DE)
-val DarkSurfaceVariant = Color(0xFF3C4940)
-val DarkOnSurfaceVariant = Color(0xFFBBC9C1)
-val DarkOutline = Color(0xFF859E94)
-val DarkOutlineVariant = Color(0xFF3C4940)
+// Brand palette taken from the launcher icon: navy field, orange-red stopwatch accents,
+// steel-grey bezel. These raw values are also used by SessionCover's plain Views.
+val BrandNavy = Color(0xFF0E1A2B)
+val BrandOrange = Color(0xFFF2552C)
+val BrandOrangeLight = Color(0xFFFF7A4D)
+val BrandSteel = Color(0xFF3B4658)
+
+// Dark scheme — orange on navy
+val DarkPrimary = BrandOrangeLight
+val DarkOnPrimary = Color(0xFF2A0C02)
+val DarkPrimaryContainer = Color(0xFF7A2410)
+val DarkOnPrimaryContainer = Color(0xFFFFDBCF)
+val DarkSecondary = Color(0xFFA9B6C9)
+val DarkOnSecondary = Color(0xFF15202F)
+val DarkSecondaryContainer = Color(0xFF2C3A4E)
+val DarkOnSecondaryContainer = Color(0xFFD6E2F3)
+val DarkBackground = BrandNavy
+val DarkOnBackground = Color(0xFFE3E8F0)
+val DarkSurface = BrandNavy
+val DarkOnSurface = Color(0xFFE3E8F0)
+val DarkSurfaceVariant = Color(0xFF2A3647)
+val DarkOnSurfaceVariant = Color(0xFFB9C3D1)
+val DarkOutline = Color(0xFF8792A3)
+val DarkOutlineVariant = Color(0xFF2A3647)
+// Cards and sheets; without these Material falls back to its purple-grey baseline
+val DarkSurfaceContainerLowest = Color(0xFF09131F)
+val DarkSurfaceContainerLow = Color(0xFF142235)
+val DarkSurfaceContainer = Color(0xFF172638)
+val DarkSurfaceContainerHigh = Color(0xFF1E2E42)
+val DarkSurfaceContainerHighest = Color(0xFF26374C)
 val DarkError = Color(0xFFFFB4AB)
 val DarkOnError = Color(0xFF690005)
 val DarkErrorContainer = Color(0xFF93000A)
 val DarkOnErrorContainer = Color(0xFFFFDAD6)
 
-// Light scheme
-val LightPrimary = Color(0xFF006C44)
+// Light scheme — deep orange on cool white, navy text
+val LightPrimary = Color(0xFFC2410C)
 val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFF8FF8C2)
-val LightOnPrimaryContainer = Color(0xFF002113)
-val LightSecondary = Color(0xFF4D6B59)
+val LightPrimaryContainer = Color(0xFFFFDBCF)
+val LightOnPrimaryContainer = Color(0xFF3A0B00)
+val LightSecondary = Color(0xFF4A5A70)
 val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFCDE9D6)
-val LightOnSecondaryContainer = Color(0xFF09271A)
-val LightBackground = Color(0xFFF5FBF5)
-val LightOnBackground = Color(0xFF191C1A)
-val LightSurface = Color(0xFFF5FBF5)
-val LightOnSurface = Color(0xFF191C1A)
-val LightSurfaceVariant = Color(0xFFDAE5DB)
-val LightOnSurfaceVariant = Color(0xFF3F4942)
-val LightOutline = Color(0xFF6F796F)
-val LightOutlineVariant = Color(0xFFBEC9BE)
+val LightSecondaryContainer = Color(0xFFD6E2F3)
+val LightOnSecondaryContainer = BrandNavy
+val LightBackground = Color(0xFFF7F9FC)
+val LightOnBackground = BrandNavy
+val LightSurface = Color(0xFFF7F9FC)
+val LightOnSurface = BrandNavy
+val LightSurfaceVariant = Color(0xFFDEE4EC)
+val LightOnSurfaceVariant = Color(0xFF424C5A)
+val LightOutline = Color(0xFF727D8C)
+val LightOutlineVariant = Color(0xFFC2CAD5)
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFF1F4F8)
+val LightSurfaceContainer = Color(0xFFEBEFF4)
+val LightSurfaceContainerHigh = Color(0xFFE5E9EF)
+val LightSurfaceContainerHighest = Color(0xFFDFE4EB)
 val LightError = Color(0xFFBA1A1A)
 val LightOnError = Color(0xFFFFFFFF)
 val LightErrorContainer = Color(0xFFFFDAD6)

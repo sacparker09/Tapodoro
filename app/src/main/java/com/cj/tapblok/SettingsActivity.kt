@@ -142,7 +142,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         SettingsSection(title = "Strict Mode") {
             SettingsSwitchRow(
                 label = "Strict mode",
-                caption = "A session can only be stopped by scanning with TapBlok open. " +
+                caption = "A session can only be stopped by scanning with TapOut open. " +
                         "Scanning on a block screen unlocks just that app, temporarily.",
                 checked = strictMode,
                 enabled = editable,
@@ -262,7 +262,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             SettingsSwitchRow(
                 label = "Cover the screen during a session",
                 caption = "A full-screen countdown covers everything except your allowed apps, " +
-                        "TapBlok, calls and the camera. The – button lifts it for 30 seconds.",
+                        "TapOut, calls and the camera. The – button lifts it for 30 seconds.",
                 checked = overlayEnabled,
                 enabled = editable,
                 onCheckedChange = {
@@ -295,7 +295,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
                 if (overlayAppCount == 0) {
                     Text(
-                        text = "With no allowed apps, only TapBlok, calls and the camera can be used during a session.",
+                        text = "With no allowed apps, only TapOut, calls and the camera can be used during a session.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

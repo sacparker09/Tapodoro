@@ -8,6 +8,7 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.IBinder
 import android.provider.Settings
@@ -42,6 +43,9 @@ class AppMonitoringService : Service() {
         const val NOTIFICATION_ID = 1
         // 2 is NfcHandlerActivity's strict-mode notification
         private const val SESSION_ENDED_NOTIFICATION_ID = 3
+        // Notification.EXTRA_REQUEST_PROMOTED_ONGOING (API 36); literal so it compiles
+        // against the compat library without new symbols
+        private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
         const val CHANNEL_ID = "app_monitoring_channel"
         const val ACTION_START_BREAK = "com.cj.tapblok.ACTION_START_BREAK"
         const val ACTION_UNLOCK_APP = "com.cj.tapblok.ACTION_UNLOCK_APP"
@@ -57,7 +61,23 @@ class AppMonitoringService : Service() {
         db = AppDatabase.getDatabase(this)
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         overlay = SessionCover(this)
+        // Screen-off is only delivered to runtime-registered receivers
+        registerReceiver(screenOffReceiver, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF))
         isRunning = true
+    }
+
+    // Puts the countdown over Android's lock screen so it's there when the phone is woken
+    private val screenOffReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_SCREEN_OFF || !isSessionActive(context)) return
+            val show = Intent(context, LockScreenCountdownActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            try {
+                context.startActivity(show)
+            } catch (e: Exception) {
+                Log.w("AppMonitoringService", "Could not show lock screen countdown", e)
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -166,8 +186,8 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TapBlok is Active")
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("TapOut is Active")
+            .setSmallIcon(R.drawable.ic_stat_tapout)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -178,6 +198,12 @@ class AppMonitoringService : Service() {
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
+            // Android 16+ Live Update: asks the system to promote this countdown to the
+            // status-bar chip, lock screen and always-on display. The system (and the user,
+            // per app) decides; if refused it stays a normal ongoing notification.
+            if (Build.VERSION.SDK_INT >= 36) {
+                builder.addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+            }
         } else {
             builder.setContentText("App monitoring and blocking is running.")
         }
@@ -189,9 +215,9 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TapBlok session ended")
+            .setContentTitle("TapOut session ended")
             .setContentText("Your blocked apps are available again.")
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_tapout)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
@@ -238,6 +264,7 @@ class AppMonitoringService : Service() {
         serviceScope.cancel()
         breakTimer?.cancel()
         overlay.stop()
+        runCatching { unregisterReceiver(screenOffReceiver) }
         Log.d("AppMonitoringService", "Service has been destroyed.")
     }
 

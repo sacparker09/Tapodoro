@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification / status bar icon: stopwatch with an X. Android draws only the alpha
+     channel here, so it must be a single flat colour on transparent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crown and stem -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.5,1h5v2h-5z M11,3h2v2.2h-2z" />
+    <!-- Side button -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17.6,5.9l1.5,-1.5l2,2l-1.5,1.5z" />
+    <!-- Watch face ring -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M4,14a8,8 0,1 0,16 0a8,8 0,1 0,-16 0" />
+    <!-- X -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M9,11L15,17M15,11L9,17" />
+</vector>

@@ -12,7 +12,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import coil.compose.rememberAsyncImagePainter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -112,7 +114,7 @@ fun MainScreen() {
         contract = ActivityResultContracts.RequestPermission()
     ) { }
 
-    // Without POST_NOTIFICATIONS on Android 13+ the persistent "TapBlok is Active"
+    // Without POST_NOTIFICATIONS on Android 13+ the persistent "TapOut is Active"
     // notification never shows, leaving users with no visible running indicator
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -141,7 +143,7 @@ fun MainScreen() {
         } else if (result.contents == QrCodeActivity.LEGACY_QR_CONTENT) {
             Toast.makeText(
                 context,
-                "That QR code is from an older TapBlok version. Print a new one from \"Show QR Code\".",
+                "That QR code is from an older version of the app. Print a new one from \"Show QR Code\".",
                 Toast.LENGTH_LONG
             ).show()
         } else if (result.contents != null) {
@@ -229,7 +231,7 @@ fun MainScreen() {
                 // Header
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "TapBlok",
+                        text = "TapOut",
                         style = MaterialTheme.typography.headlineLarge
                     )
                     Text(
@@ -256,12 +258,23 @@ fun MainScreen() {
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Security,
-                                contentDescription = null,
-                                tint = if (isServiceRunning) MaterialTheme.colorScheme.primary
-                                       else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (isServiceRunning) {
+                                // The app icon marks blocking mode
+                                val appIcon = remember {
+                                    runCatching { context.packageManager.getApplicationIcon(context.packageName) }.getOrNull()
+                                }
+                                Image(
+                                    painter = rememberAsyncImagePainter(model = appIcon),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Security,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
@@ -300,13 +313,13 @@ fun MainScreen() {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "NFC tags can't open TapBlok",
+                                text = "NFC tags can't open TapOut",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = "Scanning your tag outside TapBlok won't work until you allow " +
-                                        "\"Launch via NFC\" for TapBlok.",
+                                text = "Scanning your tag outside TapOut won't work until you allow " +
+                                        "\"Launch via NFC\" for TapOut.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -471,7 +484,7 @@ fun MainScreen() {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "TapBlok needs a few permissions to monitor and block apps.",
+                    text = "TapOut needs a few permissions to monitor and block apps.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
