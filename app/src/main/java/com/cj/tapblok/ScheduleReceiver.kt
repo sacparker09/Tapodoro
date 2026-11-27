@@ -42,7 +42,7 @@ class ScheduleReceiver : BroadcastReceiver() {
             }
             ACTION_SCHEDULE_STOP -> {
                 Log.d("ScheduleReceiver", "Stopping session (${if (fromAlarm) "schedule" else "automation"}).")
-                context.stopService(Intent(context, AppMonitoringService::class.java))
+                stopMonitoringSession(context)
             }
             else -> return
         }

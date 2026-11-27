@@ -123,7 +123,7 @@ fun MainScreen() {
     ) { result ->
         if (result.contents == QrCodeActivity.getOrCreateToken(context)) {
             if (isServiceRunning) {
-                context.stopService(Intent(context, AppMonitoringService::class.java))
+                stopMonitoringSession(context)
                 Toast.makeText(context, "Monitoring stopped.", Toast.LENGTH_SHORT).show()
                 isServiceRunning = false
             } else {
@@ -180,7 +180,7 @@ fun MainScreen() {
             }
             if (isHolding) {
                 holdProgress = 1f
-                context.stopService(Intent(context, AppMonitoringService::class.java))
+                stopMonitoringSession(context)
                 isServiceRunning = false
             }
         } else {
