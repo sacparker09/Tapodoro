@@ -19,7 +19,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.util.Locale
+import androidx.core.widget.TextViewCompat
 
 /**
  * Full-screen lock screen shown over everything during a session: a countdown to the
@@ -200,12 +200,7 @@ class SessionCover(private val context: Context) {
         val ends = endsView ?: return
         val endAt = sessionEndAt(context)
         if (endAt > 0) {
-            val totalSeconds = ((endAt - System.currentTimeMillis()).coerceAtLeast(0) + 999) / 1000
-            val h = totalSeconds / 3600
-            val m = (totalSeconds % 3600) / 60
-            val s = totalSeconds % 60
-            countdown.text = if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, s)
-                             else String.format(Locale.US, "%d:%02d", m, s)
+            countdown.text = formatCountdown(endAt - System.currentTimeMillis())
             ends.text = "Ends at ${formatClockTime(context, endAt)}"
         } else {
             countdown.text = "Active"
@@ -235,11 +230,19 @@ class SessionCover(private val context: Context) {
             letterSpacing = 0.15f
             typeface = Typeface.DEFAULT_BOLD
         })
-        countdownView = text("", 72f, COLOR_TEXT).apply {
+        // As large as the screen width allows; auto-sizing needs a fixed height
+        countdownView = text("", 160f, COLOR_TEXT).apply {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             fontFeatureSettings = "tnum"
+            maxLines = 1
+            gravity = Gravity.CENTER
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this, 48, 160, 2, TypedValue.COMPLEX_UNIT_SP
+            )
         }
-        column.addView(countdownView)
+        column.addView(countdownView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(170)
+        ))
         endsView = text("", 16f, COLOR_MUTED)
         column.addView(endsView)
 
@@ -331,7 +334,9 @@ class SessionCover(private val context: Context) {
             type,
             // Not focusable so the keyboard isn't captured; full size so it takes every touch.
             // NO_LIMITS lets the background run behind the transparent status and nav bars
+            // KEEP_SCREEN_ON stops the display timing out while the cover is showing
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.OPAQUE

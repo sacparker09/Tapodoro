@@ -35,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import coil.compose.rememberAsyncImagePainter
@@ -174,6 +175,16 @@ fun BlockingScreen(
     var appName by remember { mutableStateOf(packageName) }
     var appIcon by remember { mutableStateOf<Drawable?>(null) }
     var breaksRemaining by rememberSaveable { mutableStateOf(0) }
+    var endAt by remember { mutableStateOf(sessionEndAt(context)) }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            endAt = sessionEndAt(context)
+            kotlinx.coroutines.delay(1_000)
+        }
+    }
 
     LaunchedEffect(key1 = Unit) {
         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
@@ -247,6 +258,30 @@ fun BlockingScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center
             )
+
+            if (endAt > 0) {
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = "Unlocks in",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = formatCountdown(endAt - now),
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 88.sp,
+                        lineHeight = 96.sp,
+                        fontWeight = FontWeight.Light,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    maxLines = 1
+                )
+                Text(
+                    text = "at ${formatClockTime(context, endAt)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 

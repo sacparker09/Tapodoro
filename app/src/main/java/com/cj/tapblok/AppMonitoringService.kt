@@ -115,6 +115,7 @@ class AppMonitoringService : Service() {
                     Log.d("AppMonitoringService", "Session time is up. Stopping.")
                     stopMonitoringSession(localContext)
                     showSessionEndedNotification()
+                    vibrateSessionEnded(localContext)
                     break
                 }
 

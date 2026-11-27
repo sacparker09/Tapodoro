@@ -94,6 +94,40 @@ fun startUntimedSession(context: Context) {
 fun formatClockTime(context: Context, epochMillis: Long): String =
     android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(epochMillis))
 
+/** Remaining time as "m:ss" (sessions are at most 60 minutes, so no hours). */
+fun formatCountdown(remainingMillis: Long): String {
+    val totalSeconds = (remainingMillis.coerceAtLeast(0) + 999) / 1000
+    return String.format(java.util.Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
+}
+
+/**
+ * Three strong pulses when a timed session ends. Uses alarm usage so it still
+ * vibrates with the ringer on silent, like a timer going off.
+ */
+fun vibrateSessionEnded(context: Context) {
+    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+    }
+    if (vibrator == null || !vibrator.hasVibrator()) return
+    val pattern = longArrayOf(0, 400, 250, 400, 250, 400)
+    when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> vibrator.vibrate(
+            android.os.VibrationEffect.createWaveform(pattern, -1),
+            android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM)
+        )
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> @Suppress("DEPRECATION") vibrator.vibrate(
+            android.os.VibrationEffect.createWaveform(pattern, -1),
+            android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                .build()
+        )
+        else -> @Suppress("DEPRECATION") vibrator.vibrate(pattern, -1)
+    }
+}
+
 /** Changes a running timed session's length, measured from when it started. */
 fun setSessionLength(context: Context, minutes: Int) {
     val prefs = AppSettings.prefs(context)
