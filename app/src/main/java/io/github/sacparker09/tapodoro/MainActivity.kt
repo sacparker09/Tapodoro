@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
@@ -66,7 +65,7 @@ import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.PastaPlate
-import io.github.sacparker09.tapodoro.ui.theme.PastaPot
+
 import io.github.sacparker09.tapodoro.ui.theme.SugoPot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -164,7 +163,7 @@ fun MainScreen() {
         } else if (result.contents == QrCodeActivity.LEGACY_QR_CONTENT) {
             Toast.makeText(
                 context,
-                "That QR code is from an older version of the app. Print a new one from \"Show QR Code\".",
+                "That QR code is from an older version of the app. Print a new one from Settings → Show QR Code.",
                 Toast.LENGTH_LONG
             ).show()
         } else if (result.contents != null) {
@@ -391,18 +390,10 @@ fun MainScreen() {
                         // Sugo pot: one level of sauce per finished round in this cycle
                         val potOutline = MaterialTheme.colorScheme.onSurfaceVariant
                         when {
-                            // The round itself: spaghetti cooking, done when the round is
-                            isServiceRunning && endAt > 0 -> {
-                                val total = AppSettings.prefs(context)
-                                    .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES) * 60_000f
-                                // A pause freezes the clock, so the pasta waits too
-                                val left = (if (breakEnd > now) endAt - breakEnd else endAt - now).coerceAtLeast(0)
-                                PastaPot(progress = 1f - left / total, outline = potOutline, size = 60.dp)
-                            }
                             // The long break: dinner
                             onBreakBetween && inCycle && FocusRestart.isLongBreak(context) ->
                                 PastaPlate(outline = potOutline, size = 60.dp)
-                            // Short breaks: the sugo pot, one level per finished round
+                            // Rounds and short breaks: the sugo pot, one level per finished round
                             inCycle -> SugoPot(
                                 filled = FocusCycle.potLevel(context),
                                 total = FocusCycle.longBreakEvery(context),
@@ -538,20 +529,11 @@ fun MainScreen() {
                 // Secondary actions card
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column {
-                        // Blocked apps and NFC tags live in Settings
+                        // Blocked apps, NFC tags and the QR code live in Settings
                         ActionRow(
                             icon = Icons.Default.BarChart,
                             label = "Reports",
                             onClick = { context.startActivity(Intent(context, ReportsActivity::class.java)) }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        // Disabled during a session so a new unlock credential can't be
-                        // minted while blocking is active
-                        ActionRow(
-                            icon = Icons.Default.QrCode2,
-                            label = "Show QR Code",
-                            enabled = !isServiceRunning,
-                            onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ActionRow(
@@ -569,7 +551,7 @@ fun MainScreen() {
                         ActionRow(
                             icon = Icons.Default.Tune,
                             label = "Settings",
-                            subtitle = "Blocked apps, NFC tags, focus cycle",
+                            subtitle = "Blocked apps, NFC tags, QR code, focus cycle",
                             onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
                         )
                     }

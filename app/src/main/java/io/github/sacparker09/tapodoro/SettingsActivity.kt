@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.HorizontalDivider
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import androidx.compose.material3.*
@@ -198,9 +199,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        // Moved here from the main screen. Changing apps or writing a tag during a session
-        // could loosen it, so those two wait; reading a tag is always safe
-        SettingsSection(title = "Apps and Tags", padded = false) {
+        // Moved here from the main screen. Changing apps, writing a tag or showing the QR
+        // code during a session could loosen it, so those wait; reading a tag is always safe
+        SettingsSection(title = "Apps, Tags and QR Code", padded = false) {
             Column {
                 ActionRow(
                     icon = Icons.Default.Apps,
@@ -220,6 +221,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     icon = Icons.Default.Info,
                     label = "Read NFC Tag",
                     onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
+                )
+                HorizontalDivider()
+                ActionRow(
+                    icon = Icons.Default.QrCode2,
+                    label = "Show QR Code",
+                    enabled = editable,
+                    onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
                 )
             }
         }

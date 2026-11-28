@@ -76,7 +76,7 @@ Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive st
 
 ### QR Code
 
-1. Tap **Show QR Code** in the app
+1. Open **Settings → Show QR Code**
 2. Screenshot or print it
 3. Put it somewhere that requires getting up — another room, your wallet, your desk drawer
 
