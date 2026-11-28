@@ -41,11 +41,11 @@ import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
 
-private val SauceRed = Color(0xFFC62E1F)
-private val SauceTop = Color(0xFFE5533B)
+internal val SauceRed = Color(0xFFC62E1F)
+internal val SauceTop = Color(0xFFE5533B)
 private val Bubble = Color(0xFFF58A6E)
-private val Basil = Color(0xFF3E8E41)
-private val BasilVein = Color(0xFF8BC48A)
+internal val Basil = Color(0xFF3E8E41)
+internal val BasilVein = Color(0xFF8BC48A)
 
 /**
  * Sugo: the focus cycle's progress as a pot of tomato sauce. Each finished round adds a
@@ -253,7 +253,7 @@ private fun DrawScope.drawPot(
     wisps.forEach { drawSteam(it, outline, strength, stroke, if (motion) t else 0f) }
 }
 
-private class Wisp(val x: Float, val phase: Float, val speed: Int, val rise: Float, val sway: Float)
+internal class Wisp(val x: Float, val phase: Float, val speed: Int, val rise: Float, val sway: Float)
 
 /**
  * One wisp: a smooth line swaying on a wave that travels upward, swinging wider as it rises.
@@ -261,11 +261,11 @@ private class Wisp(val x: Float, val phase: Float, val speed: Int, val rise: Flo
  * above the rim and out toward the top. [Wisp.speed] is a whole number so the loop of [t]
  * (0..1) repeats without a jump.
  */
-private fun DrawScope.drawSteam(wisp: Wisp, color: Color, strength: Float, stroke: Float, t: Float) {
+internal fun DrawScope.drawSteam(wisp: Wisp, color: Color, strength: Float, stroke: Float, t: Float, baseY: Float = 0.33f) {
     val w = size.width
     val h = size.height
     val tau = 2 * PI.toFloat()
-    val base = h * 0.33f
+    val base = h * baseY
     val rise = h * wisp.rise
     // The whole wisp breathes a little, so they don't pulse in step
     val breath = 0.8f + 0.2f * sin(tau * (t + wisp.phase))
@@ -350,3 +350,24 @@ private fun DrawScope.drawPour(sauceTop: Float, outline: Color, stroke: Float, t
         drawCircle(SauceTop.copy(alpha = 1f - p * 0.5f), w * 0.013f, Offset(land.x + dx, land.y + dy))
     }
 }
+
+/** False when the caller asks for a still picture or the phone's animations are off. */
+@Composable
+internal fun rememberMotion(animated: Boolean): Boolean {
+    val context = LocalContext.current
+    return animated && remember {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    }
+}
+
+/** A 0..1 value that loops every [millis] while [motion] is on, else stays at 0. */
+@Composable
+internal fun rememberLoopClock(motion: Boolean, millis: Int = 4000): State<Float> =
+    if (motion) {
+        rememberInfiniteTransition(label = "loop").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(millis, easing = LinearEasing), RepeatMode.Restart),
+            label = "clock"
+        )
+    } else remember { mutableFloatStateOf(0f) }

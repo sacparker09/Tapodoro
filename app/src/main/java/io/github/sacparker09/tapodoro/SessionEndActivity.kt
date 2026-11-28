@@ -45,6 +45,7 @@ import coil.compose.rememberAsyncImagePainter
 import io.github.sacparker09.tapodoro.ui.theme.BrandNavy
 import io.github.sacparker09.tapodoro.ui.theme.BrandOrangeLight
 import io.github.sacparker09.tapodoro.ui.theme.CenteredScrollColumn
+import io.github.sacparker09.tapodoro.ui.theme.PastaPlate
 import io.github.sacparker09.tapodoro.ui.theme.SugoPot
 import io.github.sacparker09.tapodoro.ui.theme.fixedTextSize
 import kotlinx.coroutines.delay
@@ -204,23 +205,28 @@ private fun CycleBreakScreen(
     }
 
     CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
-        // The round that just ended pours into the pot
-        SugoPot(
-            filled = if (longBreak) every else potLevel,
-            total = every,
-            outline = Color.White,
-            size = 112.dp,
-            fillFrom = (if (longBreak) every else potLevel) - 1
-        )
+        if (longBreak) {
+            // The cycle's done: the sugo goes onto the pasta
+            PastaPlate(outline = Color.White, size = 128.dp, serve = true)
+        } else {
+            // The round that just ended pours into the pot
+            SugoPot(
+                filled = potLevel,
+                total = every,
+                outline = Color.White,
+                size = 112.dp,
+                fillFrom = potLevel - 1
+            )
+        }
         Spacer(Modifier.height(20.dp))
         Text(
-            if (longBreak) "The sugo is ready!" else "Round complete!",
+            if (longBreak) "Dinner is served!" else "Round complete!",
             color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (longBreak) "All $every rounds are in the pot. Take a long break, you've earned it."
+            if (longBreak) "All $every rounds are in: pasta, sugo and basil. Take a long break, you've earned it."
             else "$potLevel of $every in the pot. Step away for a few minutes.",
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )

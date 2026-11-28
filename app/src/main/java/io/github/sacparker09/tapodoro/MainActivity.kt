@@ -65,6 +65,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
+import io.github.sacparker09.tapodoro.ui.theme.PastaPlate
+import io.github.sacparker09.tapodoro.ui.theme.PastaPot
 import io.github.sacparker09.tapodoro.ui.theme.SugoPot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -387,11 +389,24 @@ fun MainScreen() {
                             )
                         }
                         // Sugo pot: one level of sauce per finished round in this cycle
-                        if (inCycle) {
-                            SugoPot(
+                        val potOutline = MaterialTheme.colorScheme.onSurfaceVariant
+                        when {
+                            // The round itself: spaghetti cooking, done when the round is
+                            isServiceRunning && endAt > 0 -> {
+                                val total = AppSettings.prefs(context)
+                                    .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES) * 60_000f
+                                // A pause freezes the clock, so the pasta waits too
+                                val left = (if (breakEnd > now) endAt - breakEnd else endAt - now).coerceAtLeast(0)
+                                PastaPot(progress = 1f - left / total, outline = potOutline, size = 60.dp)
+                            }
+                            // The long break: dinner
+                            onBreakBetween && inCycle && FocusRestart.isLongBreak(context) ->
+                                PastaPlate(outline = potOutline, size = 60.dp)
+                            // Short breaks: the sugo pot, one level per finished round
+                            inCycle -> SugoPot(
                                 filled = FocusCycle.potLevel(context),
                                 total = FocusCycle.longBreakEvery(context),
-                                outline = MaterialTheme.colorScheme.onSurfaceVariant,
+                                outline = potOutline,
                                 size = 52.dp
                             )
                         }
