@@ -145,7 +145,13 @@ fun spokenCountdown(remainingMillis: Long): String {
  * Three strong pulses when a timed session ends. Uses alarm usage so it still
  * vibrates with the ringer on silent, like a timer going off.
  */
-fun vibrateSessionEnded(context: Context) {
+fun vibrateSessionEnded(context: Context) =
+    vibratePattern(context, longArrayOf(0, 400, 250, 400, 250, 400))
+
+/** Two short buzzes a minute before a break ends: gentler than the end-of-round alarm. */
+fun vibrateBreakEnding(context: Context) = vibratePattern(context, longArrayOf(0, 150, 150, 150))
+
+private fun vibratePattern(context: Context, pattern: LongArray) {
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
     } else {
@@ -153,7 +159,6 @@ fun vibrateSessionEnded(context: Context) {
         context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
     }
     if (vibrator == null || !vibrator.hasVibrator()) return
-    val pattern = longArrayOf(0, 400, 250, 400, 250, 400)
     when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> vibrator.vibrate(
             android.os.VibrationEffect.createWaveform(pattern, -1),

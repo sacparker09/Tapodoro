@@ -59,6 +59,8 @@ object AppSettings {
     const val KEY_BREAK_END_AT = "break_end_at"
     // Whether the pending between-sessions break is a long one
     const val KEY_RESTART_LONG_BREAK = "focus_restart_long_break"
+    // Vibrate a minute before a between-rounds break ends
+    const val KEY_BREAK_NUDGE = "break_nudge"
     val SESSION_LENGTH_OPTIONS = listOf(15, 25, 30, 45, 60)
     const val DEFAULT_SESSION_MINUTES = 25
 
@@ -127,6 +129,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var breaksAllowed by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED)) }
     var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
+    var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var shortBreak by remember { mutableStateOf(FocusCycle.shortBreak(context)) }
     var longBreak by remember { mutableStateOf(FocusCycle.longBreak(context)) }
     var longBreakEvery by remember { mutableStateOf(FocusCycle.longBreakEvery(context)) }
@@ -173,6 +176,17 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 onCheckedChange = {
                     cycleEnabled = it
                     prefs.edit { putBoolean(AppSettings.KEY_CYCLE_ENABLED, it) }
+                }
+            )
+            SettingsSwitchRow(
+                label = "Nudge before a break ends",
+                caption = "Two short buzzes a minute before the next round starts.",
+                checked = breakNudge,
+                // Only changes a reminder, never loosens blocking, so it stays editable
+                enabled = true,
+                onCheckedChange = {
+                    breakNudge = it
+                    prefs.edit { putBoolean(AppSettings.KEY_BREAK_NUDGE, it) }
                 }
             )
             if (cycleEnabled) {

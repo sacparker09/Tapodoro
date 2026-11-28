@@ -21,6 +21,9 @@ object FocusRestart {
     private const val TAG = "FocusRestart"
     private const val REQUEST_CODE = 2001
     private const val NOTIFICATION_ID = 4
+    private const val NUDGE_REQUEST_CODE = 2002
+    // How long before a break ends the nudge fires
+    const val NUDGE_LEAD_MS = 60_000L
 
     /** Epoch millis when the next session starts, or 0 when no break is pending. */
     fun restartAt(context: Context): Long =
@@ -44,6 +47,7 @@ object FocusRestart {
             .putBoolean(AppSettings.KEY_RESTART_LONG_BREAK, longBreak)
             .apply()
         setAlarm(context, at)
+        setNudge(context, at)
         showBreakNotification(context, at)
     }
 
@@ -55,6 +59,7 @@ object FocusRestart {
             at <= System.currentTimeMillis() -> FocusRestartReceiver.startNextSession(context)
             else -> {
                 setAlarm(context, at)
+                setNudge(context, at)
                 showBreakNotification(context, at)
             }
         }
@@ -66,6 +71,7 @@ object FocusRestart {
             .remove(AppSettings.KEY_RESTART_LONG_BREAK)
             .apply()
         alarmManager(context).cancel(alarmIntent(context))
+        alarmManager(context).cancel(nudgeIntent(context))
         notificationManager(context).cancel(NOTIFICATION_ID)
     }
 
@@ -87,6 +93,37 @@ object FocusRestart {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
+    private fun nudgeIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context, NUDGE_REQUEST_CODE,
+        Intent(context, FocusRestartReceiver::class.java).setAction(FocusRestartReceiver.ACTION_NUDGE),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    fun isNudgeEnabled(context: Context): Boolean =
+        AppSettings.prefs(context).getBoolean(AppSettings.KEY_BREAK_NUDGE, true)
+
+    /** Arms the "back to focus in 1 min" nudge, unless it's off or the break is too short. */
+    private fun setNudge(context: Context, restartAt: Long) {
+        val am = alarmManager(context)
+        am.cancel(nudgeIntent(context))
+        val at = restartAt - NUDGE_LEAD_MS
+        if (!isNudgeEnabled(context) || at <= System.currentTimeMillis() + 5_000) return
+        try {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, nudgeIntent(context))
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, nudgeIntent(context))
+        }
+    }
+
+    /** Two short buzzes and the break notification says the next round is a minute away. */
+    fun nudge(context: Context) {
+        val at = restartAt(context)
+        // Rechecked here: the setting may have been turned off after the alarm was set
+        if (at <= System.currentTimeMillis() || !isNudgeEnabled(context)) return
+        vibrateBreakEnding(context)
+        showBreakNotification(context, at, endingSoon = true)
+    }
+
     private fun setAlarm(context: Context, at: Long) {
         val am = alarmManager(context)
         try {
@@ -102,7 +139,7 @@ object FocusRestart {
         }
     }
 
-    private fun showBreakNotification(context: Context, at: Long) {
+    private fun showBreakNotification(context: Context, at: Long, endingSoon: Boolean = false) {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
@@ -110,7 +147,10 @@ object FocusRestart {
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentTitle(breakTitle(context))
-            .setContentText("Focus starts again at ${formatClockTime(context, at)}.$next")
+            .setContentText(
+                if (endingSoon) "Back to focus in 1 min.$next"
+                else "Focus starts again at ${formatClockTime(context, at)}.$next"
+            )
             .setWhen(at)
             .setShowWhen(true)
             .setUsesChronometer(true)
@@ -137,6 +177,7 @@ class FocusRestartReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_RESTART = "io.github.sacparker09.tapodoro.FOCUS_RESTART"
+        const val ACTION_NUDGE = "io.github.sacparker09.tapodoro.BREAK_NUDGE"
 
         /** Starts the next round; [vibrate] is false when the user starts it early by hand. */
         fun startNextSession(context: Context, vibrate: Boolean = true) {
@@ -152,6 +193,7 @@ class FocusRestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_RESTART -> startNextSession(context)
+            ACTION_NUDGE -> FocusRestart.nudge(context)
         }
     }
 }
