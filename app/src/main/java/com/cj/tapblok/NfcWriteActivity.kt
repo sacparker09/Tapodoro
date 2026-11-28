@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapodoroTheme
 
 class NfcWriteActivity : ComponentActivity() {
 
@@ -58,7 +58,7 @@ class NfcWriteActivity : ComponentActivity() {
         ndefMessage = createNdefMessage("work")
 
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Column(
                         modifier = Modifier
@@ -131,7 +131,7 @@ class NfcWriteActivity : ComponentActivity() {
     private fun createNdefMessage(payload: String): NdefMessage {
         val mimeType = NFC_MIME_TYPE
         val mimeRecord = NdefRecord.createMime(mimeType, payload.toByteArray(Charsets.UTF_8))
-        // Android Application Record: makes Android route the tag to TapBlok even if another
+        // Android Application Record: makes Android route the tag to Tapodoro even if another
         // app claims the MIME type. It must stay after the MIME record, which drives
         // NDEF_DISCOVERED dispatch and is what NfcHandlerActivity checks (records[0])
         val appRecord = NdefRecord.createApplicationRecord(packageName)

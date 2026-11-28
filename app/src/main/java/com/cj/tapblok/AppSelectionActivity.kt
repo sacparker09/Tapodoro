@@ -38,7 +38,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.cj.tapblok.database.BlockedApp
 import com.cj.tapblok.database.BlockedAppDao
-import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapodoroTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -172,7 +172,7 @@ class AppSelectionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 val appList by viewModel.apps.collectAsState()
                 Scaffold(
                     topBar = {

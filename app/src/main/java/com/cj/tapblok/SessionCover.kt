@@ -24,14 +24,14 @@ import androidx.core.widget.TextViewCompat
 
 /**
  * Full-screen lock screen shown over everything during a session: a countdown to the
- * session's end plus the user's allowed apps. It lifts while an allowed app (or TapBlok,
+ * session's end plus the user's allowed apps. It lifts while an allowed app (or Tapodoro,
  * a call, the camera) is in front, during breaks, and for 30 seconds after minimizing.
  * All methods except [updateBlocked] and [onForeground] must run on the main thread.
  */
 class SessionCover(private val context: Context) {
 
     companion object {
-        /** Never covered: TapBlok's own block screen is handled via the package check. */
+        /** Never covered: Tapodoro's own block screen is handled via the package check. */
         val ALWAYS_ALLOWED = setOf(
             // Calls, including the in-call screen
             "com.google.android.dialer",
@@ -259,7 +259,7 @@ class SessionCover(private val context: Context) {
         val apps = allowedApps()
         column.addView(space(dp(40)))
         if (apps.isEmpty()) {
-            column.addView(text("No allowed apps chosen. Pick some in TapOut Settings.", 14f, COLOR_MUTED).apply {
+            column.addView(text("No allowed apps chosen. Pick some in Tapodoro Settings.", 14f, COLOR_MUTED).apply {
                 gravity = Gravity.CENTER
             })
         } else {
@@ -276,7 +276,7 @@ class SessionCover(private val context: Context) {
         }
 
         column.addView(space(dp(32)))
-        column.addView(text("Open TapOut", 15f, COLOR_ACCENT).apply {
+        column.addView(text("Open Tapodoro", 15f, COLOR_ACCENT).apply {
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(16), dp(12), dp(16), dp(12))
             // 48dp minimum touch target (WCAG 2.5.5 / Android accessibility guidance)

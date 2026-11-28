@@ -83,7 +83,7 @@ object FocusRestart {
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tapout)
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentTitle("Break")
             .setContentText("Lock starts again at ${formatClockTime(context, at)}.")
             .setWhen(at)

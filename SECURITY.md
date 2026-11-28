@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the [latest release](https://github.com/cajdata/TapBlok/releases/latest) is supported. TapBlok runs entirely on-device with no server component, so updating to the newest APK is always the fix path.
+Only the [latest release](https://github.com/cajdata/TapBlok/releases/latest) is supported. Tapodoro runs entirely on-device with no server component, so updating to the newest APK is always the fix path.
 
 ## Reporting a Vulnerability
 
@@ -10,4 +10,4 @@ If you find a security issue — for example a way to bypass blocking that cross
 
 You can expect an initial reply within a week. Once a fix ships, credit is yours if you want it.
 
-Deliberate-workaround reports (e.g., "I can uninstall the app to stop blocking") aren't vulnerabilities — TapBlok adds friction against impulse, not against a determined device owner.
+Deliberate-workaround reports (e.g., "I can uninstall the app to stop blocking") aren't vulnerabilities — Tapodoro adds friction against impulse, not against a determined device owner.

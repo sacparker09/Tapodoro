@@ -21,12 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.cj.tapblok.ui.theme.TapBlokTheme
-import com.cj.tapblok.ui.theme.TapOutChip
+import com.cj.tapblok.ui.theme.TapodoroTheme
+import com.cj.tapblok.ui.theme.TapodoroChip
 import kotlinx.coroutines.delay
 
 /**
- * Quick length picker shown after a session starts without TapBlok's main screen
+ * Quick length picker shown after a session starts without Tapodoro's main screen
  * (NFC tag or home-screen shortcut). Blocking is already on with the default length;
  * the picker closes itself after [PICK_SECONDS], keeping that default.
  */
@@ -41,7 +41,7 @@ class SessionLengthActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 var secondsLeft by remember { mutableIntStateOf(PICK_SECONDS) }
 
                 LaunchedEffect(Unit) {
@@ -72,7 +72,7 @@ class SessionLengthActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     pair.forEach { minutes ->
-                                        TapOutChip(
+                                        TapodoroChip(
                                             selected = minutes == AppSettings.DEFAULT_SESSION_MINUTES,
                                             onClick = { choose(minutes) },
                                             label = {

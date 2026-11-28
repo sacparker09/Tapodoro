@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.core.graphics.createBitmap
-import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapodoroTheme
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
@@ -54,7 +54,7 @@ class QrCodeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 Scaffold(
                     topBar = {
                         TopAppBar(

@@ -41,7 +41,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TapBlok">
+        android:theme="@style/Theme.Tapodoro">
         <activity
             android:name=".NfcWriteActivity"
             android:exported="false" />
@@ -49,7 +49,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.TapBlok">
+            android:theme="@style/Theme.Tapodoro">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -58,8 +58,8 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-        <!-- Own empty-affinity task so a scan from another app doesn't bring TapBlok's
-             main task to the front (which left the user in TapBlok after each scan) -->
+        <!-- Own empty-affinity task so a scan from another app doesn't bring Tapodoro's
+             main task to the front (which left the user in Tapodoro after each scan) -->
         <activity
             android:name=".NfcHandlerActivity"
             android:exported="true"
@@ -79,14 +79,14 @@
             android:name=".AppSelectionActivity"
             android:exported="false"
             android:label="@string/title_activity_app_selection"
-            android:theme="@style/Theme.TapBlok" />
+            android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name=".BlockingActivity"
             android:exported="false"
             android:label="@string/title_activity_blocking"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:theme="@style/Theme.TapBlok" />
+            android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name=".ShortcutHandlerActivity"
             android:exported="true"
@@ -97,9 +97,9 @@
             android:name=".QrCodeActivity"
             android:exported="false"
             android:label="@string/title_activity_qr_code"
-            android:theme="@style/Theme.TapBlok" />
+            android:theme="@style/Theme.Tapodoro" />
         <!-- Own task like NfcHandlerActivity, so the picker closes back to whatever app
-             the user was in instead of TapBlok's main screen -->
+             the user was in instead of Tapodoro's main screen -->
         <activity
             android:name=".SessionLengthActivity"
             android:exported="false"
@@ -107,7 +107,7 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <!-- Countdown over Android's lock screen; own task so it never drags TapOut's main
+        <!-- Countdown over Android's lock screen; own task so it never drags Tapodoro's main
              screen in front, and closes itself once the phone is unlocked -->
         <activity
             android:name=".LockScreenCountdownActivity"
@@ -117,7 +117,7 @@
             android:noHistory="true"
             android:showWhenLocked="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.TapBlok"
+            android:theme="@style/Theme.Tapodoro"
             tools:targetApi="o_mr1" />
         <!-- "Focus time is over": pick a break before the next session, or don't restart -->
         <activity
@@ -127,18 +127,18 @@
             android:launchMode="singleInstance"
             android:showWhenLocked="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.TapBlok"
+            android:theme="@style/Theme.Tapodoro"
             tools:targetApi="o_mr1" />
         <activity
             android:name=".OverlayAppsActivity"
             android:exported="false"
             android:label="Allowed Apps"
-            android:theme="@style/Theme.TapBlok" />
+            android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/title_activity_settings"
-            android:theme="@style/Theme.TapBlok" />
+            android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="portrait"

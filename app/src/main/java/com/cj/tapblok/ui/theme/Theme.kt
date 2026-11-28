@@ -71,7 +71,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun TapBlokTheme(
+fun TapodoroTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {

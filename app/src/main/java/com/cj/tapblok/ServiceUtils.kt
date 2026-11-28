@@ -23,7 +23,7 @@ fun hasUsageStatsPermission(context: Context): Boolean {
 
 /**
  * Android 16+ lets the user stop an app being launched by tag scans
- * (Special app access → Launch via NFC). When blocked, scans outside TapBlok do nothing.
+ * (Special app access → Launch via NFC). When blocked, scans outside Tapodoro do nothing.
  */
 fun isNfcLaunchBlocked(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return false

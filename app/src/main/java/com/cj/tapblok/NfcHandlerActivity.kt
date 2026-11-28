@@ -42,7 +42,7 @@ class NfcHandlerActivity : ComponentActivity() {
                     return
                 }
 
-                Log.d("NfcHandlerActivity", "Valid TapOut NFC tag detected.")
+                Log.d("NfcHandlerActivity", "Valid Tapodoro NFC tag detected.")
                 handleValidTag()
             }
         }
@@ -70,12 +70,12 @@ class NfcHandlerActivity : ComponentActivity() {
                 if (!serviceAlive) startMonitoringService(this)
                 grantTemporaryUnlock(blockedPackage)
             }
-            // Stopping the whole session requires TapBlok itself to be open
+            // Stopping the whole session requires Tapodoro itself to be open
             AppForeground.isMainVisible() -> stopSession()
             else -> {
                 // The session stays on, so bring a killed service back now
                 if (!serviceAlive) startMonitoringService(this)
-                Toast.makeText(this, "Strict mode: open TapOut, then scan again to stop.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Strict mode: open Tapodoro, then scan again to stop.", Toast.LENGTH_LONG).show()
                 showStrictModeNotification()
             }
         }
@@ -110,9 +110,9 @@ class NfcHandlerActivity : ComponentActivity() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, AppMonitoringService.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tapout)
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentTitle("Strict mode is on")
-            .setContentText("Open TapOut, then scan your tag again to stop the session.")
+            .setContentText("Open Tapodoro, then scan your tag again to stop the session.")
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()

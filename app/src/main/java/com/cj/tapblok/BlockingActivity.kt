@@ -39,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import coil.compose.rememberAsyncImagePainter
-import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapodoroTheme
 import com.cj.tapblok.ui.theme.CenteredScrollColumn
 import com.cj.tapblok.ui.theme.fixedTextSize
 import androidx.compose.ui.semantics.contentDescription
@@ -95,7 +95,7 @@ class BlockingActivity : ComponentActivity() {
         })
 
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 BlockingScreen(
                     packageName = packageName,
                     strictMode = strictMode,

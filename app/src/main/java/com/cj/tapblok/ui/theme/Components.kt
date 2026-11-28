@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
  * like the days of the week), a check mark. TalkBack announces the selected state either way.
  */
 @Composable
-fun TapOutChip(
+fun TapodoroChip(
     selected: Boolean,
     onClick: () -> Unit,
     label: @Composable () -> Unit,

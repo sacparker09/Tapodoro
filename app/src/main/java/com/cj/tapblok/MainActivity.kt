@@ -56,8 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.cj.tapblok.ui.theme.TapBlokTheme
-import com.cj.tapblok.ui.theme.TapOutChip
+import com.cj.tapblok.ui.theme.TapodoroTheme
+import com.cj.tapblok.ui.theme.TapodoroChip
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.delay
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 MainScreen()
             }
         }
@@ -120,7 +120,7 @@ fun MainScreen() {
         contract = ActivityResultContracts.RequestPermission()
     ) { }
 
-    // Without POST_NOTIFICATIONS on Android 13+ the persistent "TapOut is Active"
+    // Without POST_NOTIFICATIONS on Android 13+ the persistent "Tapodoro is Active"
     // notification never shows, leaving users with no visible running indicator
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -252,7 +252,7 @@ fun MainScreen() {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "TapOut",
+                            text = "Tapodoro",
                             style = MaterialTheme.typography.headlineLarge,
                             modifier = Modifier.weight(1f)
                         )
@@ -370,13 +370,13 @@ fun MainScreen() {
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "NFC tags can't open TapOut",
+                                text = "NFC tags can't open Tapodoro",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = "Scanning your tag outside TapOut won't work until you allow " +
-                                        "\"Launch via NFC\" for TapOut.",
+                                text = "Scanning your tag outside Tapodoro won't work until you allow " +
+                                        "\"Launch via NFC\" for Tapodoro.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -401,7 +401,7 @@ fun MainScreen() {
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             AppSettings.SESSION_LENGTH_OPTIONS.forEach { minutes ->
-                                TapOutChip(
+                                TapodoroChip(
                                     selected = sessionMinutes == minutes,
                                     onClick = { sessionMinutes = minutes },
                                     label = { Text("$minutes min") }
@@ -545,7 +545,7 @@ fun MainScreen() {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "TapOut needs a few permissions to monitor and block apps.",
+                    text = "Tapodoro needs a few permissions to monitor and block apps.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

@@ -21,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
-import com.cj.tapblok.ui.theme.TapBlokTheme
-import com.cj.tapblok.ui.theme.TapOutChip
+import com.cj.tapblok.ui.theme.TapodoroTheme
+import com.cj.tapblok.ui.theme.TapodoroChip
 import java.util.Locale
 
 object AppSettings {
@@ -81,7 +81,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            TapBlokTheme {
+            TapodoroTheme {
                 Scaffold(
                     topBar = {
                         TopAppBar(
@@ -150,7 +150,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         SettingsSection(title = "Strict Mode") {
             SettingsSwitchRow(
                 label = "Strict mode",
-                caption = "A session can only be stopped by scanning with TapOut open. " +
+                caption = "A session can only be stopped by scanning with Tapodoro open. " +
                         "Scanning on a block screen unlocks just that app, temporarily.",
                 checked = strictMode,
                 enabled = editable,
@@ -167,7 +167,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1 to "1m", 5 to "5m", 10 to "10m", 30 to "30m").forEach { (minutes, label) ->
-                        TapOutChip(
+                        TapodoroChip(
                             selected = unlockMinutes == minutes,
                             enabled = editable,
                             onClick = {
@@ -205,7 +205,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(30 to "30s", 90 to "90s", 300 to "5m", 900 to "15m").forEach { (seconds, label) ->
-                        TapOutChip(
+                        TapodoroChip(
                             selected = overrideSeconds == seconds,
                             enabled = editable,
                             onClick = {
@@ -233,7 +233,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(0 to "None", 1 to "1", 3 to "3", 5 to "5").forEach { (count, label) ->
-                    TapOutChip(
+                    TapodoroChip(
                         selected = breaksAllowed == count,
                         enabled = editable,
                         onClick = {
@@ -252,7 +252,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1, 5, 10).forEach { minutes ->
-                        TapOutChip(
+                        TapodoroChip(
                             selected = breakMinutes == minutes,
                             enabled = editable,
                             onClick = {
@@ -270,7 +270,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             SettingsSwitchRow(
                 label = "Cover the screen during a session",
                 caption = "A full-screen countdown covers everything except your allowed apps, " +
-                        "TapOut, calls and the camera. The – button lifts it for 30 seconds.",
+                        "Tapodoro, calls and the camera. The – button lifts it for 30 seconds.",
                 checked = overlayEnabled,
                 enabled = editable,
                 onCheckedChange = {
@@ -303,7 +303,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
                 if (overlayAppCount == 0) {
                     Text(
-                        text = "With no allowed apps, only TapOut, calls and the camera can be used during a session.",
+                        text = "With no allowed apps, only Tapodoro, calls and the camera can be used during a session.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -366,7 +366,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")
                     dayLabels.forEachIndexed { index, label ->
                         val bit = 1 shl index
-                        TapOutChip(
+                        TapodoroChip(
                             selected = daysMask and bit != 0,
                             showCheck = false,
                             enabled = editable,

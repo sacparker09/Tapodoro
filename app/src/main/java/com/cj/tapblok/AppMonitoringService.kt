@@ -196,8 +196,8 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TapOut is Active")
-            .setSmallIcon(R.drawable.ic_stat_tapout)
+            .setContentTitle("Tapodoro is Active")
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -233,9 +233,9 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("TapOut session ended")
+            .setContentTitle("Tapodoro session ended")
             .setContentText("Your blocked apps are available again.")
-            .setSmallIcon(R.drawable.ic_stat_tapout)
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

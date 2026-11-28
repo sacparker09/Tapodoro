@@ -2,14 +2,14 @@
   <img src="docs/icon.png" width="120" style="border-radius: 24px" />
 </p>
 
-<h1 align="center">TapBlok</h1>
+<h1 align="center">Tapodoro</h1>
 
 <p align="center">
   <strong>Block distracting apps — the physical way.</strong>
 </p>
 
 <p align="center">
-  TapBlok makes you earn your screen time back. Start a focus session and your chosen apps are locked — the only way out is scanning an NFC tag or QR code you've placed somewhere inconvenient. No digital bypass. No "just this once."
+  Tapodoro makes you earn your screen time back. Start a focus session and your chosen apps are locked — the only way out is scanning an NFC tag or QR code you've placed somewhere inconvenient. No digital bypass. No "just this once."
 </p>
 
 <p align="center">
@@ -42,17 +42,17 @@
 
 ## ✨ Features
 
-- **🏷️ NFC Tag Support** — Write TapBlok's token to any NDEF-compatible tag (NTAG213/215/216, under $1 each). Tap to toggle a session.
+- **🏷️ NFC Tag Support** — Write Tapodoro's token to any NDEF-compatible tag (NTAG213/215/216, under $1 each). Tap to toggle a session.
 - **📷 QR Code Support** — Generate a QR code in-app and print it. Hide it somewhere that requires real effort to reach. Every install gets its own unique code.
-- **🔐 Strict Mode** — Sessions can only be stopped by scanning with TapBlok open. Scanning on a block screen grants a short timed unlock for that one app instead of ending the session.
+- **🔐 Strict Mode** — Sessions can only be stopped by scanning with Tapodoro open. Scanning on a block screen grants a short timed unlock for that one app instead of ending the session.
 - **🔒 Block Any App** — Choose any launchable app on your device. Critical system apps (dialer, camera, settings, launcher) are permanently excluded so you can't lock yourself out.
 - **☕ Smart Breaks** — Take five-minute breaks without ending the session. Choose how many per session (0–5) in Settings.
-- **🔁 Boot Persistence** — If your device restarts mid-session, TapBlok picks right back up.
+- **🔁 Boot Persistence** — If your device restarts mid-session, Tapodoro picks right back up.
 - **🚨 Emergency Override** — Lost your tag? A hold-to-stop last resort. Set the hold anywhere from 30 seconds to 15 minutes, or disable it entirely for strict sessions.
 - **⏰ Scheduled Blocking** — Sessions start (and optionally stop) automatically on the days and times you choose.
 - **🤖 Automation Ready** — Opt-in broadcast actions let Tasker, MacroDroid, or Samsung Routines start and stop sessions.
 - **📊 Attempt Counter** — See how many times you tried to open a blocked app. Accountability you can't ignore.
-- **⚡ App Shortcut** — Long-press the TapBlok icon to start a session instantly.
+- **⚡ App Shortcut** — Long-press the Tapodoro icon to start a session instantly.
 - **🔓 Open Source** — Every line of code is on GitHub. No black boxes, ever.
 - **🆓 Completely Free** — No subscription, no in-app purchases, no tracking, no cloud.
 
@@ -61,7 +61,7 @@
 ## 🚀 Getting Started
 
 1. **Install** — Download the APK from the [latest release](https://github.com/cajdata/TapBlok/releases/latest) and install it.
-2. **Grant permissions** — Usage Access and Display Over Other Apps are required. TapBlok will prompt you.
+2. **Grant permissions** — Usage Access and Display Over Other Apps are required. Tapodoro will prompt you.
 3. **Pick your apps** — Tap "Manage Blocked Apps" and select the apps you want to block.
 4. **Set up your unlock method** — Write an NFC tag in-app, or generate a QR code and print it.
 5. **Start a session** — Tap "Start Monitoring" and put the tag somewhere out of arm's reach.
@@ -86,7 +86,7 @@ Any NDEF-compatible NFC tag works. Personally, I use and recommend these [NTAG21
 
 ### Strict Mode
 
-Enable **Settings → Strict Mode** and a running session can only be stopped by opening TapBlok first, then scanning your tag or QR code. Scanning on a block screen doesn't end the session — it unlocks just that one app for a limited time (1–30 minutes, your choice). Combine with zero breaks and a disabled emergency override for maximum friction.
+Enable **Settings → Strict Mode** and a running session can only be stopped by opening Tapodoro first, then scanning your tag or QR code. Scanning on a block screen doesn't end the session — it unlocks just that one app for a limited time (1–30 minutes, your choice). Combine with zero breaks and a disabled emergency override for maximum friction.
 
 ### Scheduled Blocking
 
@@ -117,8 +117,8 @@ Built entirely in Kotlin using modern Android development practices.
 | `AppMonitoringService` | Foreground service — polls the foreground app every second, launches `BlockingActivity` on a match |
 | `BlockingActivity` | Full-screen overlay shown when a blocked app is detected |
 | `AppSelectionActivity` | Lets users pick which apps to block |
-| `NfcHandlerActivity` | Toggles the service when a TapBlok NFC tag is scanned |
-| `NfcWriteActivity` | Writes TapBlok's NDEF record to an NFC tag |
+| `NfcHandlerActivity` | Toggles the service when a Tapodoro NFC tag is scanned |
+| `NfcWriteActivity` | Writes Tapodoro's NDEF record to an NFC tag |
 | `QrCodeActivity` | Generates and displays the unlock QR code |
 | `BootCompletedReceiver` | Restarts the service after device reboot if a session was active |
 
