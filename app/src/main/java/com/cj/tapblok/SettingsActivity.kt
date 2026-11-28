@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.cj.tapblok
 
 import android.app.TimePickerDialog
@@ -20,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapOutChip
 import java.util.Locale
 
 object AppSettings {
@@ -162,9 +165,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1 to "1m", 5 to "5m", 10 to "10m", 30 to "30m").forEach { (minutes, label) ->
-                        FilterChip(
+                        TapOutChip(
                             selected = unlockMinutes == minutes,
                             enabled = editable,
                             onClick = {
@@ -200,9 +203,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(30 to "30s", 90 to "90s", 300 to "5m", 900 to "15m").forEach { (seconds, label) ->
-                        FilterChip(
+                        TapOutChip(
                             selected = overrideSeconds == seconds,
                             enabled = editable,
                             onClick = {
@@ -228,9 +231,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 text = "Breaks allowed per session",
                 style = MaterialTheme.typography.bodyMedium
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(0 to "None", 1 to "1", 3 to "3", 5 to "5").forEach { (count, label) ->
-                    FilterChip(
+                    TapOutChip(
                         selected = breaksAllowed == count,
                         enabled = editable,
                         onClick = {
@@ -247,9 +250,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     listOf(1, 5, 10).forEach { minutes ->
-                        FilterChip(
+                        TapOutChip(
                             selected = breakMinutes == minutes,
                             enabled = editable,
                             onClick = {
@@ -359,12 +362,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")
                     dayLabels.forEachIndexed { index, label ->
                         val bit = 1 shl index
-                        FilterChip(
+                        TapOutChip(
                             selected = daysMask and bit != 0,
+                            showCheck = false,
                             enabled = editable,
                             onClick = {
                                 daysMask = daysMask xor bit

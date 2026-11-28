@@ -40,6 +40,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import coil.compose.rememberAsyncImagePainter
 import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.CenteredScrollColumn
+import com.cj.tapblok.ui.theme.fixedTextSize
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 
@@ -206,13 +210,8 @@ fun BlockingScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        // Scrolls at large font sizes so the buttons stay reachable
+        CenteredScrollColumn {
             // App icon with lock badge
             Box(contentAlignment = Alignment.BottomEnd) {
                 Box(
@@ -269,12 +268,13 @@ fun BlockingScreen(
                 Text(
                     text = formatCountdown(endAt - now),
                     style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 88.sp,
-                        lineHeight = 96.sp,
+                        fontSize = 88.dp.fixedTextSize(),
+                        lineHeight = 96.dp.fixedTextSize(),
                         fontWeight = FontWeight.Light,
                         fontFeatureSettings = "tnum"
                     ),
-                    maxLines = 1
+                    maxLines = 1,
+                    modifier = Modifier.semantics { contentDescription = "Unlocks in " + spokenCountdown(endAt - now) }
                 )
                 Text(
                     text = "at ${formatClockTime(context, endAt)}",

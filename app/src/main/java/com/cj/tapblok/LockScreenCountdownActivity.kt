@@ -38,6 +38,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
 import com.cj.tapblok.ui.theme.BrandNavy
 import com.cj.tapblok.ui.theme.BrandOrangeLight
+import com.cj.tapblok.ui.theme.CenteredScrollColumn
+import com.cj.tapblok.ui.theme.fixedTextSize
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 
 /**
@@ -111,14 +115,8 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
     }
     val muted = Color(0xFFB9C3D1)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BrandNavy)
-            .padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    // Scrolls at large font sizes so Unlock stays reachable
+    CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
         Image(
             painter = rememberAsyncImagePainter(model = appIcon),
             contentDescription = null,
@@ -136,10 +134,12 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
             Text(
                 formatCountdown(endAt - now),
                 color = Color.White,
-                fontSize = 120.sp,
-                lineHeight = 132.sp,
+                // Fixed size: already huge, and would overflow the width if font-scaled
+                fontSize = 120.dp.fixedTextSize(),
+                lineHeight = 132.dp.fixedTextSize(),
                 fontWeight = FontWeight.Light,
-                maxLines = 1
+                maxLines = 1,
+                modifier = Modifier.semantics { contentDescription = spokenCountdown(endAt - now) }
             )
             Text("Ends at ${formatClockTime(context, endAt)}", color = muted, fontSize = 16.sp)
         } else {

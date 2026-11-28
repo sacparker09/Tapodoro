@@ -11,12 +11,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
 import com.cj.tapblok.ui.theme.BrandNavy
 import com.cj.tapblok.ui.theme.BrandOrangeLight
+import com.cj.tapblok.ui.theme.CenteredScrollColumn
 
 /**
  * Shown when a timed session runs out: pick a break, after which a new session of the
@@ -93,14 +97,8 @@ private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRe
     }
     val muted = Color(0xFFB9C3D1)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BrandNavy)
-            .padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    // Scrolls at large font sizes so the break options stay reachable
+    CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
         Image(
             painter = rememberAsyncImagePainter(model = appIcon),
             contentDescription = null,
@@ -126,9 +124,21 @@ private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRe
                         onClick = { onBreak(minutes) },
                         border = BorderStroke(1.dp, BrandOrangeLight),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                        modifier = Modifier.weight(1f).height(52.dp)
+                        // Rounded square rather than a pill
+                        shape = RoundedCornerShape(14.dp),
+                        // Narrow side padding so "min" stays on the same line for longer
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+                        // Min height, not fixed: at large font sizes "min" wraps to a second line
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                     ) {
-                        Text("$minutes min", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "$minutes min",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            // Centred on both lines when the label wraps
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }

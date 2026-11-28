@@ -18,6 +18,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 
@@ -201,10 +202,13 @@ class SessionCover(private val context: Context) {
         val ends = endsView ?: return
         val endAt = sessionEndAt(context)
         if (endAt > 0) {
-            countdown.text = formatCountdown(endAt - System.currentTimeMillis())
+            val remaining = endAt - System.currentTimeMillis()
+            countdown.text = formatCountdown(remaining)
+            countdown.contentDescription = spokenCountdown(remaining)
             ends.text = "Ends at ${formatClockTime(context, endAt)}"
         } else {
             countdown.text = "Active"
+            countdown.contentDescription = null
             ends.text = "Until the session is stopped"
         }
     }
@@ -275,15 +279,30 @@ class SessionCover(private val context: Context) {
         column.addView(text("Open TapOut", 15f, COLOR_ACCENT).apply {
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(16), dp(12), dp(16), dp(12))
+            // 48dp minimum touch target (WCAG 2.5.5 / Android accessibility guidance)
+            minHeight = dp(48)
+            gravity = Gravity.CENTER
             setOnClickListener {
                 launch(Intent(context, MainActivity::class.java))
             }
         })
 
-        root.addView(column, FrameLayout.LayoutParams(
+        // Centred, but scrolls when large system fonts make it taller than the screen.
+        // Added before the minimize button so that button stays on top and tappable.
+        val scroller = ScrollView(context).apply { isFillViewport = true }
+        val centerer = FrameLayout(context)
+        centerer.addView(column, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.CENTER
+        ))
+        scroller.addView(centerer, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ))
+        root.addView(scroller, 0, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
         ))
         return root
     }

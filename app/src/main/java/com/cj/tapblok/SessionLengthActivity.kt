@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cj.tapblok.ui.theme.TapBlokTheme
+import com.cj.tapblok.ui.theme.TapOutChip
 import kotlinx.coroutines.delay
 
 /**
@@ -72,7 +72,7 @@ class SessionLengthActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     pair.forEach { minutes ->
-                                        FilterChip(
+                                        TapOutChip(
                                             selected = minutes == AppSettings.DEFAULT_SESSION_MINUTES,
                                             onClick = { choose(minutes) },
                                             label = {

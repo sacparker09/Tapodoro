@@ -104,6 +104,20 @@ fun formatCountdown(remainingMillis: Long): String {
     return String.format(java.util.Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
 
+/** Screen-reader text for a countdown: "24 minutes 5 seconds left" instead of "24 colon 05". */
+fun spokenCountdown(remainingMillis: Long): String {
+    val totalSeconds = (remainingMillis.coerceAtLeast(0) + 999) / 1000
+    val m = totalSeconds / 60
+    val s = totalSeconds % 60
+    val minutes = "$m minute${if (m != 1L) "s" else ""}"
+    val seconds = "$s second${if (s != 1L) "s" else ""}"
+    return when {
+        m > 0 && s > 0 -> "$minutes $seconds left"
+        m > 0 -> "$minutes left"
+        else -> "$seconds left"
+    }
+}
+
 /**
  * Three strong pulses when a timed session ends. Uses alarm usage so it still
  * vibrates with the ringer on silent, like a timer going off.

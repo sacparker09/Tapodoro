@@ -38,7 +38,8 @@ val DarkErrorContainer = Color(0xFF93000A)
 val DarkOnErrorContainer = Color(0xFFFFDAD6)
 
 // Light scheme — deep orange on cool white, navy text
-val LightPrimary = Color(0xFFC2410C)
+// B23A0A rather than the brighter C2410C: 5.4:1 on cards instead of 4.7:1 (WCAG AA 4.5)
+val LightPrimary = Color(0xFFB23A0A)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFFFDBCF)
 val LightOnPrimaryContainer = Color(0xFF3A0B00)
