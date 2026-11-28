@@ -55,7 +55,7 @@ class NfcHandlerActivity : ComponentActivity() {
         // instead of starting a new one (which also reset breaks and attempt counts)
         if (!isSessionActive(this)) {
             startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
-            Toast.makeText(this, "Monitoring started.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, SessionLengthActivity::class.java))
             return
         }
@@ -83,7 +83,7 @@ class NfcHandlerActivity : ComponentActivity() {
 
     private fun stopSession() {
         stopMonitoringSession(this)
-        Toast.makeText(this, "Monitoring stopped.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Focus stopped.", Toast.LENGTH_SHORT).show()
     }
 
     private fun grantTemporaryUnlock(blockedPackage: String) {

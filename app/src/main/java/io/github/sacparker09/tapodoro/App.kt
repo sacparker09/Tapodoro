@@ -48,8 +48,8 @@ class App : Application() {
         // Create the NotificationChannel, but only on API 26+ because
         // the NotificationChannel class is new and not in the support library
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "App Monitoring"
-            val descriptionText = "Channel for the app monitoring service"
+            val name = "Focus status"
+            val descriptionText = "Focus countdown, breaks and blocking status"
             val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(AppMonitoringService.CHANNEL_ID, name, importance).apply {
                 description = descriptionText

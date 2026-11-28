@@ -16,10 +16,10 @@ class ShortcutHandlerActivity : ComponentActivity() {
         if (intent?.action == ACTION_START_MONITORING) {
             if (!isSessionActive(this)) {
                 startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
-                Toast.makeText(this, "Monitoring started.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
                 startActivity(android.content.Intent(this, SessionLengthActivity::class.java))
             } else {
-                Toast.makeText(this, "Monitoring is already running.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "A focus is already running.", Toast.LENGTH_SHORT).show()
             }
         }
 

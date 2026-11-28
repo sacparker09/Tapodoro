@@ -33,7 +33,7 @@
 <p align="center">
   <img src="docs/screenshots/screenshot_03_app_selection.png" width="28%" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/screenshot_05_nfc_write.png" width="28%" />
+  <img src="docs/screenshots/screenshot_05_focus_break.png" width="28%" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/screenshot_06_qr_code.png" width="28%" />
 </p>

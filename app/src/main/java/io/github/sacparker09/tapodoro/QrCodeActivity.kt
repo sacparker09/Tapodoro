@@ -117,7 +117,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier, content: String) {
         }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            text = "Scan this code to start or stop a monitoring session. " +
+            text = "Scan this code to start or stop a focus. " +
                     "It's unique to this install — print it and keep it somewhere that takes effort to reach.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center

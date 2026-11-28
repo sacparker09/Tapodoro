@@ -236,7 +236,7 @@ class AppMonitoringService : Service() {
             // per app) decides; if refused it stays a normal ongoing notification.
             requestLiveUpdate(builder)
         } else {
-            builder.setContentText("App monitoring and blocking is running.")
+            builder.setContentText("App blocking is on.")
         }
         return builder.build()
     }
