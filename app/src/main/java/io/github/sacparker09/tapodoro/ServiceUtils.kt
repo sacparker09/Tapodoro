@@ -117,8 +117,8 @@ private fun resetSessionCounters(context: Context) {
     val prefs = AppSettings.prefs(context)
     prefs.edit()
         .putInt(AppSettings.KEY_BREAKS_REMAINING, prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED))
-        .putInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
         .apply()
+    DistractionLog.startRound(context)
 }
 
 /** "1:15 PM" or "13:15", following the phone's 12/24-hour setting. */

@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * Optional labels for focus rounds ("Writing", "Study"). The selected label applies to the
+ * Optional labels for focus rounds ("Homework", "Chores"). The selected label applies to the
  * next round started by hand, NFC, shortcut or the focus cycle, and is copied to the round
  * when it starts so changing the selection during a break only affects later rounds.
  */
@@ -12,17 +12,32 @@ object RoundLabels {
 
     const val MAX_LABELS = 8
     const val MAX_LENGTH = 20
-    private val STARTERS = listOf("Work", "Study", "Writing")
+    private val STARTERS = listOf("Work", "Study", "Homework", "Chores")
+    // The first version's suggestions; swapped for the current ones once
+    private val OLD_STARTERS = setOf("Work", "Study", "Writing")
+    private const val KEY_STARTERS_V2 = "round_labels_starters_v2"
 
     /** Saved labels in the order they were added. Starts with a few suggestions. */
     fun all(context: Context): List<String> {
-        val raw = AppSettings.prefs(context).getString(AppSettings.KEY_LABELS, null)
-            ?: return STARTERS
-        return raw.split('\n').filter { it.isNotBlank() }
+        val prefs = AppSettings.prefs(context)
+        val raw = prefs.getString(AppSettings.KEY_LABELS, null) ?: return STARTERS
+        val saved = raw.split('\n').filter { it.isNotBlank() }
+        if (prefs.getBoolean(KEY_STARTERS_V2, false)) return saved
+        // Old suggestions give way to the new ones; labels the user added stay
+        val merged = (STARTERS + saved.filter { it !in OLD_STARTERS })
+            .distinctBy { it.lowercase() }.take(MAX_LABELS)
+        prefs.edit {
+            putString(AppSettings.KEY_LABELS, merged.joinToString("\n"))
+            putBoolean(KEY_STARTERS_V2, true)
+        }
+        return merged
     }
 
     private fun save(context: Context, labels: List<String>) {
-        AppSettings.prefs(context).edit { putString(AppSettings.KEY_LABELS, labels.joinToString("\n")) }
+        AppSettings.prefs(context).edit {
+            putString(AppSettings.KEY_LABELS, labels.joinToString("\n"))
+            putBoolean(KEY_STARTERS_V2, true)
+        }
     }
 
     /** Cleans up user input: one line, trimmed, at most [MAX_LENGTH] characters. */

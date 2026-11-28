@@ -15,7 +15,27 @@ object FocusStats {
     private const val PREFS = "focus_stats"
     private const val KEEP_DAYS = 120
 
-    data class Day(val key: String, val label: String, val longLabel: String, val rounds: Int, val minutes: Int)
+    data class Day(
+        val key: String,
+        val label: String,
+        val longLabel: String,
+        val rounds: Int,
+        val minutes: Int,
+        val blocked: Int = 0,
+        val dateLabel: String = longLabel
+    )
+
+    /** Totals over the last few days, for the Reports page. */
+    data class Report(
+        val days: List<Day>,
+        val byLabel: List<Pair<String, Int>>,
+        val blockedByApp: List<Pair<String, Int>>
+    ) {
+        val rounds get() = days.sumOf { it.rounds }
+        val minutes get() = days.sumOf { it.minutes }
+        val blocked get() = days.sumOf { it.blocked }
+        val activeDays get() = days.count { it.rounds > 0 }
+    }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -33,6 +53,44 @@ object FocusStats {
         }
         prune(context)
     }
+
+    /** Adds a finished round's blocked openings (per app) to today's totals. */
+    fun recordBlocked(context: Context, byApp: Map<String, Int>) {
+        val count = byApp.values.sum()
+        if (count <= 0) return
+        val day = dayKey(Calendar.getInstance())
+        val p = prefs(context)
+        p.edit {
+            putInt("b_$day", p.getInt("b_$day", 0) + count)
+            byApp.forEach { (pkg, n) -> putInt("a_${day}_$pkg", p.getInt("a_${day}_$pkg", 0) + n) }
+        }
+    }
+
+    /** The last [count] days with per-label focus minutes and blocked openings per app. */
+    fun report(context: Context, count: Int): Report {
+        val days = lastDays(context, count)
+        val keys = days.map { it.key }.toSet()
+        val labels = mutableMapOf<String, Int>()
+        val apps = mutableMapOf<String, Int>()
+        prefs(context).all.forEach { (k, v) ->
+            val n = v as? Int ?: return@forEach
+            // "l_<date>_<label>" and "a_<date>_<package>"; dates are 10 characters
+            if (k.length < 14 || k[12] != '_' || k.substring(2, 12) !in keys) return@forEach
+            when (k.take(2)) {
+                "l_" -> labels.merge(k.substring(13), n, Int::plus)
+                "a_" -> apps.merge(k.substring(13), n, Int::plus)
+            }
+        }
+        return Report(
+            days = days,
+            byLabel = labels.toList().sortedByDescending { it.second },
+            blockedByApp = apps.toList().sortedByDescending { it.second }
+        )
+    }
+
+    /** Blocked apps opened during today's finished rounds. */
+    fun blockedToday(context: Context): Int =
+        prefs(context).getInt("b_" + dayKey(Calendar.getInstance()), 0)
 
     /** Today's focus minutes per label, most first. Rounds without a label aren't listed. */
     fun todayByLabel(context: Context): List<Pair<String, Int>> {
@@ -53,7 +111,9 @@ object FocusStats {
             label = SimpleDateFormat("EEEEE", Locale.getDefault()).format(cal.time),
             longLabel = SimpleDateFormat("EEEE", Locale.getDefault()).format(cal.time),
             rounds = p.getInt("r_$key", 0),
-            minutes = p.getInt("m_$key", 0)
+            minutes = p.getInt("m_$key", 0),
+            blocked = p.getInt("b_$key", 0),
+            dateLabel = SimpleDateFormat("EEEE, MMM d", Locale.getDefault()).format(cal.time)
         )
     }
 

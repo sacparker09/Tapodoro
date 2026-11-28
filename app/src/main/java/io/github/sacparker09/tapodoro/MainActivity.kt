@@ -24,10 +24,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -65,6 +63,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
+import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.SugoPot
 import androidx.compose.ui.text.font.FontWeight
@@ -259,6 +258,8 @@ fun MainScreen() {
                     .fillMaxSize()
                     // Scrolled content stops at the status bar instead of sliding under the clock
                     .statusBarsPadding()
+                    // Keeps the last control clear of the gesture bar / navigation buttons
+                    .navigationBarsPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
                     .padding(top = 32.dp, bottom = 32.dp),
@@ -434,11 +435,7 @@ fun MainScreen() {
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
+                        ChipScrollRow {
                             AppSettings.SESSION_LENGTH_OPTIONS.forEach { minutes ->
                                 TapodoroChip(
                                     selected = sessionMinutes == minutes,
@@ -454,11 +451,7 @@ fun MainScreen() {
                             modifier = Modifier.padding(top = 8.dp)
                         )
                         // Optional tag for the round; it sticks for later rounds
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
+                        ChipScrollRow {
                             fun pick(label: String?) {
                                 selectedLabel = label
                                 RoundLabels.select(context, label)
@@ -485,6 +478,11 @@ fun MainScreen() {
                                 )
                             }
                         }
+                        Text(
+                            text = "Names the round and adds its time up in Reports.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     if (showAddLabel) {
                         AddLabelDialog(
@@ -525,30 +523,15 @@ fun MainScreen() {
                 // Secondary actions card
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column {
+                        // Blocked apps and NFC tags live in Settings
                         ActionRow(
-                            icon = Icons.Default.Apps,
-                            label = "Manage Blocked Apps",
-                            enabled = !isServiceRunning,
-                            onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) }
+                            icon = Icons.Default.BarChart,
+                            label = "Reports",
+                            onClick = { context.startActivity(Intent(context, ReportsActivity::class.java)) }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        // Both disabled during a session so a new unlock credential can't
-                        // be minted while blocking is active
-                        ActionRow(
-                            icon = Icons.Default.Nfc,
-                            label = "Write NFC Tag",
-                            enabled = !isServiceRunning,
-                            onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        // Shows a tag's settings; safe during a session (reading never stops it)
-                        ActionRow(
-                            icon = Icons.Default.Info,
-                            label = "Read NFC Tag",
-                            enabled = true,
-                            onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        // Disabled during a session so a new unlock credential can't be
+                        // minted while blocking is active
                         ActionRow(
                             icon = Icons.Default.QrCode2,
                             label = "Show QR Code",
@@ -571,6 +554,7 @@ fun MainScreen() {
                         ActionRow(
                             icon = Icons.Default.Tune,
                             label = "Settings",
+                            subtitle = "Blocked apps, NFC tags, focus cycle",
                             onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
                         )
                     }
@@ -672,10 +656,11 @@ fun MainScreen() {
 }
 
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     icon: ImageVector,
     label: String,
     enabled: Boolean = true,
+    subtitle: String? = null,
     onClick: () -> Unit
 ) {
     Row(
@@ -692,13 +677,21 @@ private fun ActionRow(
             tint = if (enabled) MaterialTheme.colorScheme.primary
                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
-        Text(
-            text = label,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) Color.Unspecified
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) Color.Unspecified
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
@@ -723,6 +716,7 @@ private fun FocusStatsCard(refresh: Long) {
     val today = week.last()
     val streak = remember(refresh) { FocusStats.streak(context) }
     val byLabel = remember(refresh) { FocusStats.todayByLabel(context) }
+    val blocked = remember(refresh) { FocusStats.blockedToday(context) }
     val perPot = FocusCycle.longBreakEvery(context)
     val outline = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -737,7 +731,8 @@ private fun FocusStatsCard(refresh: Long) {
                     Text(
                         text = if (today.rounds == 0) "No rounds yet"
                                else "${today.rounds} round${if (today.rounds != 1) "s" else ""} · " +
-                                    "${FocusStats.formatMinutes(today.minutes)} focused",
+                                    "${FocusStats.formatMinutes(today.minutes)} focused" +
+                                    if (blocked > 0) " · $blocked blocked" else "",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -785,7 +780,9 @@ private fun FocusStatsCard(refresh: Long) {
                             filled = minOf(day.rounds, perPot),
                             total = perPot,
                             outline = if (isToday) MaterialTheme.colorScheme.primary else outline,
-                            size = 32.dp
+                            size = 32.dp,
+                            // Seven simmering pots would be too busy
+                            animated = false
                         )
                         Text(
                             day.label,

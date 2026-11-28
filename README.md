@@ -62,15 +62,15 @@
 
 1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest) and install it.
 2. **Grant permissions** — Usage Access and Display Over Other Apps are required. Tapodoro will prompt you.
-3. **Pick your apps** — Tap "Manage Blocked Apps" and select the apps you want to block.
+3. **Pick your apps** — Open **Settings → Manage Blocked Apps** and select the apps you want to block.
 4. **Set up your unlock method** — Write an NFC tag in-app, or generate a QR code and print it.
-5. **Start a session** — Tap "Start Monitoring" and put the tag somewhere out of arm's reach.
+5. **Start a session** — Tap **Start Focus** and put the tag somewhere out of arm's reach.
 
 ### NFC Tags
 
 Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive sticker tags blend in wherever you put them, and a pack of 10 is a few dollars.
 
-1. Tap **Write NFC Tag** in the app
+1. Open **Settings → Write NFC Tag**
 2. Hold your tag to the back of your phone
 3. Done — place the tag somewhere that adds friction (not next to your phone)
 

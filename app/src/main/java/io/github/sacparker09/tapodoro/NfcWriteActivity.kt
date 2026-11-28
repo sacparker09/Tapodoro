@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 
@@ -235,7 +236,7 @@ private fun <T> OptionRow(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ChipScrollRow {
             TapodoroChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(noneText) })
             options.forEach { option ->
                 TapodoroChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(text(option)) })

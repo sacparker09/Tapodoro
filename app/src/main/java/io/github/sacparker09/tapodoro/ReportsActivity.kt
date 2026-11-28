@@ -1,0 +1,325 @@
+package io.github.sacparker09.tapodoro
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
+import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
+import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
+
+/**
+ * Where the focus time went: totals, focus time per day, time per round label and which
+ * blocked apps were tried. Built from the history kept on the phone (FocusStats).
+ */
+class ReportsActivity : ComponentActivity() {
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            TapodoroTheme {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = { Text("Reports") },
+                            navigationIcon = {
+                                IconButton(onClick = { finish() }) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                }
+                            }
+                        )
+                    }
+                ) { padding ->
+                    ReportsScreen(modifier = Modifier.padding(padding))
+                }
+            }
+        }
+    }
+}
+
+private val RANGES = listOf(7, 30)
+
+@Composable
+private fun ReportsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var range by rememberSaveable { mutableIntStateOf(7) }
+    val report = remember(range) { FocusStats.report(context, range) }
+    val streak = remember { FocusStats.streak(context) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        ChipScrollRow {
+            RANGES.forEach { days ->
+                TapodoroChip(
+                    selected = range == days,
+                    onClick = { range = days },
+                    label = { Text("Last $days days") }
+                )
+            }
+        }
+
+        // Headline numbers
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile("Focus time", FocusStats.formatMinutes(report.minutes), Modifier.weight(1f))
+            StatTile("Rounds", "${report.rounds}", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                "Daily average",
+                FocusStats.formatMinutes(report.minutes / range),
+                Modifier.weight(1f)
+            )
+            StatTile(
+                "Streak",
+                "$streak day${if (streak != 1) "s" else ""}",
+                Modifier.weight(1f)
+            )
+        }
+
+        if (report.rounds == 0) {
+            ReportCard("Nothing yet") {
+                Text(
+                    "Finish a focus round and it shows up here: the time per day, per label, " +
+                        "and which blocked apps you tried to open.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            return@Column
+        }
+
+        DayChartCard(report.days)
+        LabelCard(report)
+        DistractionCard(report)
+    }
+}
+
+@Composable
+private fun StatTile(title: String, value: String, modifier: Modifier = Modifier) {
+    ElevatedCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun ReportCard(title: String, caption: String? = null, content: @Composable () -> Unit) {
+    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (caption != null) {
+                    Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            content()
+        }
+    }
+}
+
+/** Focus minutes per day as bars; tap a day to see its numbers. Starts on today. */
+@Composable
+private fun DayChartCard(days: List<FocusStats.Day>) {
+    var selected by remember(days) { mutableIntStateOf(days.lastIndex) }
+    val day = days[selected]
+    val maxMinutes = days.maxOf { it.minutes }.coerceAtLeast(1)
+    val bar = MaterialTheme.colorScheme.primary
+    val empty = MaterialTheme.colorScheme.outlineVariant
+    val highlight = MaterialTheme.colorScheme.surfaceVariant
+    val best = days.maxBy { it.minutes }
+
+    ReportCard("Focus time per day", "Tap a day to see it.") {
+        // The tapped day's numbers stand in for a tooltip
+        Text(
+            text = day.dateLabel + "\n" +
+                if (day.rounds == 0) "No rounds"
+                else "${day.rounds} round${if (day.rounds != 1) "s" else ""} · " +
+                    "${FocusStats.formatMinutes(day.minutes)}" +
+                    if (day.blocked > 0) " · ${day.blocked} blocked" else "",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp)
+                .semantics {
+                    contentDescription = "Focus time per day over the last ${days.size} days. " +
+                        "Most: ${best.dateLabel}, ${FocusStats.formatMinutes(best.minutes)}."
+                }
+                .pointerInput(days) {
+                    detectTapGestures { offset ->
+                        val slot = size.width / days.size.toFloat()
+                        selected = (offset.x / slot).toInt().coerceIn(0, days.lastIndex)
+                    }
+                }
+        ) {
+            val slot = size.width / days.size
+            val barWidth = (slot * if (days.size > 10) 0.7f else 0.5f).coerceAtLeast(2.dp.toPx())
+            val radius = minOf(4.dp.toPx(), barWidth / 2)
+            val chartTop = 4.dp.toPx()
+            val baseline = size.height - 1.dp.toPx()
+            // Selected day's column, behind its bar
+            drawRoundRect(
+                highlight,
+                topLeft = Offset(slot * selected, 0f),
+                size = Size(slot, size.height),
+                cornerRadius = CornerRadius(6.dp.toPx())
+            )
+            days.forEachIndexed { i, d ->
+                val x = slot * i + (slot - barWidth) / 2
+                if (d.minutes == 0) {
+                    // A stub keeps empty days visible on the axis
+                    drawRect(empty, Offset(x, baseline - 2.dp.toPx()), Size(barWidth, 2.dp.toPx()))
+                } else {
+                    val top = baseline - (baseline - chartTop) * d.minutes / maxMinutes
+                    val path = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                x, top, x + barWidth, baseline,
+                                topLeftCornerRadius = CornerRadius(radius),
+                                topRightCornerRadius = CornerRadius(radius)
+                            )
+                        )
+                    }
+                    drawPath(path, bar)
+                }
+            }
+            drawLine(empty, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
+        }
+        // Day initials for a week; for a month, every seventh day counting back from today
+        Row(modifier = Modifier.fillMaxWidth()) {
+            days.forEachIndexed { i, d ->
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    val show = days.size <= 10 || (days.lastIndex - i) % 7 == 0
+                    if (show) {
+                        Text(
+                            if (days.size <= 10) d.label else d.key.takeLast(2).trimStart('0'),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (i == selected) MaterialTheme.colorScheme.onSurface
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LabelCard(report: FocusStats.Report) {
+    val unlabeled = report.minutes - report.byLabel.sumOf { it.second }
+    val rows = report.byLabel + if (unlabeled > 0) listOf("No label" to unlabeled) else emptyList()
+    ReportCard(
+        "By label",
+        "Pick a label before a round starts (Work, Homework…) and its focus time adds up here."
+    ) {
+        val max = rows.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
+        rows.forEach { (label, minutes) ->
+            BarRow(label, FocusStats.formatMinutes(minutes), minutes / max.toFloat())
+        }
+    }
+}
+
+@Composable
+private fun DistractionCard(report: FocusStats.Report) {
+    val context = LocalContext.current
+    ReportCard(
+        "Distractions",
+        if (report.blocked == 0) "No blocked apps opened during finished rounds. Nice focus."
+        else "Blocked apps opened during finished rounds: ${report.blocked}."
+    ) {
+        val max = report.blockedByApp.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
+        report.blockedByApp.take(6).forEach { (pkg, count) ->
+            BarRow(
+                remember(pkg) { DistractionLog.appLabel(context, pkg) },
+                "$count",
+                count / max.toFloat()
+            )
+        }
+    }
+}
+
+/** A name, its value, and a thin bar showing its share of the largest row. */
+@Composable
+private fun BarRow(name: String, value: String, fraction: Float) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(4.dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction.coerceIn(0.02f, 1f))
+                    .height(8.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp))
+            )
+        }
+    }
+}

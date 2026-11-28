@@ -133,6 +133,8 @@ class AppMonitoringService : Service() {
                 if (isSessionExpired(localContext)) {
                     Log.d("AppMonitoringService", "Session time is up. Stopping.")
                     stopMonitoringSession(localContext)
+                    // Keep this round's blocked openings for the break screen
+                    DistractionLog.finishRound(localContext)
                     // Into today's tally and streak
                     FocusStats.recordRound(
                         localContext,
@@ -190,10 +192,7 @@ class AppMonitoringService : Service() {
                         startActivity(blockIntent)
                         if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked app detected: $foregroundApp")
 
-                        val attempts = prefs.getInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
-                        prefs.edit {
-                            putInt(AppSettings.KEY_BLOCKED_ATTEMPTS, attempts + 1)
-                        }
+                        DistractionLog.record(localContext, foregroundApp)
                     }
                 }
                 delay(1000)
@@ -366,7 +365,11 @@ class AppMonitoringService : Service() {
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+            // A system dialog (permission prompt, share sheet) belongs to the app behind
+            // it, so a blocked app asking for a permission as it opens is still blocked
+            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND &&
+                event.packageName !in SessionCover.SYSTEM_DIALOGS
+            ) {
                 currentForegroundApp = event.packageName
             }
             if (event.timeStamp > lastEventTimestamp) {

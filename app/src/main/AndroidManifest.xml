@@ -145,6 +145,11 @@
             android:label="@string/title_activity_settings"
             android:theme="@style/Theme.Tapodoro" />
         <activity
+            android:name=".ReportsActivity"
+            android:exported="false"
+            android:label="Reports"
+            android:theme="@style/Theme.Tapodoro" />
+        <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="portrait"
             tools:replace="screenOrientation" />

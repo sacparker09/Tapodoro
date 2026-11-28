@@ -43,12 +43,6 @@ class SessionCover(private val context: Context) {
             // Emergency info and SOS
             "com.android.emergency",
             "com.google.android.apps.safetyhub",
-            // System dialogs allowed apps open (permissions, share sheet, installs)
-            "com.google.android.permissioncontroller",
-            "com.android.permissioncontroller",
-            "com.android.intentresolver",
-            "com.google.android.packageinstaller",
-            "com.android.packageinstaller",
             // Camera apps: the website promises the camera can never be blocked
             "com.android.camera",
             "com.android.camera2",
@@ -62,6 +56,20 @@ class SessionCover(private val context: Context) {
             "org.codeaurora.snapcam",
             "com.sonymobile.photopro",
             "com.asus.camera"
+        )
+
+        /**
+         * System dialogs another app opens (permissions, share sheet, app picker, installs).
+         * They count as the app behind them, so one opened by a blocked app still gets the
+         * block screen. Android hides overlays over these dialogs, so the cover can't help.
+         */
+        val SYSTEM_DIALOGS = setOf(
+            "android", // the app picker (ResolverActivity)
+            "com.google.android.permissioncontroller",
+            "com.android.permissioncontroller",
+            "com.android.intentresolver",
+            "com.google.android.packageinstaller",
+            "com.android.packageinstaller"
         )
 
         // Usage events lag a launch by up to a second; don't re-cover in that window

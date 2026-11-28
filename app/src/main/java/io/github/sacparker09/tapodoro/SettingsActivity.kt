@@ -14,6 +14,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material3.HorizontalDivider
+import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -193,6 +198,32 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        // Moved here from the main screen. Changing apps or writing a tag during a session
+        // could loosen it, so those two wait; reading a tag is always safe
+        SettingsSection(title = "Apps and Tags", padded = false) {
+            Column {
+                ActionRow(
+                    icon = Icons.Default.Apps,
+                    label = "Manage Blocked Apps",
+                    enabled = editable,
+                    onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) }
+                )
+                HorizontalDivider()
+                ActionRow(
+                    icon = Icons.Default.Nfc,
+                    label = "Write NFC Tag",
+                    enabled = editable,
+                    onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
+                )
+                HorizontalDivider()
+                ActionRow(
+                    icon = Icons.Default.Info,
+                    label = "Read NFC Tag",
+                    onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
+                )
+            }
+        }
+
         SettingsSection(title = "Focus Cycle") {
             SettingsSwitchRow(
                 label = "Focus cycle",
@@ -276,7 +307,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
             if (savedLabels.isNotEmpty()) {
                 Text(
-                    text = "Add labels from the main screen. Today's time per label shows on the Today card.",
+                    text = "Pick a label on the main screen before a round. It names the round in the " +
+                        "status and notification, and its focus time adds up on the Today card and in Reports.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -301,7 +333,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ChipScrollRow(bleed = 16.dp) {
                     listOf(1 to "1m", 5 to "5m", 10 to "10m", 30 to "30m").forEach { (minutes, label) ->
                         TapodoroChip(
                             selected = unlockMinutes == minutes,
@@ -334,7 +366,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp)
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ChipScrollRow(bleed = 16.dp) {
                 AppSettings.OVERRIDE_OPTIONS.forEach { (seconds, label) ->
                     TapodoroChip(
                         selected = overrideSeconds == seconds,
@@ -354,7 +386,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 text = "Pauses allowed per focus",
                 style = MaterialTheme.typography.bodyMedium
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            ChipScrollRow(bleed = 16.dp) {
                 listOf(0 to "None", 1 to "1", 3 to "3", 5 to "5").forEach { (count, label) ->
                     TapodoroChip(
                         selected = breaksAllowed == count,
@@ -373,7 +405,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ChipScrollRow(bleed = 16.dp) {
                     listOf(1, 5, 10).forEach { minutes ->
                         TapodoroChip(
                             selected = breakMinutes == minutes,
@@ -569,7 +601,8 @@ private fun SettingsChipRow(
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(top = 8.dp)
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Swipes sideways inside the card (its 16 dp padding) instead of wrapping
+    ChipScrollRow(bleed = 16.dp) {
         options.forEach { option ->
             TapodoroChip(
                 selected = selected == option,
@@ -582,7 +615,12 @@ private fun SettingsChipRow(
 }
 
 @Composable
-private fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun SettingsSection(
+    title: String,
+    // Rows that span the card's width bring their own padding
+    padded: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = title,
@@ -592,8 +630,8 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
         )
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = if (padded) Modifier.padding(16.dp) else Modifier,
+                verticalArrangement = Arrangement.spacedBy(if (padded) 8.dp else 0.dp),
                 content = content
             )
         }

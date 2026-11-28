@@ -191,6 +191,7 @@ private fun CycleBreakScreen(
     val longBreak = remember { FocusRestart.isLongBreak(context) }
     val every = remember { FocusCycle.longBreakEvery(context) }
     val potLevel = remember { FocusCycle.potLevel(context) }
+    val distractions = remember { DistractionLog.summary(context, DistractionLog.lastRound(context)) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -203,7 +204,14 @@ private fun CycleBreakScreen(
     }
 
     CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
-        SugoPot(filled = potLevel, total = every, outline = Color.White, size = 112.dp)
+        // The round that just ended pours into the pot
+        SugoPot(
+            filled = if (longBreak) every else potLevel,
+            total = every,
+            outline = Color.White,
+            size = 112.dp,
+            fillFrom = (if (longBreak) every else potLevel) - 1
+        )
         Spacer(Modifier.height(20.dp))
         Text(
             if (longBreak) "The sugo is ready!" else "Round complete!",
@@ -216,6 +224,8 @@ private fun CycleBreakScreen(
             else "$potLevel of $every in the pot. Step away for a few minutes.",
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
+        Spacer(Modifier.height(8.dp))
+        Text(distractions, color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         Text(
             (if (longBreak) "LONG BREAK" else "SHORT BREAK"),
@@ -287,6 +297,12 @@ private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRe
         Spacer(Modifier.height(8.dp))
         Text(
             "Your blocked apps are available again.",
+            color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        val context = LocalContext.current
+        Text(
+            remember { DistractionLog.summary(context, DistractionLog.lastRound(context)) },
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(40.dp))
