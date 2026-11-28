@@ -100,6 +100,7 @@ fun MainScreen() {
     var isServiceRunning by remember { mutableStateOf(isServiceRunning(context, AppMonitoringService::class.java)) }
     var blockedAppAttempts by remember { mutableStateOf(0) }
     var nfcLaunchBlocked by remember { mutableStateOf(isNfcLaunchBlocked(context)) }
+    var exactAlarmsAllowed by remember { mutableStateOf(ExactAlarms.allowed(context)) }
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -254,6 +255,7 @@ fun MainScreen() {
                 restartAt = FocusRestart.restartAt(context)
                 breakEnd = breakEndAt(context)
                 nfcLaunchBlocked = isNfcLaunchBlocked(context)
+                exactAlarmsAllowed = ExactAlarms.allowed(context)
                 // Labels can be removed in Settings
                 labels = RoundLabels.all(context)
                 selectedLabel = RoundLabels.selected(context)
@@ -483,6 +485,33 @@ fun MainScreen() {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(onClick = { openNfcLaunchSettings(context) }) {
+                                Text("Open Settings")
+                            }
+                        }
+                    }
+                }
+
+                // Without exact alarms, breaks and scheduled sessions can end minutes late
+                if (!exactAlarmsAllowed) {
+                    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Allow alarms & reminders",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                text = "So breaks end and scheduled sessions start on time. Without it, " +
+                                        "Android may run them a few minutes late.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = {
+                                runCatching { context.startActivity(ExactAlarms.settingsIntent(context)) }
+                            }) {
                                 Text("Open Settings")
                             }
                         }

@@ -15,11 +15,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Exact alarms for scheduled blocking: SCHEDULE_EXACT_ALARM covers Android 12/12L,
-         USE_EXACT_ALARM (auto-granted) covers 13+ -->
-    <uses-permission
-        android:name="android.permission.SCHEDULE_EXACT_ALARM"
-        android:maxSdkVersion="32" />
+    <!-- Exact alarms end breaks and start scheduled blocking on time. USE_EXACT_ALARM
+         (auto-granted to timer apps) covers 13+. SCHEDULE_EXACT_ALARM covers 12/12L, and is
+         the fallback if USE_EXACT_ALARM is ever dropped: the main screen then asks the user
+         to allow "Alarms & reminders" (ExactAlarms) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <uses-permission android:name="android.permission.NFC" />
@@ -35,6 +35,8 @@
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:backupAgent=".TapodoroBackupAgent"
+        android:fullBackupOnly="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -188,6 +190,14 @@
             android:name=".FocusRestartReceiver"
             android:exported="false" />
 
+        <!-- The user allowed "Alarms & reminders": set alarms again, exactly -->
+        <receiver
+            android:name=".ExactAlarmPermissionReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".BootCompletedReceiver"
             android:exported="true">

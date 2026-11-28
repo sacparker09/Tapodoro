@@ -17,6 +17,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,9 +62,39 @@ fun TapodoroChip(
             selected = selected,
             borderColor = MaterialTheme.colorScheme.outline,
             selectedBorderColor = MaterialTheme.colorScheme.primary,
-            disabledSelectedBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            // Locked (during a session) but still clearly the chosen one
+            disabledSelectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
             borderWidth = 1.dp,
             selectedBorderWidth = 2.dp
+        )
+    )
+}
+
+/**
+ * A switch that still reads as on or off when it's locked during a session. Material's
+ * disabled colours make on and off look nearly the same grey; here a locked "on" keeps a
+ * faded primary track and its thumb on the right.
+ */
+@Composable
+fun TapodoroSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        modifier = modifier,
+        colors = SwitchDefaults.colors(
+            disabledCheckedTrackColor = scheme.primary.copy(alpha = 0.45f),
+            disabledCheckedThumbColor = scheme.onPrimary.copy(alpha = 0.85f),
+            disabledCheckedBorderColor = scheme.primary.copy(alpha = 0.45f),
+            disabledUncheckedTrackColor = scheme.surfaceVariant.copy(alpha = 0.5f),
+            disabledUncheckedThumbColor = scheme.outline.copy(alpha = 0.6f),
+            disabledUncheckedBorderColor = scheme.outline.copy(alpha = 0.6f)
         )
     )
 }

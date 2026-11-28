@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Data extraction rules for API 31+. Pre-API 31 uses backup_rules.xml instead. -->
+<!-- Data extraction rules for API 31+. Pre-API 31 uses backup_rules.xml instead.
+     Settings, labels, QR codes, blocked apps and focus history move to a new phone.
+     A session in progress is cleared after restoring (TapodoroBackupAgent). -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Back up only the blocked apps database (user configuration); session-state prefs are not included -->
         <include domain="database" path="app_database" />
+        <include domain="sharedpref" path="app_prefs.xml" />
+        <include domain="sharedpref" path="focus_stats.xml" />
     </cloud-backup>
     <device-transfer>
-        <!-- Back up only the blocked apps database (user configuration); session-state prefs are not included -->
         <include domain="database" path="app_database" />
+        <include domain="sharedpref" path="app_prefs.xml" />
+        <include domain="sharedpref" path="focus_stats.xml" />
     </device-transfer>
 </data-extraction-rules>

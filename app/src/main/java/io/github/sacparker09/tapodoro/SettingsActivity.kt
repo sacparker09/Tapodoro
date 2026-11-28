@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.HorizontalDivider
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
+import io.github.sacparker09.tapodoro.ui.theme.TapodoroSwitch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -762,7 +763,7 @@ private fun SettingsSwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        TapodoroSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 
