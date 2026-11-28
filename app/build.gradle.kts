@@ -13,11 +13,11 @@ val localProps = Properties().apply {
 }
 
 android {
-    namespace = "com.cj.tapblok"
+    namespace = "io.github.sacparker09.tapodoro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.cj.tapblok"
+        applicationId = "io.github.sacparker09.tapodoro"
         minSdk = 24
         targetSdk = 36
         versionCode = 8

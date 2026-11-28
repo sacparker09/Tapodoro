@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <permission
-        android:name="com.cj.tapblok.permission.START_MONITORING"
+        android:name="io.github.sacparker09.tapodoro.permission.START_MONITORING"
         android:protectionLevel="signature" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -72,7 +72,7 @@
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <!-- Must match NfcWriteActivity.NFC_MIME_TYPE -->
-                <data android:mimeType="application/vnd.com.cj.tapblok" />
+                <data android:mimeType="application/vnd.io.github.sacparker09.tapodoro" />
             </intent-filter>
         </activity>
         <activity
@@ -91,7 +91,7 @@
             android:name=".ShortcutHandlerActivity"
             android:exported="true"
             android:label="@string/title_activity_shortcut_handler"
-            android:permission="com.cj.tapblok.permission.START_MONITORING"
+            android:permission="io.github.sacparker09.tapodoro.permission.START_MONITORING"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".QrCodeActivity"
@@ -173,8 +173,8 @@
             android:name=".ScheduleReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.cj.tapblok.SCHEDULE_START" />
-                <action android:name="com.cj.tapblok.SCHEDULE_STOP" />
+                <action android:name="io.github.sacparker09.tapodoro.SCHEDULE_START" />
+                <action android:name="io.github.sacparker09.tapodoro.SCHEDULE_STOP" />
             </intent-filter>
         </receiver>
     </application>

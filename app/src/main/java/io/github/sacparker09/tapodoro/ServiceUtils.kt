@@ -1,0 +1,247 @@
+package io.github.sacparker09.tapodoro
+
+import android.app.AlarmManager
+import android.app.AppOpsManager
+import android.app.PendingIntent
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.nfc.NfcAdapter
+import android.app.Service
+import android.os.Build
+import android.os.Parcelable
+
+fun hasUsageStatsPermission(context: Context): Boolean {
+    val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+    val mode = appOps.checkOpNoThrow(
+        AppOpsManager.OPSTR_GET_USAGE_STATS,
+        android.os.Process.myUid(),
+        context.packageName
+    )
+    return mode == AppOpsManager.MODE_ALLOWED
+}
+
+/**
+ * Android 16+ lets the user stop an app being launched by tag scans
+ * (Special app access → Launch via NFC). When blocked, scans outside Tapodoro do nothing.
+ */
+fun isNfcLaunchBlocked(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return false
+    val adapter = NfcAdapter.getDefaultAdapter(context) ?: return false
+    return try {
+        adapter.isTagIntentAppPreferenceSupported && !adapter.isTagIntentAllowed
+    } catch (e: Exception) {
+        // Some OEM NFC stacks throw instead of reporting unsupported
+        false
+    }
+}
+
+/** Opens the "Launch via NFC" screen, falling back to general NFC settings. */
+fun openNfcLaunchSettings(context: Context) {
+    try {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) throw ActivityNotFoundException()
+        context.startActivity(Intent(NfcAdapter.ACTION_CHANGE_TAG_INTENT_PREFERENCE))
+    } catch (_: ActivityNotFoundException) {
+        try {
+            context.startActivity(Intent(android.provider.Settings.ACTION_NFC_SETTINGS))
+        } catch (_: ActivityNotFoundException) { }
+    }
+}
+
+fun isServiceRunning(@Suppress("UNUSED_PARAMETER") context: Context, serviceClass: Class<out Service>): Boolean {
+    return serviceClass == AppMonitoringService::class.java && AppMonitoringService.isRunning
+}
+
+/**
+ * True when a session should be running. The service's in-memory flag is false for a
+ * moment after the OS kills the process mid-session (before the restart alarm or
+ * START_STICKY brings it back), so the persisted monitoring_active flag fills that gap.
+ */
+fun isSessionActive(context: Context): Boolean =
+    AppMonitoringService.isRunning ||
+        (AppSettings.prefs(context).getBoolean(AppSettings.KEY_MONITORING_ACTIVE, false) &&
+            !isSessionExpired(context))
+
+/** Epoch millis when the current timed session ends, or 0 for an untimed session. */
+fun sessionEndAt(context: Context): Long =
+    AppSettings.prefs(context).getLong(AppSettings.KEY_SESSION_END_AT, 0L)
+
+fun isSessionExpired(context: Context): Boolean {
+    val endAt = sessionEndAt(context)
+    return endAt > 0 && System.currentTimeMillis() >= endAt
+}
+
+/**
+ * Starts a session that ends on its own after [minutes]. Starting during a break (early, or
+ * when the break runs out) continues the focus cycle; starting fresh begins a new one.
+ */
+fun startTimedSession(
+    context: Context,
+    minutes: Int,
+    continueCycle: Boolean = FocusRestart.restartAt(context) > 0
+) {
+    if (!continueCycle) FocusCycle.reset(context)
+    // Starting any session replaces a pending break restart
+    FocusRestart.cancel(context)
+    val now = System.currentTimeMillis()
+    AppSettings.prefs(context).edit()
+        .putLong(AppSettings.KEY_SESSION_STARTED_AT, now)
+        .putLong(AppSettings.KEY_SESSION_END_AT, now + minutes * 60_000L)
+        .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
+        .apply()
+    startMonitoringService(context)
+}
+
+/** Starts a session with no time limit (schedules and automation set their own end). */
+fun startUntimedSession(context: Context) {
+    FocusRestart.cancel(context)
+    AppSettings.prefs(context).edit()
+        .putLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
+        .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        .apply()
+    startMonitoringService(context)
+}
+
+/** "1:15 PM" or "13:15", following the phone's 12/24-hour setting. */
+fun formatClockTime(context: Context, epochMillis: Long): String =
+    android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(epochMillis))
+
+/** Remaining time as "m:ss" (sessions are at most 60 minutes, so no hours). */
+fun formatCountdown(remainingMillis: Long): String {
+    val totalSeconds = (remainingMillis.coerceAtLeast(0) + 999) / 1000
+    return String.format(java.util.Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
+}
+
+/** Screen-reader text for a countdown: "24 minutes 5 seconds left" instead of "24 colon 05". */
+fun spokenCountdown(remainingMillis: Long): String {
+    val totalSeconds = (remainingMillis.coerceAtLeast(0) + 999) / 1000
+    val m = totalSeconds / 60
+    val s = totalSeconds % 60
+    val minutes = "$m minute${if (m != 1L) "s" else ""}"
+    val seconds = "$s second${if (s != 1L) "s" else ""}"
+    return when {
+        m > 0 && s > 0 -> "$minutes $seconds left"
+        m > 0 -> "$minutes left"
+        else -> "$seconds left"
+    }
+}
+
+/**
+ * Three strong pulses when a timed session ends. Uses alarm usage so it still
+ * vibrates with the ringer on silent, like a timer going off.
+ */
+fun vibrateSessionEnded(context: Context) {
+    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+    }
+    if (vibrator == null || !vibrator.hasVibrator()) return
+    val pattern = longArrayOf(0, 400, 250, 400, 250, 400)
+    when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> vibrator.vibrate(
+            android.os.VibrationEffect.createWaveform(pattern, -1),
+            android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM)
+        )
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> @Suppress("DEPRECATION") vibrator.vibrate(
+            android.os.VibrationEffect.createWaveform(pattern, -1),
+            android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                .build()
+        )
+        else -> @Suppress("DEPRECATION") vibrator.vibrate(pattern, -1)
+    }
+}
+
+/** Changes a running timed session's length, measured from when it started. */
+fun setSessionLength(context: Context, minutes: Int) {
+    val prefs = AppSettings.prefs(context)
+    val startedAt = prefs.getLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
+    prefs.edit()
+        .putLong(AppSettings.KEY_SESSION_END_AT, startedAt + minutes * 60_000L)
+        .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
+        .apply()
+}
+
+/**
+ * Notification.EXTRA_REQUEST_PROMOTED_ONGOING (API 36): asks Android to show an ongoing
+ * countdown notification as a Live Update (status-bar pill, lock screen, always-on display).
+ * A literal so it compiles against the compat library.
+ */
+const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+
+fun requestLiveUpdate(builder: androidx.core.app.NotificationCompat.Builder) {
+    if (Build.VERSION.SDK_INT >= 36) {
+        builder.addExtras(android.os.Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+    }
+}
+
+/**
+ * Focus time left in a timed session. The clock is paused during a break: the session end
+ * was pushed back by the break length, so while on a break the remaining focus time is
+ * measured from the break's end and stays frozen.
+ */
+fun sessionTimeLeft(context: Context, now: Long = System.currentTimeMillis()): Long {
+    val end = sessionEndAt(context)
+    if (end <= 0) return 0L
+    val breakEnd = breakEndAt(context)
+    return (end - if (breakEnd > now) breakEnd else now).coerceAtLeast(0)
+}
+
+/** Epoch millis when the in-session break ends, or 0 when no break is running. */
+fun breakEndAt(context: Context): Long {
+    val end = AppSettings.prefs(context).getLong(AppSettings.KEY_BREAK_END_AT, 0L)
+    return if (end > System.currentTimeMillis()) end else 0L
+}
+
+/** Ends a session whether or not the service process is currently alive. */
+fun stopMonitoringSession(context: Context) {
+    context.stopService(Intent(context, AppMonitoringService::class.java))
+    // onDestroy normally clears this, but it never runs if the service is already dead
+    AppSettings.prefs(context).edit()
+        .putBoolean(AppSettings.KEY_MONITORING_ACTIVE, false)
+        .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        .remove(AppSettings.KEY_BREAK_END_AT)
+        .apply()
+    cancelPendingServiceRestart(context)
+}
+
+/** Cancels the restart alarm AppMonitoringService.onTaskRemoved schedules, if pending. */
+fun cancelPendingServiceRestart(context: Context) {
+    val restartIntent = Intent(context.applicationContext, AppMonitoringService::class.java)
+    val flags = PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+    val pending = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        PendingIntent.getForegroundService(context, AppMonitoringService.RESTART_REQUEST_CODE, restartIntent, flags)
+    } else {
+        PendingIntent.getService(context, AppMonitoringService.RESTART_REQUEST_CODE, restartIntent, flags)
+    } ?: return
+    (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+    pending.cancel()
+}
+
+/** Starts or resumes the service without touching the session's end time. */
+fun startMonitoringService(context: Context) {
+    val intent = Intent(context, AppMonitoringService::class.java)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        context.startForegroundService(intent)
+    } else {
+        context.startService(intent)
+    }
+}
+
+@Suppress("DEPRECATION")
+inline fun <reified T : Parcelable> Intent.getParcelableExtraCompat(key: String): T? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelableExtra(key, T::class.java)
+    } else {
+        getParcelableExtra(key) as? T
+    }
+
+@Suppress("DEPRECATION")
+inline fun <reified T : Parcelable> Intent.getParcelableArrayExtraCompat(key: String): Array<out Parcelable>? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelableArrayExtra(key, T::class.java)
+    } else {
+        getParcelableArrayExtra(key)
+    }

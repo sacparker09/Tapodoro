@@ -1,0 +1,156 @@
+package io.github.sacparker09.tapodoro
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import androidx.core.app.NotificationCompat
+
+/**
+ * Break between focus sessions: after a timed session ends, a break runs (picked by the
+ * user, or set by the focus cycle); when it runs out the phone vibrates and a new
+ * session of the same length starts.
+ */
+object FocusRestart {
+
+    val BREAK_OPTIONS = listOf(5, 10, 15, 30, 45, 60)
+
+    private const val TAG = "FocusRestart"
+    private const val REQUEST_CODE = 2001
+    private const val NOTIFICATION_ID = 4
+
+    /** Epoch millis when the next session starts, or 0 when no break is pending. */
+    fun restartAt(context: Context): Long =
+        AppSettings.prefs(context).getLong(AppSettings.KEY_RESTART_AT, 0L)
+
+    /** Whether the pending break is the long break at the end of a focus cycle. */
+    fun isLongBreak(context: Context): Boolean =
+        AppSettings.prefs(context).getBoolean(AppSettings.KEY_RESTART_LONG_BREAK, false)
+
+    /** "Short break", "Long break", or plain "Break" when the focus cycle is off. */
+    fun breakTitle(context: Context): String = when {
+        !FocusCycle.isEnabled(context) -> "Break"
+        isLongBreak(context) -> "Long break"
+        else -> "Short break"
+    }
+
+    fun schedule(context: Context, breakMinutes: Int, longBreak: Boolean = isLongBreak(context)) {
+        val at = System.currentTimeMillis() + breakMinutes * 60_000L
+        AppSettings.prefs(context).edit()
+            .putLong(AppSettings.KEY_RESTART_AT, at)
+            .putBoolean(AppSettings.KEY_RESTART_LONG_BREAK, longBreak)
+            .apply()
+        setAlarm(context, at)
+        showBreakNotification(context, at)
+    }
+
+    /** Re-arms a pending restart after reboot (alarms don't survive one). */
+    fun restoreAfterBoot(context: Context) {
+        val at = restartAt(context)
+        when {
+            at == 0L -> return
+            at <= System.currentTimeMillis() -> FocusRestartReceiver.startNextSession(context)
+            else -> {
+                setAlarm(context, at)
+                showBreakNotification(context, at)
+            }
+        }
+    }
+
+    fun cancel(context: Context) {
+        AppSettings.prefs(context).edit()
+            .remove(AppSettings.KEY_RESTART_AT)
+            .remove(AppSettings.KEY_RESTART_LONG_BREAK)
+            .apply()
+        alarmManager(context).cancel(alarmIntent(context))
+        notificationManager(context).cancel(NOTIFICATION_ID)
+    }
+
+    /** Stops the cycle: no next focus, and the round count starts over next time. */
+    fun endCycle(context: Context) {
+        cancel(context)
+        FocusCycle.reset(context)
+    }
+
+    private fun alarmManager(context: Context) =
+        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    private fun notificationManager(context: Context) =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    private fun alarmIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+        context, REQUEST_CODE,
+        Intent(context, FocusRestartReceiver::class.java).setAction(FocusRestartReceiver.ACTION_RESTART),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    private fun setAlarm(context: Context, at: Long) {
+        val am = alarmManager(context)
+        try {
+            // Same as scheduled blocking: exact even in Doze, and lets the receiver start
+            // the foreground service from the background
+            val show = PendingIntent.getActivity(
+                context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            )
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), alarmIntent(context))
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Exact alarm not permitted, falling back to inexact.", e)
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent(context))
+        }
+    }
+
+    private fun showBreakNotification(context: Context, at: Long) {
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        val next = if (FocusCycle.isEnabled(context)) " Next: ${FocusCycle.progressLabel(context)}" else ""
+        val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
+            .setContentTitle(breakTitle(context))
+            .setContentText("Focus starts again at ${formatClockTime(context, at)}.$next")
+            .setWhen(at)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOnlyAlertOnce(true)
+            // Ongoing so it can be promoted to a Live Update: the break countdown pill
+            .setOngoing(true)
+            .setContentIntent(open)
+            .also { requestLiveUpdate(it) }
+            .build()
+        try {
+            notificationManager(context).notify(NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            // POST_NOTIFICATIONS not granted; the main screen still shows the break
+        }
+    }
+}
+
+/**
+ * Fires when a break ends and starts the next session. A scheduled restart deliberately
+ * has no cancel action: the user can only start the next session early.
+ */
+class FocusRestartReceiver : BroadcastReceiver() {
+
+    companion object {
+        const val ACTION_RESTART = "io.github.sacparker09.tapodoro.FOCUS_RESTART"
+
+        fun startNextSession(context: Context) {
+            FocusRestart.cancel(context)
+            if (isSessionActive(context)) return
+            val minutes = AppSettings.prefs(context)
+                .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
+            startTimedSession(context, minutes, continueCycle = true)
+            vibrateSessionEnded(context)
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_RESTART -> startNextSession(context)
+        }
+    }
+}

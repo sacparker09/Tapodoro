@@ -1,0 +1,374 @@
+package io.github.sacparker09.tapodoro
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.Service
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.CountDownTimer
+import android.os.IBinder
+import android.provider.Settings
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
+import io.github.sacparker09.tapodoro.database.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+class AppMonitoringService : Service() {
+
+    private val serviceScope = CoroutineScope(Dispatchers.IO)
+    private lateinit var db: AppDatabase
+    private lateinit var prefs: android.content.SharedPreferences
+    @Volatile private var blockedApps: Set<String> = emptySet()
+    @Volatile private var isBreakActive = false
+    private var isMonitoring = false
+    private var breakTimer: CountDownTimer? = null
+    private var lastEventTimestamp = 0L
+    private var currentForegroundApp: String? = null
+    // Strict mode: apps granted a timed unlock, package -> expiry epoch millis
+    private val temporarilyUnlockedApps = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private lateinit var overlay: SessionCover
+    @Volatile private var notifiedEndAt = 0L
+
+    companion object {
+        const val NOTIFICATION_ID = 1
+        // 2 is NfcHandlerActivity's strict-mode notification
+        // 4 is FocusRestart's between-sessions break notification
+        const val SESSION_ENDED_NOTIFICATION_ID = 3
+        const val CHANNEL_ID = "app_monitoring_channel"
+        const val ACTION_START_BREAK = "io.github.sacparker09.tapodoro.ACTION_START_BREAK"
+        const val ACTION_UNLOCK_APP = "io.github.sacparker09.tapodoro.ACTION_UNLOCK_APP"
+        const val EXTRA_UNLOCK_PACKAGE = "io.github.sacparker09.tapodoro.extra.UNLOCK_PACKAGE"
+        private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
+        // Shared with cancelPendingServiceRestart so a stop can cancel a pending restart
+        const val RESTART_REQUEST_CODE = 1
+        @Volatile var isRunning = false
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        db = AppDatabase.getDatabase(this)
+        prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        overlay = SessionCover(this)
+        // Screen-off is only delivered to runtime-registered receivers
+        registerReceiver(screenOffReceiver, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF))
+        isRunning = true
+    }
+
+    // Puts the countdown over Android's lock screen so it's there when the phone is woken
+    private val screenOffReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_SCREEN_OFF || !isSessionActive(context)) return
+            val show = Intent(context, LockScreenCountdownActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            try {
+                context.startActivity(show)
+            } catch (e: Exception) {
+                Log.w("AppMonitoringService", "Could not show lock screen countdown", e)
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_START_BREAK) {
+            startBreak()
+            // The last onStartCommand return value governs restart-after-kill behaviour,
+            // so a break must not downgrade the service to non-sticky
+            return START_STICKY
+        }
+
+        if (intent?.action == ACTION_UNLOCK_APP) {
+            intent.getStringExtra(EXTRA_UNLOCK_PACKAGE)?.let { unlockPackage ->
+                val minutes = prefs.getInt(AppSettings.KEY_UNLOCK_MINUTES, AppSettings.DEFAULT_UNLOCK_MINUTES)
+                temporarilyUnlockedApps[unlockPackage] = System.currentTimeMillis() + minutes * 60_000L
+                Log.d("AppMonitoringService", "Temporarily unlocked $unlockPackage for $minutes minutes.")
+            }
+            return START_STICKY
+        }
+
+        Log.d("AppMonitoringService", "Service has started.")
+
+        prefs.edit {
+            putInt("breaks_remaining", prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED))
+            putInt("blocked_app_attempts", 0)
+            putBoolean("monitoring_active", true)
+        }
+
+        notifiedEndAt = sessionEndAt(this)
+        startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
+        overlay.start()
+
+        // Restarted mid-break (process killed): carry on with the rest of that break
+        val breakEnd = breakEndAt(this)
+        if (breakEnd > 0 && !isBreakActive) runBreakTimer(breakEnd - System.currentTimeMillis())
+
+        if (isMonitoring) return START_STICKY
+        isMonitoring = true
+
+        serviceScope.launch {
+            db.blockedAppDao().getAllBlockedApps().collect { list ->
+                blockedApps = list.map { it.packageName }.toSet()
+                overlay.updateBlocked(blockedApps)
+                if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked apps updated from DB: $blockedApps")
+            }
+        }
+
+        serviceScope.launch {
+            val localContext = this@AppMonitoringService
+
+            while (isActive) {
+                if (!hasUsageStatsPermission(localContext) || !Settings.canDrawOverlays(localContext)) {
+                    Log.e("AppMonitoringService", "Permissions revoked. Stopping service.")
+                    stopSelf()
+                    break
+                }
+
+                // Timed sessions end on their own; also catches a restart after the end passed
+                if (isSessionExpired(localContext)) {
+                    Log.d("AppMonitoringService", "Session time is up. Stopping.")
+                    stopMonitoringSession(localContext)
+                    if (FocusCycle.isEnabled(localContext)) {
+                        // The round counts, and its break starts right away; the break
+                        // notification replaces the "session ended" one
+                        FocusCycle.completeOne(localContext)
+                        FocusRestart.schedule(
+                            localContext,
+                            FocusCycle.nextBreakMinutes(localContext),
+                            longBreak = FocusCycle.isLongBreakDue(localContext)
+                        )
+                    } else {
+                        showSessionEndedNotification()
+                    }
+                    vibrateSessionEnded(localContext)
+                    // Show the break (focus cycle), or ask whether to take one and lock again
+                    try {
+                        startActivity(
+                            Intent(localContext, SessionEndActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (e: Exception) {
+                        Log.w("AppMonitoringService", "Could not show session end screen", e)
+                    }
+                    break
+                }
+
+                // The quick picker can change the length just after the session starts
+                val endAt = sessionEndAt(localContext)
+                if (endAt != notifiedEndAt) {
+                    notifiedEndAt = endAt
+                    notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
+                }
+
+                // Tracked even during breaks so the cover knows what's in front
+                val foregroundApp = getForegroundApp()
+                if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Current App: $foregroundApp")
+                overlay.onForeground(
+                    foregroundApp,
+                    lift = isBreakActive || (foregroundApp != null && isTemporarilyUnlocked(foregroundApp))
+                )
+
+                if (!isBreakActive) {
+                    if (foregroundApp != null && foregroundApp in blockedApps &&
+                        foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp)
+                    ) {
+                        val blockIntent = Intent(localContext, BlockingActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            putExtra("BLOCKED_APP_PACKAGE_NAME", foregroundApp)
+                        }
+                        startActivity(blockIntent)
+                        if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked app detected: $foregroundApp")
+
+                        val attempts = prefs.getInt("blocked_app_attempts", 0)
+                        prefs.edit {
+                            putInt("blocked_app_attempts", attempts + 1)
+                        }
+                    }
+                }
+                delay(1000)
+            }
+        }
+
+        return START_STICKY
+    }
+
+    private fun notificationManager() =
+        getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+
+    private fun buildNotification(endAt: Long): android.app.Notification {
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Tapodoro is Active")
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
+            .setContentIntent(pendingIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+        val breakEnd = breakEndAt(this)
+        val progress = if (FocusCycle.isEnabled(this) && endAt > 0) " · ${FocusCycle.progressLabel(this)}" else ""
+        if (breakEnd > 0) {
+            // During a pause the pill counts down to when blocking resumes
+            builder.setContentTitle("Paused$progress")
+                .setContentText("Focus resumes at ${formatClockTime(this, breakEnd)}.")
+                .setWhen(breakEnd)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+            requestLiveUpdate(builder)
+        } else if (endAt > 0) {
+            // Live countdown in the notification header
+            builder.setContentTitle("Focusing$progress")
+                .setContentText("Focus ends at ${formatClockTime(this, endAt)}.")
+                .setWhen(endAt)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+            // Android 16+ Live Update: asks the system to promote this countdown to the
+            // status-bar chip, lock screen and always-on display. The system (and the user,
+            // per app) decides; if refused it stays a normal ongoing notification.
+            requestLiveUpdate(builder)
+        } else {
+            builder.setContentText("App monitoring and blocking is running.")
+        }
+        return builder.build()
+    }
+
+    private fun showSessionEndedNotification() {
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Focus time is over")
+            .setContentText("Your blocked apps are available again.")
+            .setSmallIcon(R.drawable.ic_stat_tapodoro)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        try {
+            notificationManager().notify(SESSION_ENDED_NOTIFICATION_ID, notification)
+        } catch (e: SecurityException) {
+            // POST_NOTIFICATIONS not granted
+        }
+    }
+
+    private fun isTemporarilyUnlocked(packageName: String): Boolean {
+        val expiry = temporarilyUnlockedApps[packageName] ?: return false
+        if (expiry <= System.currentTimeMillis()) {
+            temporarilyUnlockedApps.remove(packageName)
+            return false
+        }
+        return true
+    }
+
+    private fun startBreak() {
+        if (breakEndAt(this) > 0) return // already on a break
+        Log.d("AppMonitoringService", "Break started.")
+
+        val breakMillis = prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES) * 60_000L
+        val sessionEnd = sessionEndAt(this)
+        prefs.edit {
+            putLong(AppSettings.KEY_BREAK_END_AT, System.currentTimeMillis() + breakMillis)
+            // A break pauses the focus clock: push the session end back by the break length
+            // so the full focus time is still served afterwards
+            if (sessionEnd > 0) putLong(AppSettings.KEY_SESSION_END_AT, sessionEnd + breakMillis)
+        }
+        runBreakTimer(breakMillis)
+    }
+
+    /**
+     * Unblocks for [millis]. Also used to resume a break after the service was restarted
+     * mid-break; the session end was already pushed back when the break began.
+     */
+    private fun runBreakTimer(millis: Long) {
+        breakTimer?.cancel()
+        isBreakActive = true
+        refreshNotification()
+        breakTimer = object : CountDownTimer(millis, 1000) {
+            override fun onTick(millisUntilFinished: Long) {
+            }
+
+            override fun onFinish() {
+                isBreakActive = false
+                prefs.edit { remove(AppSettings.KEY_BREAK_END_AT) }
+                refreshNotification()
+                Log.d("AppMonitoringService", "Break finished.")
+            }
+        }.start()
+    }
+
+    private fun refreshNotification() {
+        try {
+            notificationManager().notify(NOTIFICATION_ID, buildNotification(sessionEndAt(this)))
+        } catch (e: SecurityException) {
+            // POST_NOTIFICATIONS not granted
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        isRunning = false
+        prefs.edit {
+            putBoolean("monitoring_active", false)
+            putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+            remove(AppSettings.KEY_BREAK_END_AT)
+        }
+        serviceScope.cancel()
+        breakTimer?.cancel()
+        overlay.stop()
+        runCatching { unregisterReceiver(screenOffReceiver) }
+        Log.d("AppMonitoringService", "Service has been destroyed.")
+    }
+
+    // Some launchers kill the process when the app's task is swiped away; schedule a
+    // restart so an active session survives "clear all apps"
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (prefs.getBoolean("monitoring_active", false)) {
+            val restartIntent = Intent(applicationContext, AppMonitoringService::class.java)
+            val flags = PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+            val pendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                PendingIntent.getForegroundService(this, RESTART_REQUEST_CODE, restartIntent, flags)
+            } else {
+                PendingIntent.getService(this, RESTART_REQUEST_CODE, restartIntent, flags)
+            }
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 1000, pendingIntent)
+            Log.d("AppMonitoringService", "Task removed — scheduled service restart.")
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    override fun onBind(intent: Intent): IBinder? {
+        return null
+    }
+
+    // Usage events are the reliable way to track the foreground app. queryUsageStats over a
+    // short window misses apps that were already in the foreground before the session began
+    // (no new stats update = invisible), which let blocked apps slip through.
+    @Suppress("DEPRECATION") // MOVE_TO_FOREGROUND == ACTIVITY_RESUMED; the old name also covers pre-API-29 devices
+    private fun getForegroundApp(): String? {
+        val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val now = System.currentTimeMillis()
+        val begin = if (lastEventTimestamp == 0L) now - INITIAL_EVENT_LOOKBACK_MS else lastEventTimestamp + 1
+        val events = usageStatsManager.queryEvents(begin, now)
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                currentForegroundApp = event.packageName
+            }
+            if (event.timeStamp > lastEventTimestamp) {
+                lastEventTimestamp = event.timeStamp
+            }
+        }
+        return currentForegroundApp
+    }
+}
+

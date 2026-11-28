@@ -1,0 +1,285 @@
+package io.github.sacparker09.tapodoro
+
+import android.app.NotificationManager
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.rememberAsyncImagePainter
+import io.github.sacparker09.tapodoro.ui.theme.BrandNavy
+import io.github.sacparker09.tapodoro.ui.theme.BrandOrangeLight
+import io.github.sacparker09.tapodoro.ui.theme.CenteredScrollColumn
+import io.github.sacparker09.tapodoro.ui.theme.SugoPot
+import io.github.sacparker09.tapodoro.ui.theme.fixedTextSize
+import kotlinx.coroutines.delay
+
+/**
+ * Shown when a timed session runs out. With the focus cycle on, the break has already
+ * started: this shows it and lets the user change its length or end the cycle. Otherwise
+ * the user picks a break (after which a new session of the same length starts) or doesn't
+ * restart. Also shows over the lock screen.
+ */
+class SessionEndActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
+        }
+        val sessionMinutes = AppSettings.prefs(this)
+            .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
+        val cycle = FocusCycle.isEnabled(this) && FocusRestart.restartAt(this) > 0
+
+        setContent {
+            if (cycle) {
+                CycleBreakScreen(
+                    sessionMinutes = sessionMinutes,
+                    onChangeBreak = { FocusRestart.schedule(this, it) },
+                    onDone = ::finish,
+                    onEndCycle = ::endCycle
+                )
+            } else {
+                SessionEndScreen(
+                    sessionMinutes = sessionMinutes,
+                    onBreak = ::chooseBreak,
+                    onNoRestart = ::endCycle
+                )
+            }
+        }
+    }
+
+    private fun chooseBreak(minutes: Int) {
+        FocusRestart.schedule(this, minutes, longBreak = false)
+        clearEndedNotification()
+        Toast.makeText(
+            this, "Focus starts again at ${formatClockTime(this, FocusRestart.restartAt(this))}.",
+            Toast.LENGTH_SHORT
+        ).show()
+        finish()
+    }
+
+    private fun endCycle() {
+        FocusRestart.endCycle(this)
+        clearEndedNotification()
+        finish()
+    }
+
+    // The "session ended" notification is redundant once the user has answered here
+    private fun clearEndedNotification() {
+        getSystemService(NotificationManager::class.java)?.cancel(AppMonitoringService.SESSION_ENDED_NOTIFICATION_ID)
+    }
+}
+
+private val Muted = Color(0xFFB9C3D1)
+
+@Composable
+private fun AppIconHeader() {
+    val context = LocalContext.current
+    val appIcon = remember {
+        runCatching { context.packageManager.getApplicationIcon(context.packageName) }.getOrNull()
+    }
+    Image(
+        painter = rememberAsyncImagePainter(model = appIcon),
+        contentDescription = null,
+        modifier = Modifier.size(88.dp)
+    )
+    Spacer(Modifier.height(20.dp))
+}
+
+/** Rounded-square minute buttons, three to a row. */
+@Composable
+private fun MinuteGrid(options: List<Int>, selected: Int?, onPick: (Int) -> Unit) {
+    options.chunked(3).forEach { row ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            row.forEach { minutes ->
+                val isSelected = minutes == selected
+                OutlinedButton(
+                    onClick = { onPick(minutes) },
+                    border = BorderStroke(if (isSelected) 3.dp else 1.dp, BrandOrangeLight),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (isSelected) BrandOrangeLight.copy(alpha = 0.18f) else Color.Transparent,
+                        contentColor = Color.White
+                    ),
+                    // Rounded square rather than a pill
+                    shape = RoundedCornerShape(14.dp),
+                    // Narrow side padding so "min" stays on the same line for longer
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+                    // Min height, not fixed: at large font sizes "min" wraps to a second line
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .semantics { if (isSelected) contentDescription = "$minutes minutes, selected" }
+                ) {
+                    Text(
+                        "$minutes min",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        // Centred on both lines when the label wraps
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CycleBreakScreen(
+    sessionMinutes: Int,
+    onChangeBreak: (Int) -> Unit,
+    onDone: () -> Unit,
+    onEndCycle: () -> Unit
+) {
+    val context = LocalContext.current
+    var restartAt by remember { mutableLongStateOf(FocusRestart.restartAt(context)) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var chosenMinutes by remember { mutableStateOf(FocusCycle.nextBreakMinutes(context)) }
+    val longBreak = remember { FocusRestart.isLongBreak(context) }
+    val every = remember { FocusCycle.longBreakEvery(context) }
+    val potLevel = remember { FocusCycle.potLevel(context) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            restartAt = FocusRestart.restartAt(context)
+            // The break ran out (or was ended elsewhere): the next focus has taken over
+            if (restartAt <= now) { onDone(); break }
+            delay(1000)
+        }
+    }
+
+    CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
+        SugoPot(filled = potLevel, total = every, outline = Color.White, size = 112.dp)
+        Spacer(Modifier.height(20.dp))
+        Text(
+            if (longBreak) "The sugo is ready!" else "Round complete!",
+            color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (longBreak) "All $every rounds are in the pot. Take a long break, you've earned it."
+            else "$potLevel of $every in the pot. Step away for a few minutes.",
+            color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(32.dp))
+        Text(
+            (if (longBreak) "LONG BREAK" else "SHORT BREAK"),
+            color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
+        )
+        Text(
+            formatCountdown(restartAt - now),
+            color = Color.White,
+            // Fixed size so the digits stay on one line at any font scale
+            fontSize = 72.dp.fixedTextSize(),
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.semantics { contentDescription = "Break, " + spokenCountdown(restartAt - now) }
+        )
+        Text(
+            "Focus starts again at ${formatClockTime(context, restartAt)}",
+            color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
+        )
+        Text(
+            "Next: ${FocusCycle.progressLabel(context)} · $sessionMinutes min",
+            color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(28.dp))
+        Button(
+            onClick = onDone,
+            colors = ButtonDefaults.buttonColors(containerColor = BrandOrangeLight, contentColor = BrandNavy),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        ) {
+            Text("Enjoy the break", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(28.dp))
+        Text("Change break length", color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Spacer(Modifier.height(6.dp))
+        MinuteGrid(
+            options = (FocusCycle.SHORT_BREAK_OPTIONS + FocusCycle.LONG_BREAK_OPTIONS).distinct().sorted(),
+            selected = chosenMinutes
+        ) {
+            chosenMinutes = it
+            onChangeBreak(it)
+            restartAt = FocusRestart.restartAt(context)
+        }
+        Text(
+            "Counts from now.",
+            color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(20.dp))
+        TextButton(onClick = onEndCycle) {
+            Text("End the cycle", color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRestart: () -> Unit) {
+    // Scrolls at large font sizes so the break options stay reachable
+    CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
+        AppIconHeader()
+        Text("Focus time is over", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Your blocked apps are available again.",
+            color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(40.dp))
+        Text("Take a break, then focus again", color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Spacer(Modifier.height(12.dp))
+        MinuteGrid(options = FocusRestart.BREAK_OPTIONS, selected = null, onPick = onBreak)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Then a new $sessionMinutes-minute focus starts, with the same three vibrations.",
+            color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(24.dp))
+        TextButton(onClick = onNoRestart) {
+            Text("Don't restart", color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
