@@ -15,7 +15,7 @@ class ShortcutHandlerActivity : ComponentActivity() {
 
         if (intent?.action == ACTION_START_MONITORING) {
             if (!isSessionActive(this)) {
-                startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
+                startTimedSession(this, AppSettings.defaultFocusMinutes(this))
                 Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
                 startActivity(android.content.Intent(this, SessionLengthActivity::class.java))
             } else {

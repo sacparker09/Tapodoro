@@ -1,0 +1,56 @@
+package io.github.sacparker09.tapodoro
+
+import android.content.Context
+import android.nfc.NdefMessage
+import android.nfc.NdefRecord
+
+/**
+ * Tapodoro NFC tags. Every tag holds the same MIME record, so one tag works on every phone
+ * with Tapodoro installed; its payload can also carry [TagSettings].
+ */
+object NfcTags {
+
+    const val MIME_TYPE = "application/vnd.io.github.sacparker09.tapodoro"
+
+    /** The records written to a tag. */
+    fun buildMessage(context: Context, settings: TagSettings): NdefMessage {
+        val mimeRecord = NdefRecord.createMime(MIME_TYPE, settings.encode().toByteArray(Charsets.UTF_8))
+        // Android Application Record: makes Android route the tag to Tapodoro even if another
+        // app claims the MIME type. It must stay after the MIME record, which drives
+        // NDEF_DISCOVERED dispatch and is what the scan handler checks (records[0])
+        val appRecord = NdefRecord.createApplicationRecord(context.packageName)
+        return NdefMessage(arrayOf(mimeRecord, appRecord))
+    }
+
+    /** The tag's settings, or null when [message] isn't a Tapodoro tag. */
+    fun read(message: NdefMessage?): TagSettings? {
+        val record = message?.records?.firstOrNull() ?: return null
+        if (record.tnf != NdefRecord.TNF_MIME_MEDIA || String(record.type, Charsets.UTF_8) != MIME_TYPE) return null
+        return TagSettings.decode(String(record.payload, Charsets.UTF_8))
+    }
+
+    /**
+     * Starts a round from a tag. Its focus length (or the phone's default) sets the round,
+     * its label is picked for this and later rounds, and its break settings run this cycle.
+     * Returns true when the tag set the length, so the length picker can be skipped.
+     */
+    fun startRound(context: Context, tag: TagSettings): Boolean {
+        tag.label?.let { label ->
+            // Added to the phone's labels; still used for the round if that list is full
+            RoundLabels.select(context, RoundLabels.add(context, label) ?: label)
+        }
+        startTimedSession(context, tag.focusMinutes ?: AppSettings.defaultFocusMinutes(context))
+        // After starting: a fresh start resets the cycle, which clears earlier tag settings
+        FocusCycle.applyTag(context, tag)
+        return tag.focusMinutes != null
+    }
+
+    /** "50-min focus · 10-min short breaks · …" for the read screen and toasts. */
+    fun describe(tag: TagSettings): List<Pair<String, String>> = listOf(
+        "Focus length" to (tag.focusMinutes?.let { "$it min" } ?: "Phone's setting"),
+        "Short break" to (tag.shortBreak?.let { "$it min" } ?: "Phone's setting"),
+        "Long break" to (tag.longBreak?.let { "$it min" } ?: "Phone's setting"),
+        "Long break after every" to (tag.longBreakEvery?.let { "$it rounds" } ?: "Phone's setting"),
+        "Label" to (tag.label ?: "Phone's choice")
+    )
+}

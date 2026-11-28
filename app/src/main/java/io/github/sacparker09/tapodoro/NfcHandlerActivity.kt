@@ -28,35 +28,33 @@ class NfcHandlerActivity : ComponentActivity() {
         if (NfcAdapter.ACTION_NDEF_DISCOVERED == intent.action) {
             val messages = intent.getParcelableArrayExtraCompat<NdefMessage>(NfcAdapter.EXTRA_NDEF_MESSAGES)
             if (!messages.isNullOrEmpty()) {
-                val ndefMessage = messages[0] as NdefMessage
-                if (ndefMessage.records.isEmpty()) {
-                    Log.w("NfcHandlerActivity", "NFC message has no records.")
-                    finish()
-                    return
-                }
-                val record = ndefMessage.records[0]
-
-                if (String(record.type, Charsets.UTF_8) != NfcWriteActivity.NFC_MIME_TYPE) {
-                    Log.w("NfcHandlerActivity", "Ignoring NFC tag with unexpected MIME type.")
+                val tag = NfcTags.read(messages[0] as NdefMessage)
+                if (tag == null) {
+                    Log.w("NfcHandlerActivity", "Ignoring NFC tag that isn't a Tapodoro tag.")
                     finish()
                     return
                 }
 
-                Log.d("NfcHandlerActivity", "Valid Tapodoro NFC tag detected.")
-                handleValidTag()
+                Log.d("NfcHandlerActivity", "Valid Tapodoro NFC tag detected: $tag")
+                handleValidTag(tag)
             }
         }
         // Finish the activity immediately since it has no UI
         finish()
     }
 
-    private fun handleValidTag() {
+    private fun handleValidTag(tag: TagSettings) {
         // A session the OS killed mid-way still counts as active, so the scan stops it
         // instead of starting a new one (which also reset breaks and attempt counts)
         if (!isSessionActive(this)) {
-            startTimedSession(this, AppSettings.DEFAULT_SESSION_MINUTES)
-            Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, SessionLengthActivity::class.java))
+            val tagSetLength = NfcTags.startRound(this, tag)
+            if (tagSetLength) {
+                // The tag chose the length, so there's nothing to pick
+                Toast.makeText(this, "Focus started: ${tag.focusMinutes} min.", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, SessionLengthActivity::class.java))
+            }
             return
         }
         val serviceAlive = isServiceRunning(this, AppMonitoringService::class.java)

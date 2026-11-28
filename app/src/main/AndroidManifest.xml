@@ -45,6 +45,11 @@
         <activity
             android:name=".NfcWriteActivity"
             android:exported="false" />
+        <!-- Shows what's on a tag; reads any tag while it's open (foreground dispatch) -->
+        <activity
+            android:name=".NfcReadActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -71,7 +76,7 @@
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <!-- Must match NfcWriteActivity.NFC_MIME_TYPE -->
+                <!-- Must match NfcTags.MIME_TYPE -->
                 <data android:mimeType="application/vnd.io.github.sacparker09.tapodoro" />
             </intent-filter>
         </activity>

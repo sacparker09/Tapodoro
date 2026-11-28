@@ -33,6 +33,9 @@ import kotlinx.coroutines.delay
  */
 class SessionLengthActivity : ComponentActivity() {
 
+    // The length the round started with (the phone's default focus length)
+    private val defaultMinutes by lazy { AppSettings.defaultFocusMinutes(this) }
+
     companion object {
         private const val PICK_SECONDS = 10
     }
@@ -50,17 +53,17 @@ class SessionLengthActivity : ComponentActivity() {
                         delay(1_000)
                         secondsLeft--
                     }
-                    choose(AppSettings.DEFAULT_SESSION_MINUTES)
+                    choose(defaultMinutes)
                 }
 
                 AlertDialog(
-                    onDismissRequest = { choose(AppSettings.DEFAULT_SESSION_MINUTES) },
+                    onDismissRequest = { choose(defaultMinutes) },
                     title = { Text("Focus length") },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(
                                 "Focus has started. Pick in $secondsLeft… or it stays at " +
-                                        "${AppSettings.DEFAULT_SESSION_MINUTES} minutes."
+                                        "${defaultMinutes} minutes."
                             )
                             LinearProgressIndicator(
                                 progress = { secondsLeft / PICK_SECONDS.toFloat() },
@@ -74,7 +77,7 @@ class SessionLengthActivity : ComponentActivity() {
                                 ) {
                                     pair.forEach { minutes ->
                                         TapodoroChip(
-                                            selected = minutes == AppSettings.DEFAULT_SESSION_MINUTES,
+                                            selected = minutes == defaultMinutes,
                                             onClick = { choose(minutes) },
                                             label = {
                                                 Text(
@@ -94,8 +97,8 @@ class SessionLengthActivity : ComponentActivity() {
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { choose(AppSettings.DEFAULT_SESSION_MINUTES) }) {
-                            Text("Keep ${AppSettings.DEFAULT_SESSION_MINUTES} min")
+                        TextButton(onClick = { choose(defaultMinutes) }) {
+                            Text("Keep ${defaultMinutes} min")
                         }
                     }
                 )

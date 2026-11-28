@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -102,10 +103,9 @@ fun MainScreen() {
     }
 
     val appPrefs = remember { AppSettings.prefs(context) }
-    var overrideEnabled by remember { mutableStateOf(appPrefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)) }
-    var overrideSeconds by remember { mutableStateOf(appPrefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)) }
+    var overrideSeconds by remember { mutableStateOf(AppSettings.overrideSeconds(context)) }
 
-    var sessionMinutes by rememberSaveable { mutableStateOf(AppSettings.DEFAULT_SESSION_MINUTES) }
+    var sessionMinutes by rememberSaveable { mutableStateOf(AppSettings.defaultFocusMinutes(context)) }
     var labels by remember { mutableStateOf(RoundLabels.all(context)) }
     var selectedLabel by remember { mutableStateOf(RoundLabels.selected(context)) }
     var showAddLabel by remember { mutableStateOf(false) }
@@ -201,8 +201,7 @@ fun MainScreen() {
                 // Labels can be removed in Settings
                 labels = RoundLabels.all(context)
                 selectedLabel = RoundLabels.selected(context)
-                overrideEnabled = prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)
-                overrideSeconds = prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)
+                overrideSeconds = AppSettings.overrideSeconds(context)
                 hasCameraPermission = ContextCompat.checkSelfPermission(
                     context, Manifest.permission.CAMERA
                 ) == PackageManager.PERMISSION_GRANTED
@@ -542,6 +541,14 @@ fun MainScreen() {
                             onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        // Shows a tag's settings; safe during a session (reading never stops it)
+                        ActionRow(
+                            icon = Icons.Default.Info,
+                            label = "Read NFC Tag",
+                            enabled = true,
+                            onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ActionRow(
                             icon = Icons.Default.QrCode2,
                             label = "Show QR Code",
@@ -572,7 +579,7 @@ fun MainScreen() {
                 // Emergency stop during a session; during a break between sessions the same
                 // slow hold is the only way to cancel the restart (no one-tap cancel)
                 val breakPending = !isServiceRunning && restartAt > now
-                if ((isServiceRunning || breakPending) && overrideEnabled) {
+                if (isServiceRunning || breakPending) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = if (breakPending) "End the cycle" else "Emergency Override",

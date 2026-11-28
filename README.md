@@ -48,7 +48,7 @@
 - **🔒 Block Any App** — Choose any launchable app on your device. Critical system apps (dialer, camera, settings, launcher) are permanently excluded so you can't lock yourself out.
 - **☕ Smart Breaks** — Take five-minute breaks without ending the session. Choose how many per session (0–5) in Settings.
 - **🔁 Boot Persistence** — If your device restarts mid-session, Tapodoro picks right back up.
-- **🚨 Emergency Override** — Lost your tag? A hold-to-stop last resort. Set the hold anywhere from 30 seconds to 15 minutes, or disable it entirely for strict sessions.
+- **🚨 Emergency Override** — Lost your tag? A hold-to-stop last resort. Hold for 30 seconds, 1, 2 or 3 minutes. Always available, so nobody gets locked out.
 - **⏰ Scheduled Blocking** — Sessions start (and optionally stop) automatically on the days and times you choose.
 - **🤖 Automation Ready** — Opt-in broadcast actions let Tasker, MacroDroid, or Samsung Routines start and stop sessions.
 - **📊 Attempt Counter** — See how many times you tried to open a blocked app. Accountability you can't ignore.
@@ -84,7 +84,7 @@ Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive st
 
 ### Strict Mode
 
-Enable **Settings → Strict Mode** and a running session can only be stopped by opening Tapodoro first, then scanning your tag or QR code. Scanning on a block screen doesn't end the session — it unlocks just that one app for a limited time (1–30 minutes, your choice). Combine with zero breaks and a disabled emergency override for maximum friction.
+Enable **Settings → Strict Mode** and a running session can only be stopped by opening Tapodoro first, then scanning your tag or QR code. Scanning on a block screen doesn't end the session — it unlocks just that one app for a limited time (1–30 minutes, your choice). Combine with zero pauses and the longest (3-minute) emergency hold for maximum friction.
 
 ### Scheduled Blocking
 

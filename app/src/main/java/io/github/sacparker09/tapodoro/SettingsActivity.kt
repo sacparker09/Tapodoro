@@ -30,7 +30,6 @@ import java.util.Locale
 object AppSettings {
     const val PREFS_NAME = "app_prefs"
 
-    const val KEY_OVERRIDE_ENABLED = "override_enabled"
     const val KEY_OVERRIDE_SECONDS = "override_seconds"
     const val KEY_BREAKS_ALLOWED = "breaks_allowed"
     const val KEY_BREAK_MINUTES = "break_minutes"
@@ -69,6 +68,8 @@ object AppSettings {
     const val KEY_SESSION_LABEL = "round_label_current"
     val SESSION_LENGTH_OPTIONS = listOf(15, 25, 30, 45, 60)
     const val DEFAULT_SESSION_MINUTES = 25
+    // Focus length used by plain NFC tags, the shortcut and the main screen's first pick
+    const val KEY_DEFAULT_FOCUS = "default_focus_minutes"
 
     // Focus cycle (see FocusCycle)
     const val KEY_CYCLE_ENABLED = "cycle_enabled"
@@ -76,11 +77,17 @@ object AppSettings {
     const val KEY_LONG_BREAK_MINUTES = "cycle_long_break"
     const val KEY_LONG_BREAK_EVERY = "cycle_long_break_every"
     const val KEY_ROUNDS_DONE = "rounds_done"
+    // An NFC tag's break settings for the current cycle only (see FocusCycle.applyTag)
+    const val KEY_TAG_SHORT_BREAK = "cycle_tag_short_break"
+    const val KEY_TAG_LONG_BREAK = "cycle_tag_long_break"
+    const val KEY_TAG_LONG_BREAK_EVERY = "cycle_tag_long_break_every"
 
     const val OVERLAY_MAX_APPS = 6
     const val OVERLAY_REAPPEAR_MS = 30_000L
 
     const val DEFAULT_OVERRIDE_SECONDS = 30
+    // Emergency hold lengths; the override itself can't be turned off
+    val OVERRIDE_OPTIONS = listOf(30 to "30s", 60 to "1m", 120 to "2m", 180 to "3m")
     const val DEFAULT_BREAKS_ALLOWED = 3
     const val DEFAULT_BREAK_MINUTES = 5
     const val DEFAULT_UNLOCK_MINUTES = 5
@@ -90,6 +97,20 @@ object AppSettings {
 
     fun prefs(context: Context): android.content.SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /**
+     * The emergency hold length, always one of [OVERRIDE_OPTIONS]. Values saved by older
+     * versions (90 s, 5 m, 15 m) round up to the next option, capped at the longest.
+     */
+    fun overrideSeconds(context: Context): Int {
+        val saved = prefs(context).getInt(KEY_OVERRIDE_SECONDS, DEFAULT_OVERRIDE_SECONDS)
+        val options = OVERRIDE_OPTIONS.map { it.first }
+        return options.firstOrNull { it >= saved } ?: options.last()
+    }
+
+    /** Focus length for plain NFC tags, the shortcut, and the main screen's first pick. */
+    fun defaultFocusMinutes(context: Context): Int =
+        prefs(context).getInt(KEY_DEFAULT_FOCUS, DEFAULT_SESSION_MINUTES)
 
     fun formatMinutesOfDay(minutesOfDay: Int): String =
         String.format(Locale.US, "%02d:%02d", minutesOfDay / 60, minutesOfDay % 60)
@@ -130,16 +151,15 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
     var strictMode by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_STRICT_MODE, false)) }
     var unlockMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_UNLOCK_MINUTES, AppSettings.DEFAULT_UNLOCK_MINUTES)) }
-    var overrideEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)) }
-    var overrideSeconds by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)) }
+    var overrideSeconds by remember { mutableStateOf(AppSettings.overrideSeconds(context)) }
     var breaksAllowed by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED)) }
     var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
-    var shortBreak by remember { mutableStateOf(FocusCycle.shortBreak(context)) }
-    var longBreak by remember { mutableStateOf(FocusCycle.longBreak(context)) }
-    var longBreakEvery by remember { mutableStateOf(FocusCycle.longBreakEvery(context)) }
+    var shortBreak by remember { mutableStateOf(FocusCycle.phoneShortBreak(context)) }
+    var longBreak by remember { mutableStateOf(FocusCycle.phoneLongBreak(context)) }
+    var longBreakEvery by remember { mutableStateOf(FocusCycle.phoneLongBreakEvery(context)) }
     var externalAutomation by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_EXTERNAL_AUTOMATION, false)) }
     var scheduleEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_SCHEDULE_ENABLED, false)) }
     var startMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_START_MINUTES, AppSettings.DEFAULT_START_MINUTES)) }
@@ -303,42 +323,29 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         }
 
         SettingsSection(title = "Emergency Override") {
-            SettingsSwitchRow(
-                label = "Enable emergency override",
-                caption = "Hold-to-stop button shown during a session",
-                checked = overrideEnabled,
-                enabled = editable,
-                onCheckedChange = {
-                    overrideEnabled = it
-                    prefs.edit { putBoolean(AppSettings.KEY_OVERRIDE_ENABLED, it) }
-                }
+            // Always available, so a lost tag never leaves someone locked out
+            Text(
+                text = "A hold-to-stop button is always shown during a session, in case your tag is lost.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (overrideEnabled) {
-                Text(
-                    text = "Hold duration",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(30 to "30s", 90 to "90s", 300 to "5m", 900 to "15m").forEach { (seconds, label) ->
-                        TapodoroChip(
-                            selected = overrideSeconds == seconds,
-                            enabled = editable,
-                            onClick = {
-                                overrideSeconds = seconds
-                                prefs.edit { putInt(AppSettings.KEY_OVERRIDE_SECONDS, seconds) }
-                            },
-                            label = { Text(label) }
-                        )
-                    }
+            Text(
+                text = "Hold duration",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AppSettings.OVERRIDE_OPTIONS.forEach { (seconds, label) ->
+                    TapodoroChip(
+                        selected = overrideSeconds == seconds,
+                        enabled = editable,
+                        onClick = {
+                            overrideSeconds = seconds
+                            prefs.edit { putInt(AppSettings.KEY_OVERRIDE_SECONDS, seconds) }
+                        },
+                        label = { Text(label) }
+                    )
                 }
-            } else {
-                Text(
-                    text = "With the override disabled, only your NFC tag or QR code can stop a session.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
             }
         }
 

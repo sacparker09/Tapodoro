@@ -23,14 +23,45 @@ object FocusCycle {
     fun isEnabled(context: Context): Boolean =
         AppSettings.prefs(context).getBoolean(AppSettings.KEY_CYCLE_ENABLED, true)
 
-    fun shortBreak(context: Context): Int =
+    // The phone's own settings, as shown in Settings
+    fun phoneShortBreak(context: Context): Int =
         AppSettings.prefs(context).getInt(AppSettings.KEY_SHORT_BREAK_MINUTES, DEFAULT_SHORT_BREAK)
 
-    fun longBreak(context: Context): Int =
+    fun phoneLongBreak(context: Context): Int =
         AppSettings.prefs(context).getInt(AppSettings.KEY_LONG_BREAK_MINUTES, DEFAULT_LONG_BREAK)
 
-    fun longBreakEvery(context: Context): Int =
+    fun phoneLongBreakEvery(context: Context): Int =
         AppSettings.prefs(context).getInt(AppSettings.KEY_LONG_BREAK_EVERY, DEFAULT_LONG_BREAK_EVERY)
+
+    // What this cycle uses: an NFC tag's settings when the cycle was started by one
+    fun shortBreak(context: Context): Int =
+        override(context, AppSettings.KEY_TAG_SHORT_BREAK) ?: phoneShortBreak(context)
+
+    fun longBreak(context: Context): Int =
+        override(context, AppSettings.KEY_TAG_LONG_BREAK) ?: phoneLongBreak(context)
+
+    fun longBreakEvery(context: Context): Int =
+        override(context, AppSettings.KEY_TAG_LONG_BREAK_EVERY) ?: phoneLongBreakEvery(context)
+
+    private fun override(context: Context, key: String): Int? =
+        AppSettings.prefs(context).getInt(key, 0).takeIf { it > 0 }
+
+    /**
+     * Runs this cycle with the tag's break settings. Fields the tag doesn't set keep the
+     * phone's. Cleared by [reset], i.e. when the cycle ends or a fresh one starts.
+     */
+    fun applyTag(context: Context, tag: TagSettings) {
+        AppSettings.prefs(context).edit {
+            tag.shortBreak?.let { putInt(AppSettings.KEY_TAG_SHORT_BREAK, it) }
+            tag.longBreak?.let { putInt(AppSettings.KEY_TAG_LONG_BREAK, it) }
+            tag.longBreakEvery?.let { putInt(AppSettings.KEY_TAG_LONG_BREAK_EVERY, it) }
+        }
+    }
+
+    /** True while the current cycle runs on an NFC tag's settings. */
+    fun hasTagSettings(context: Context): Boolean =
+        listOf(AppSettings.KEY_TAG_SHORT_BREAK, AppSettings.KEY_TAG_LONG_BREAK, AppSettings.KEY_TAG_LONG_BREAK_EVERY)
+            .any { override(context, it) != null }
 
     /** Rounds finished since the cycle started. */
     fun completed(context: Context): Int =
@@ -68,6 +99,12 @@ object FocusCycle {
         if (isLongBreakDue(context)) longBreak(context) else shortBreak(context)
 
     fun reset(context: Context) {
-        AppSettings.prefs(context).edit { remove(AppSettings.KEY_ROUNDS_DONE) }
+        AppSettings.prefs(context).edit {
+            remove(AppSettings.KEY_ROUNDS_DONE)
+            // A new cycle goes back to the phone's own break settings
+            remove(AppSettings.KEY_TAG_SHORT_BREAK)
+            remove(AppSettings.KEY_TAG_LONG_BREAK)
+            remove(AppSettings.KEY_TAG_LONG_BREAK_EVERY)
+        }
     }
 }
