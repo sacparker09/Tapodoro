@@ -78,6 +78,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // First run: setup goes on top, and finishing it lands here
+        if (savedInstanceState == null && OnboardingActivity.isNeeded(this)) {
+            startActivity(Intent(this, OnboardingActivity::class.java))
+        }
         setContent {
             TapodoroTheme {
                 MainScreen()
@@ -136,8 +140,10 @@ fun MainScreen() {
 
     // Without POST_NOTIFICATIONS on Android 13+ the persistent "Tapodoro is Active"
     // notification never shows, leaving users with no visible running indicator
+    // (First-run setup asks itself, with an explanation, so not while it's showing)
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !OnboardingActivity.isNeeded(context) &&
             ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED

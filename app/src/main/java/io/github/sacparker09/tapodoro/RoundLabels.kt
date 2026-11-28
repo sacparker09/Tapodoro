@@ -23,15 +23,18 @@ object RoundLabels {
         val raw = prefs.getString(AppSettings.KEY_LABELS, null) ?: return STARTERS
         val saved = raw.split('\n').filter { it.isNotBlank() }
         if (prefs.getBoolean(KEY_STARTERS_V2, false)) return saved
-        // Old suggestions give way to the new ones; labels the user added stay
-        val merged = (STARTERS + saved.filter { it !in OLD_STARTERS })
-            .distinctBy { it.lowercase() }.take(MAX_LABELS)
+        val merged = mergeStarters(saved)
         prefs.edit {
             putString(AppSettings.KEY_LABELS, merged.joinToString("\n"))
             putBoolean(KEY_STARTERS_V2, true)
         }
         return merged
     }
+
+    /** Old suggestions give way to the new ones; labels the user added stay. */
+    internal fun mergeStarters(saved: List<String>): List<String> =
+        (STARTERS + saved.filter { it !in OLD_STARTERS })
+            .distinctBy { it.lowercase() }.take(MAX_LABELS)
 
     private fun save(context: Context, labels: List<String>) {
         AppSettings.prefs(context).edit {

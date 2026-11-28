@@ -110,8 +110,11 @@ object AppSettings {
      * The emergency hold length, always one of [OVERRIDE_OPTIONS]. Values saved by older
      * versions (90 s, 5 m, 15 m) round up to the next option, capped at the longest.
      */
-    fun overrideSeconds(context: Context): Int {
-        val saved = prefs(context).getInt(KEY_OVERRIDE_SECONDS, DEFAULT_OVERRIDE_SECONDS)
+    fun overrideSeconds(context: Context): Int =
+        snapOverride(prefs(context).getInt(KEY_OVERRIDE_SECONDS, DEFAULT_OVERRIDE_SECONDS))
+
+    /** The first hold option at least [saved] long, or the longest (older versions allowed more). */
+    internal fun snapOverride(saved: Int): Int {
         val options = OVERRIDE_OPTIONS.map { it.first }
         return options.firstOrNull { it >= saved } ?: options.last()
     }

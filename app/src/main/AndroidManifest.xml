@@ -145,6 +145,11 @@
             android:label="@string/title_activity_settings"
             android:theme="@style/Theme.Tapodoro" />
         <activity
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:label="Welcome"
+            android:theme="@style/Theme.Tapodoro" />
+        <activity
             android:name=".QrReadActivity"
             android:exported="false"
             android:label="Read QR Code"

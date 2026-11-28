@@ -131,13 +131,25 @@ object FocusStats {
      */
     fun streak(context: Context): Int {
         val cal = Calendar.getInstance()
-        if (day(context, cal).rounds == 0) cal.add(Calendar.DAY_OF_YEAR, -1)
-        var days = 0
-        while (days < KEEP_DAYS && day(context, cal).rounds > 0) {
-            days++
-            cal.add(Calendar.DAY_OF_YEAR, -1)
+        // Read lazily, newest first, only as far back as the streak goes
+        val rounds = generateSequence { day(context, cal).rounds.also { cal.add(Calendar.DAY_OF_YEAR, -1) } }
+        return streakOf(rounds.take(KEEP_DAYS + 1))
+    }
+
+    /**
+     * Days in a row with rounds, from rounds per day newest first (today first). A today
+     * without rounds yet doesn't break the streak.
+     */
+    internal fun streakOf(roundsNewestFirst: Sequence<Int>): Int {
+        var count = 0
+        roundsNewestFirst.forEachIndexed { i, rounds ->
+            when {
+                rounds > 0 -> count++
+                i == 0 -> Unit // today, still to come
+                else -> return count
+            }
         }
-        return days
+        return count
     }
 
     /** "1 h 15 min", "25 min" */
