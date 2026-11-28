@@ -40,7 +40,9 @@ fun TapodoroChip(
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    showCheck: Boolean = true
+    showCheck: Boolean = true,
+    // A round label's colour, shown as a dot (after the check when selected)
+    dotColor: androidx.compose.ui.graphics.Color? = null
 ) {
     FilterChip(
         selected = selected,
@@ -48,13 +50,21 @@ fun TapodoroChip(
         label = label,
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = if (selected && showCheck) {
+        leadingIcon = if ((selected && showCheck) || dotColor != null) {
             {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize)
-                )
+                androidx.compose.foundation.layout.Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (selected && showCheck) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                    if (dotColor != null) LabelDot(dotColor)
+                }
             }
         } else null,
         border = FilterChipDefaults.filterChipBorder(

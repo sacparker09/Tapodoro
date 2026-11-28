@@ -23,6 +23,14 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.HorizontalDivider
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroSwitch
+import io.github.sacparker09.tapodoro.ui.theme.LabelColors
+import io.github.sacparker09.tapodoro.ui.theme.LabelDot
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.border
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -79,6 +87,11 @@ object AppSettings {
     const val DEFAULT_SESSION_MINUTES = 25
     // Focus length used by plain NFC tags, the shortcut and the main screen's first pick
     const val KEY_DEFAULT_FOCUS = "default_focus_minutes"
+    // Rounds per week to aim for; 0 = no goal
+    const val KEY_WEEKLY_GOAL = "weekly_goal_rounds"
+    val WEEKLY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
+
+    fun weeklyGoal(context: Context): Int = prefs(context).getInt(KEY_WEEKLY_GOAL, 0)
 
     // Focus cycle (see FocusCycle)
     const val KEY_CYCLE_ENABLED = "cycle_enabled"
@@ -169,6 +182,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
+    var labelColors by remember { mutableStateOf(RoundLabels.colors(context)) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var colorFor by remember { mutableStateOf<String?>(null) }
+    var weeklyGoal by remember { mutableStateOf(AppSettings.weeklyGoal(context)) }
     var shortBreak by remember { mutableStateOf(FocusCycle.phoneShortBreak(context)) }
     var longBreak by remember { mutableStateOf(FocusCycle.phoneLongBreak(context)) }
     var longBreakEvery by remember { mutableStateOf(FocusCycle.phoneLongBreakEvery(context)) }
@@ -380,23 +397,91 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Swatch: tap to pick the label's colour
+                    val slot = labelColors[label] ?: 0
+                    IconButton(
+                        onClick = { colorFor = label },
+                        modifier = Modifier.semantics {
+                            contentDescription = "Colour of $label: ${LabelColors.NAMES[slot]}. Change"
+                        }
+                    ) { LabelDot(LabelColors.of(slot), size = 22.dp) }
                     Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    TextButton(
-                        onClick = {
-                            RoundLabels.remove(context, label)
-                            savedLabels = RoundLabels.all(context)
-                        },
-                        modifier = Modifier.semantics { contentDescription = "Remove $label" }
-                    ) { Text("Remove") }
+                    IconButton(onClick = { renaming = label }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Rename $label")
+                    }
+                    IconButton(onClick = {
+                        RoundLabels.remove(context, label)
+                        savedLabels = RoundLabels.all(context)
+                        labelColors = RoundLabels.colors(context)
+                    }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Remove $label")
+                    }
                 }
             }
             if (savedLabels.isNotEmpty()) {
                 Text(
                     text = "Pick a label on the main screen before a round. It names the round in the " +
-                        "status and notification, and its focus time adds up on the Today card and in Reports.",
+                        "status and notification, and its focus time adds up on the Today card and in Reports. " +
+                        "Renaming keeps its history.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+        renaming?.let { label ->
+            RenameLabelDialog(
+                label = label,
+                onDismiss = { renaming = null },
+                onRename = { input ->
+                    if (RoundLabels.rename(context, label, input) != null) {
+                        savedLabels = RoundLabels.all(context)
+                        labelColors = RoundLabels.colors(context)
+                        renaming = null
+                    } else {
+                        Toast.makeText(context, "Another label already has that name.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            )
+        }
+        colorFor?.let { label ->
+            LabelColorDialog(
+                label = label,
+                current = labelColors[label] ?: 0,
+                onDismiss = { colorFor = null },
+                onPick = { slot ->
+                    RoundLabels.setColor(context, label, slot)
+                    labelColors = RoundLabels.colors(context)
+                    colorFor = null
+                }
+            )
+        }
+
+        // A goal never loosens blocking, so it stays editable during a session
+        SettingsSection(title = "Weekly Goal") {
+            Text(
+                text = "Rounds to aim for each week. Progress shows on the Today card and in Reports.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ChipScrollRow(bleed = 16.dp) {
+                TapodoroChip(
+                    selected = weeklyGoal == 0,
+                    onClick = {
+                        weeklyGoal = 0
+                        prefs.edit { putInt(AppSettings.KEY_WEEKLY_GOAL, 0) }
+                    },
+                    label = { Text("Off") }
+                )
+                AppSettings.WEEKLY_GOAL_OPTIONS.forEach { rounds ->
+                    TapodoroChip(
+                        selected = weeklyGoal == rounds,
+                        onClick = {
+                            weeklyGoal = rounds
+                            prefs.edit { putInt(AppSettings.KEY_WEEKLY_GOAL, rounds) }
+                        },
+                        label = { Text("$rounds rounds") }
+                    )
+                }
             }
         }
 
@@ -741,6 +826,70 @@ private fun SettingsSection(
             )
         }
     }
+}
+
+/** Rename a round label; its focus history moves with it. */
+@Composable
+private fun RenameLabelDialog(label: String, onDismiss: () -> Unit, onRename: (String) -> Unit) {
+    // The old name starts selected, so typing replaces it
+    var field by remember {
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(label, androidx.compose.ui.text.TextRange(0, label.length)))
+    }
+    val text = field.text
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Rename label") },
+        text = {
+            OutlinedTextField(
+                value = field,
+                onValueChange = { field = it.copy(text = it.text.take(RoundLabels.MAX_LENGTH)) },
+                singleLine = true,
+                label = { Text("Name") },
+                modifier = Modifier.focusRequester(focus)
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onRename(text) }, enabled = RoundLabels.normalize(text).isNotEmpty()) {
+                Text("Rename")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+/** Eight swatches; the current one has a ring. Each is named for screen readers. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LabelColorDialog(label: String, current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Colour for $label") },
+        text = {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                repeat(RoundLabels.COLOR_SLOTS) { slot ->
+                    val ring = if (slot == current) MaterialTheme.colorScheme.onSurface
+                               else androidx.compose.ui.graphics.Color.Transparent
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(3.dp, ring, CircleShape)
+                            .padding(6.dp)
+                            .background(LabelColors.of(slot), CircleShape)
+                            .clickable(onClickLabel = "Choose ${LabelColors.NAMES[slot]}") { onPick(slot) }
+                            .semantics {
+                                contentDescription = LabelColors.NAMES[slot] + if (slot == current) ", current" else ""
+                            }
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
 }
 
 @Composable

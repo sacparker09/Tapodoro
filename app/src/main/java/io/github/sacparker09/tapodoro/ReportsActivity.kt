@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package io.github.sacparker09.tapodoro
 
 import android.os.Bundle
@@ -48,6 +50,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
+import io.github.sacparker09.tapodoro.ui.theme.LabelColors
+import io.github.sacparker09.tapodoro.ui.theme.LabelDot
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipPath
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 
@@ -89,6 +97,9 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
     var range by rememberSaveable { mutableIntStateOf(7) }
     val report = remember(range) { FocusStats.report(context, range) }
     val streak = remember { FocusStats.streak(context) }
+    val goal = remember { AppSettings.weeklyGoal(context) }
+    // Every label in this range gets its colour, including ones since removed from the list
+    val labelColors = remember(report) { RoundLabels.colorsIncluding(context, report.byLabel.map { it.first }) }
 
     Column(
         modifier = modifier
@@ -126,6 +137,8 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        if (goal > 0) WeeklyGoalCard(goal)
+
         if (report.rounds == 0) {
             ReportCard("Nothing yet") {
                 Text(
@@ -138,9 +151,19 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
             return@Column
         }
 
-        DayChartCard(report.days)
-        LabelCard(report)
+        DayChartCard(report, labelColors)
+        LabelCard(report, labelColors)
         DistractionCard(report)
+    }
+}
+
+/** This week's rounds against the weekly goal set in Settings. */
+@Composable
+private fun WeeklyGoalCard(goal: Int) {
+    val context = LocalContext.current
+    val rounds = remember { FocusStats.thisWeekRounds(context) }
+    ReportCard("Weekly goal", "Change it in Settings → Weekly Goal.") {
+        WeeklyGoalRow(rounds, goal)
     }
 }
 
@@ -169,25 +192,37 @@ private fun ReportCard(title: String, caption: String? = null, content: @Composa
     }
 }
 
-/** Focus minutes per day as bars; tap a day to see its numbers. Starts on today. */
+/**
+ * Focus minutes per day as bars, each split by label colour (time without a label at the
+ * bottom, in grey). Tap a day to see its numbers. Starts on today.
+ */
 @Composable
-private fun DayChartCard(days: List<FocusStats.Day>) {
+private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int>) {
+    val days = report.days
     var selected by remember(days) { mutableIntStateOf(days.lastIndex) }
     val day = days[selected]
     val maxMinutes = days.maxOf { it.minutes }.coerceAtLeast(1)
-    val bar = MaterialTheme.colorScheme.primary
     val empty = MaterialTheme.colorScheme.outlineVariant
+    val unlabeled = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     val highlight = MaterialTheme.colorScheme.surfaceVariant
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val best = days.maxBy { it.minutes }
+    // Label order (fixed, by colour slot) so a label sits in the same place in every bar
+    val order = labelColors.entries.sortedBy { it.value }.map { it.key }
+    val colorOf = labelColors.mapValues { LabelColors.of(it.value) }
+    val anyLabels = report.byLabel.isNotEmpty()
 
     ReportCard("Focus time per day", "Tap a day to see it.") {
         // The tapped day's numbers stand in for a tooltip
+        val dayLabels = report.byDayAndLabel[day.key].orEmpty()
         Text(
             text = day.dateLabel + "\n" +
-                if (day.rounds == 0) "No rounds"
+                (if (day.rounds == 0) "No rounds"
                 else "${day.rounds} round${if (day.rounds != 1) "s" else ""} · " +
                     "${FocusStats.formatMinutes(day.minutes)}" +
-                    if (day.blocked > 0) " · ${day.blocked} blocked" else "",
+                    if (day.blocked > 0) " · ${day.blocked} blocked" else "") +
+                dayLabels.entries.sortedByDescending { it.value }
+                    .joinToString("") { "\n${it.key}: ${FocusStats.formatMinutes(it.value)}" },
             style = MaterialTheme.typography.bodyMedium
         )
         Canvas(
@@ -217,14 +252,17 @@ private fun DayChartCard(days: List<FocusStats.Day>) {
                 size = Size(slot, size.height),
                 cornerRadius = CornerRadius(6.dp.toPx())
             )
+            val perMinute = (baseline - chartTop) / maxMinutes
+            val gap = 2.dp.toPx()
             days.forEachIndexed { i, d ->
                 val x = slot * i + (slot - barWidth) / 2
                 if (d.minutes == 0) {
                     // A stub keeps empty days visible on the axis
                     drawRect(empty, Offset(x, baseline - 2.dp.toPx()), Size(barWidth, 2.dp.toPx()))
                 } else {
-                    val top = baseline - (baseline - chartTop) * d.minutes / maxMinutes
-                    val path = Path().apply {
+                    val top = baseline - perMinute * d.minutes
+                    // The whole bar's shape, rounded on top; segments are clipped to it
+                    val shape = Path().apply {
                         addRoundRect(
                             RoundRect(
                                 x, top, x + barWidth, baseline,
@@ -233,7 +271,22 @@ private fun DayChartCard(days: List<FocusStats.Day>) {
                             )
                         )
                     }
-                    drawPath(path, bar)
+                    val byLabel = report.byDayAndLabel[d.key].orEmpty()
+                    val labeled = byLabel.values.sum()
+                    val segments = buildList {
+                        if (d.minutes > labeled) add(unlabeled to (d.minutes - labeled))
+                        order.forEach { label -> byLabel[label]?.let { add((colorOf[label] ?: unlabeled) to it) } }
+                    }
+                    clipPath(shape) {
+                        var y = baseline
+                        segments.forEachIndexed { s, (color, minutes) ->
+                            val h = perMinute * minutes
+                            drawRect(color, Offset(x, y - h), Size(barWidth, h))
+                            y -= h
+                            // A thin line of the card's colour between segments
+                            if (s < segments.lastIndex) drawRect(surface, Offset(x, y - gap / 2), Size(barWidth, gap))
+                        }
+                    }
                 }
             }
             drawLine(empty, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
@@ -257,20 +310,44 @@ private fun DayChartCard(days: List<FocusStats.Day>) {
                 }
             }
         }
+        // Legend: the colours always come with names
+        if (anyLabels) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                order.filter { label -> report.byLabel.any { it.first == label } }.forEach { label ->
+                    LegendItem(colorOf.getValue(label), label)
+                }
+                if (report.minutes > report.byLabel.sumOf { it.second }) LegendItem(unlabeled, "No label")
+            }
+        }
     }
 }
 
 @Composable
-private fun LabelCard(report: FocusStats.Report) {
+private fun LegendItem(color: Color, name: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        LabelDot(color)
+        Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LabelCard(report: FocusStats.Report, labelColors: Map<String, Int>) {
     val unlabeled = report.minutes - report.byLabel.sumOf { it.second }
     val rows = report.byLabel + if (unlabeled > 0) listOf("No label" to unlabeled) else emptyList()
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     ReportCard(
         "By label",
         "Pick a label before a round starts (Work, Homework…) and its focus time adds up here."
     ) {
         val max = rows.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
         rows.forEach { (label, minutes) ->
-            BarRow(label, FocusStats.formatMinutes(minutes), minutes / max.toFloat())
+            BarRow(
+                label, FocusStats.formatMinutes(minutes), minutes / max.toFloat(),
+                color = labelColors[label]?.let { LabelColors.of(it) } ?: grey
+            )
         }
     }
 }
@@ -296,7 +373,7 @@ private fun DistractionCard(report: FocusStats.Report) {
 
 /** A name, its value, and a thin bar showing its share of the largest row. */
 @Composable
-private fun BarRow(name: String, value: String, fraction: Float) {
+private fun BarRow(name: String, value: String, fraction: Float, color: Color = MaterialTheme.colorScheme.primary) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -318,7 +395,7 @@ private fun BarRow(name: String, value: String, fraction: Float) {
                 modifier = Modifier
                     .fillMaxWidth(fraction.coerceIn(0.02f, 1f))
                     .height(8.dp)
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp))
+                    .background(color, RoundedCornerShape(4.dp))
             )
         }
     }

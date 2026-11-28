@@ -64,6 +64,71 @@ object RoundLabels {
     fun remove(context: Context, label: String) {
         save(context, all(context).filterNot { it == label })
         if (selected(context) == label) select(context, null)
+        saveColors(context, storedColors(context) - label)
+    }
+
+    /**
+     * Renames a label everywhere: the list (same place), the selection, the running round,
+     * its colour and its focus history. Returns the new name, or null when [input] is empty
+     * or another label already has it.
+     */
+    fun rename(context: Context, label: String, input: String): String? {
+        val name = normalize(input)
+        if (name.isEmpty()) return null
+        if (name == label) return name
+        val labels = all(context)
+        if (labels.any { it != label && it.equals(name, ignoreCase = true) }) return null
+        save(context, labels.map { if (it == label) name else it })
+        if (selected(context) == label) select(context, name)
+        val prefs = AppSettings.prefs(context)
+        if (prefs.getString(AppSettings.KEY_SESSION_LABEL, null) == label) {
+            prefs.edit { putString(AppSettings.KEY_SESSION_LABEL, name) }
+        }
+        val colors = storedColors(context)
+        colors[label]?.let { saveColors(context, colors - label + (name to it)) }
+        FocusStats.renameLabel(context, label, name)
+        return name
+    }
+
+    // Colours: a slot in the label palette (ui/theme/LabelColors) per label, "label\tslot" lines
+    private const val KEY_COLORS = "round_label_colors"
+    const val COLOR_SLOTS = 8
+
+    private fun storedColors(context: Context): Map<String, Int> =
+        AppSettings.prefs(context).getString(KEY_COLORS, null).orEmpty().lineSequence()
+            .mapNotNull { line ->
+                val slot = line.substringAfterLast('\t', "").toIntOrNull()
+                val name = line.substringBeforeLast('\t', "")
+                if (name.isNotEmpty() && slot != null && slot in 0 until COLOR_SLOTS) name to slot else null
+            }.toMap()
+
+    private fun saveColors(context: Context, colors: Map<String, Int>) {
+        AppSettings.prefs(context).edit {
+            putString(KEY_COLORS, colors.entries.joinToString("\n") { "${it.key}\t${it.value}" })
+        }
+    }
+
+    /** Colour slot for every label; labels without a chosen colour get the first unused one. */
+    fun colors(context: Context): Map<String, Int> = assignSlots(all(context), storedColors(context))
+
+    /** [colors] plus slots for labels in history that are no longer (or never were) in the list. */
+    fun colorsIncluding(context: Context, extra: Collection<String>): Map<String, Int> {
+        val labels = all(context)
+        return assignSlots(labels + extra.filter { it !in labels }.sorted(), storedColors(context))
+    }
+
+    fun setColor(context: Context, label: String, slot: Int) {
+        saveColors(context, storedColors(context) + (label to slot.coerceIn(0, COLOR_SLOTS - 1)))
+    }
+
+    internal fun assignSlots(labels: List<String>, stored: Map<String, Int>): Map<String, Int> {
+        val result = mutableMapOf<String, Int>()
+        labels.forEach { label -> stored[label]?.let { result[label] = it } }
+        labels.filter { it !in result }.forEach { label ->
+            val used = result.values.toSet()
+            result[label] = (0 until COLOR_SLOTS).firstOrNull { it !in used } ?: (result.size % COLOR_SLOTS)
+        }
+        return result
     }
 
     /** The label for the next round, or null for none. */

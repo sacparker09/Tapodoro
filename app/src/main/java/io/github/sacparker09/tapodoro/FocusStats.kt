@@ -29,7 +29,9 @@ object FocusStats {
     data class Report(
         val days: List<Day>,
         val byLabel: List<Pair<String, Int>>,
-        val blockedByApp: List<Pair<String, Int>>
+        val blockedByApp: List<Pair<String, Int>>,
+        /** Focus minutes per label for each day, keyed by [Day.key]. */
+        val byDayAndLabel: Map<String, Map<String, Int>> = emptyMap()
     ) {
         val rounds get() = days.sumOf { it.rounds }
         val minutes get() = days.sumOf { it.minutes }
@@ -54,6 +56,34 @@ object FocusStats {
         prune(context)
     }
 
+    /** Moves a label's focus minutes to its new name, adding to any already there. */
+    fun renameLabel(context: Context, old: String, new: String) {
+        val p = prefs(context)
+        val moves = p.all.mapNotNull { (k, v) ->
+            if (k.startsWith("l_") && k.length > 13 && k[12] == '_' && k.substring(13) == old) {
+                Triple(k, "l_${k.substring(2, 12)}_$new", v as? Int ?: 0)
+            } else null
+        }
+        if (moves.isEmpty()) return
+        p.edit {
+            moves.forEach { (from, to, minutes) ->
+                putInt(to, p.getInt(to, 0) + minutes)
+                remove(from)
+            }
+        }
+    }
+
+    /** Rounds finished since the start of this week (the phone's first day of the week). */
+    fun thisWeekRounds(context: Context): Int {
+        val cal = Calendar.getInstance()
+        val days = daysSinceWeekStart(cal.get(Calendar.DAY_OF_WEEK), cal.firstDayOfWeek) + 1
+        return lastDays(context, days).sumOf { it.rounds }
+    }
+
+    /** 0 on the first day of the week … 6 on the last; days as Calendar.DAY_OF_WEEK. */
+    internal fun daysSinceWeekStart(dayOfWeek: Int, firstDayOfWeek: Int): Int =
+        (dayOfWeek - firstDayOfWeek + 7) % 7
+
     /** Adds a finished round's blocked openings (per app) to today's totals. */
     fun recordBlocked(context: Context, byApp: Map<String, Int>) {
         val count = byApp.values.sum()
@@ -72,19 +102,24 @@ object FocusStats {
         val keys = days.map { it.key }.toSet()
         val labels = mutableMapOf<String, Int>()
         val apps = mutableMapOf<String, Int>()
+        val dayLabels = mutableMapOf<String, MutableMap<String, Int>>()
         prefs(context).all.forEach { (k, v) ->
             val n = v as? Int ?: return@forEach
             // "l_<date>_<label>" and "a_<date>_<package>"; dates are 10 characters
             if (k.length < 14 || k[12] != '_' || k.substring(2, 12) !in keys) return@forEach
             when (k.take(2)) {
-                "l_" -> labels.merge(k.substring(13), n, Int::plus)
+                "l_" -> {
+                    labels.merge(k.substring(13), n, Int::plus)
+                    dayLabels.getOrPut(k.substring(2, 12)) { mutableMapOf() }[k.substring(13)] = n
+                }
                 "a_" -> apps.merge(k.substring(13), n, Int::plus)
             }
         }
         return Report(
             days = days,
             byLabel = labels.toList().sortedByDescending { it.second },
-            blockedByApp = apps.toList().sortedByDescending { it.second }
+            blockedByApp = apps.toList().sortedByDescending { it.second },
+            byDayAndLabel = dayLabels
         )
     }
 

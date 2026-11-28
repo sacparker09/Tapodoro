@@ -63,6 +63,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
+import io.github.sacparker09.tapodoro.ui.theme.LabelColors
+import io.github.sacparker09.tapodoro.ui.theme.LabelDot
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.PastaPlate
 
@@ -552,11 +554,14 @@ fun MainScreen() {
                                 onClick = { pick(null) },
                                 label = { Text("None") }
                             )
+                            // Re-read with the labels (colours can change in Settings)
+                            val labelColors = remember(labels, now) { RoundLabels.colors(context) }
                             labels.forEach { label ->
                                 TapodoroChip(
                                     selected = selectedLabel == label,
                                     onClick = { pick(label) },
-                                    label = { Text(label) }
+                                    label = { Text(label) },
+                                    dotColor = labelColors[label]?.let { LabelColors.of(it) }
                                 )
                             }
                             if (labels.size < RoundLabels.MAX_LABELS) {
@@ -794,10 +799,14 @@ private fun FocusStatsCard(refresh: Long) {
     val context = LocalContext.current
     // Re-read when [refresh] changes (Compose skips a call whose parameters are unread)
     val week = remember(refresh) { FocusStats.lastDays(context) }
-    if (week.none { it.rounds > 0 }) return
+    val goal = remember(refresh) { AppSettings.weeklyGoal(context) }
+    // Shown once there's a round this week, or a goal to work towards
+    if (week.none { it.rounds > 0 } && goal == 0) return
     val today = week.last()
     val streak = remember(refresh) { FocusStats.streak(context) }
     val byLabel = remember(refresh) { FocusStats.todayByLabel(context) }
+    val labelColors = remember(refresh) { RoundLabels.colors(context) }
+    val weekRounds = remember(refresh) { FocusStats.thisWeekRounds(context) }
     val blocked = remember(refresh) { FocusStats.blockedToday(context) }
     val perPot = FocusCycle.longBreakEvery(context)
     val outline = MaterialTheme.colorScheme.onSurfaceVariant
@@ -818,15 +827,27 @@ private fun FocusStatsCard(refresh: Long) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    // Where the time went: "Writing 50 min · Study 25 min"
+                    // Where the time went: "● Homework 50 min  ● Study 25 min"
                     if (byLabel.isNotEmpty()) {
-                        Text(
-                            text = byLabel.joinToString(" · ") { (label, minutes) ->
-                                "$label ${FocusStats.formatMinutes(minutes)}"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            byLabel.forEach { (label, minutes) ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    // Labels from tags or codes that aren't in the list have no colour
+                                    labelColors[label]?.let { LabelDot(LabelColors.of(it), size = 8.dp) }
+                                    Text(
+                                        "$label ${FocusStats.formatMinutes(minutes)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
                 if (streak > 0) {
@@ -844,6 +865,7 @@ private fun FocusStatsCard(refresh: Long) {
                     }
                 }
             }
+            if (goal > 0) WeeklyGoalRow(weekRounds, goal)
             // One pot per day; a full pot is a full cycle's worth of rounds
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -876,6 +898,36 @@ private fun FocusStatsCard(refresh: Long) {
                 }
             }
         }
+    }
+}
+
+/** "This week: 6 of 10 rounds" with a bar; celebrates once the goal is reached. */
+@Composable
+internal fun WeeklyGoalRow(rounds: Int, goal: Int) {
+    val reached = rounds >= goal
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (reached) "Weekly goal reached!" else "This week",
+                style = MaterialTheme.typography.labelLarge,
+                color = if (reached) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                "$rounds of $goal rounds",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        LinearProgressIndicator(
+            progress = { (rounds.toFloat() / goal).coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(CircleShape),
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            drawStopIndicator = {}
+        )
     }
 }
 
