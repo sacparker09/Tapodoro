@@ -96,11 +96,9 @@ class AppMonitoringService : Service() {
 
         Log.d("AppMonitoringService", "Service has started.")
 
-        prefs.edit {
-            putInt("breaks_remaining", prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED))
-            putInt("blocked_app_attempts", 0)
-            putBoolean("monitoring_active", true)
-        }
+        // Pauses left and blocked attempts are reset by startTimedSession/startUntimedSession,
+        // not here, so a restart after the process is killed keeps them
+        prefs.edit { putBoolean("monitoring_active", true) }
 
         notifiedEndAt = sessionEndAt(this)
         startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
@@ -135,6 +133,11 @@ class AppMonitoringService : Service() {
                 if (isSessionExpired(localContext)) {
                     Log.d("AppMonitoringService", "Session time is up. Stopping.")
                     stopMonitoringSession(localContext)
+                    // Into today's tally and streak
+                    FocusStats.recordRound(
+                        localContext,
+                        prefs.getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
+                    )
                     if (FocusCycle.isEnabled(localContext)) {
                         // The round counts, and its break starts right away; the break
                         // notification replaces the "session ended" one
@@ -186,9 +189,9 @@ class AppMonitoringService : Service() {
                         startActivity(blockIntent)
                         if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked app detected: $foregroundApp")
 
-                        val attempts = prefs.getInt("blocked_app_attempts", 0)
+                        val attempts = prefs.getInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
                         prefs.edit {
-                            putInt("blocked_app_attempts", attempts + 1)
+                            putInt(AppSettings.KEY_BLOCKED_ATTEMPTS, attempts + 1)
                         }
                     }
                 }

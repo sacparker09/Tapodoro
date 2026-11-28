@@ -59,6 +59,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.SugoPot
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.delay
@@ -179,7 +182,7 @@ fun MainScreen() {
                     startMonitoringService(context)
                     isServiceRunning = true
                 }
-                blockedAppAttempts = prefs.getInt("blocked_app_attempts", 0)
+                blockedAppAttempts = prefs.getInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
                 endAt = sessionEndAt(context)
                 now = System.currentTimeMillis()
                 restartAt = FocusRestart.restartAt(context)
@@ -205,7 +208,7 @@ fun MainScreen() {
             endAt = sessionEndAt(context)
             breakEnd = breakEndAt(context)
             restartAt = FocusRestart.restartAt(context)
-            blockedAppAttempts = appPrefs.getInt("blocked_app_attempts", 0)
+            blockedAppAttempts = appPrefs.getInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
             isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java)
         }
     }
@@ -380,6 +383,10 @@ fun MainScreen() {
                     }
                 }
 
+                // Today's tally, streak and a week of Sugo pots. `now` changes on resume and
+                // every second during a round or break, so this re-reads the stats then.
+                FocusStatsCard(refresh = now)
+
                 // Tag scans outside the app are silently dropped while this is off
                 if (nfcLaunchBlocked) {
                     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
@@ -444,7 +451,7 @@ fun MainScreen() {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Start Focus",
+                            text = if (restartAt > now) "Start the next round now" else "Start Focus",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -626,5 +633,85 @@ private fun ActionRow(
                 alpha = if (enabled) 1f else 0.38f
             )
         )
+    }
+}
+
+/**
+ * Today's finished rounds and focus time, the streak, and the last seven days as small
+ * Sugo pots. Hidden until there is a finished round in the last week. A new [refresh]
+ * value (the main screen's clock) makes it re-read the stats.
+ */
+@Composable
+private fun FocusStatsCard(refresh: Long) {
+    val context = LocalContext.current
+    // Re-read when [refresh] changes (Compose skips a call whose parameters are unread)
+    val week = remember(refresh) { FocusStats.lastDays(context) }
+    if (week.none { it.rounds > 0 }) return
+    val today = week.last()
+    val streak = remember(refresh) { FocusStats.streak(context) }
+    val perPot = FocusCycle.longBreakEvery(context)
+    val outline = MaterialTheme.colorScheme.onSurfaceVariant
+
+    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Today", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = if (today.rounds == 0) "No rounds yet"
+                               else "${today.rounds} round${if (today.rounds != 1) "s" else ""} · " +
+                                    "${FocusStats.formatMinutes(today.minutes)} focused",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (streak > 0) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "$streak",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            "day${if (streak != 1) "s" else ""} in a row",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            // One pot per day; a full pot is a full cycle's worth of rounds
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                week.forEach { day ->
+                    val isToday = day === today
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription = "${if (isToday) "Today" else day.longLabel}: " +
+                                "${day.rounds} round${if (day.rounds != 1) "s" else ""}"
+                        }
+                    ) {
+                        SugoPot(
+                            filled = minOf(day.rounds, perPot),
+                            total = perPot,
+                            outline = if (isToday) MaterialTheme.colorScheme.primary else outline,
+                            size = 32.dp
+                        )
+                        Text(
+                            day.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isToday) MaterialTheme.colorScheme.primary else outline
+                        )
+                    }
+                }
+            }
+        }
     }
 }

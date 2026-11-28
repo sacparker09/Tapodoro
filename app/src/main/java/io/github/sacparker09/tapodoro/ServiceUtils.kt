@@ -89,6 +89,7 @@ fun startTimedSession(
         .putLong(AppSettings.KEY_SESSION_END_AT, now + minutes * 60_000L)
         .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
         .apply()
+    resetSessionCounters(context)
     startMonitoringService(context)
 }
 
@@ -99,7 +100,21 @@ fun startUntimedSession(context: Context) {
         .putLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
         .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
         .apply()
+    resetSessionCounters(context)
     startMonitoringService(context)
+}
+
+/**
+ * Per-session counters (pauses left, blocked attempts) reset only when a new session starts.
+ * Not on every service start: Android restarting a killed service mid-session must not
+ * clear the attempt count or hand out fresh pauses.
+ */
+private fun resetSessionCounters(context: Context) {
+    val prefs = AppSettings.prefs(context)
+    prefs.edit()
+        .putInt(AppSettings.KEY_BREAKS_REMAINING, prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED))
+        .putInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0)
+        .apply()
 }
 
 /** "1:15 PM" or "13:15", following the phone's 12/24-hour setting. */

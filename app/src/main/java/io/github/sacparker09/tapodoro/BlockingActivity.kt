@@ -192,7 +192,7 @@ fun BlockingScreen(
 
     LaunchedEffect(key1 = Unit) {
         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        breaksRemaining = prefs.getInt("breaks_remaining", 0)
+        breaksRemaining = prefs.getInt(AppSettings.KEY_BREAKS_REMAINING, 0)
 
         val pm = context.packageManager
         try {
@@ -321,7 +321,7 @@ fun BlockingScreen(
                 OutlinedButton(
                     onClick = {
                         val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                        prefs.edit { putInt("breaks_remaining", breaksRemaining - 1) }
+                        prefs.edit { putInt(AppSettings.KEY_BREAKS_REMAINING, breaksRemaining - 1) }
                         onTakeBreakClick()
                     },
                     modifier = Modifier.fillMaxWidth()

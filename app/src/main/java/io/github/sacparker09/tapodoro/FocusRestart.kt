@@ -131,20 +131,21 @@ object FocusRestart {
 
 /**
  * Fires when a break ends and starts the next session. A scheduled restart deliberately
- * has no cancel action: the user can only start the next session early.
+ * has no cancel action: the user can only start the next round early.
  */
 class FocusRestartReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_RESTART = "io.github.sacparker09.tapodoro.FOCUS_RESTART"
 
-        fun startNextSession(context: Context) {
+        /** Starts the next round; [vibrate] is false when the user starts it early by hand. */
+        fun startNextSession(context: Context, vibrate: Boolean = true) {
             FocusRestart.cancel(context)
             if (isSessionActive(context)) return
             val minutes = AppSettings.prefs(context)
                 .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
             startTimedSession(context, minutes, continueCycle = true)
-            vibrateSessionEnded(context)
+            if (vibrate) vibrateSessionEnded(context)
         }
     }
 

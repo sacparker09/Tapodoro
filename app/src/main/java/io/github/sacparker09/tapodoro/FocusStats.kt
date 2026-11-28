@@ -1,0 +1,91 @@
+package io.github.sacparker09.tapodoro
+
+import android.content.Context
+import androidx.core.content.edit
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * Local history of finished focus rounds: rounds and minutes per day, for the daily tally,
+ * the week of Sugo pots and the streak. Stored on the device only.
+ */
+object FocusStats {
+
+    private const val PREFS = "focus_stats"
+    private const val KEEP_DAYS = 120
+
+    data class Day(val key: String, val label: String, val longLabel: String, val rounds: Int, val minutes: Int)
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun dayKey(cal: Calendar): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+
+    /** Counts a focus round that ran to the end. */
+    fun recordRound(context: Context, minutes: Int) {
+        val key = dayKey(Calendar.getInstance())
+        val p = prefs(context)
+        p.edit {
+            putInt("r_$key", p.getInt("r_$key", 0) + 1)
+            putInt("m_$key", p.getInt("m_$key", 0) + minutes)
+        }
+        prune(context)
+    }
+
+    fun today(context: Context): Day = day(context, Calendar.getInstance())
+
+    private fun day(context: Context, cal: Calendar): Day {
+        val key = dayKey(cal)
+        val p = prefs(context)
+        return Day(
+            key = key,
+            label = SimpleDateFormat("EEEEE", Locale.getDefault()).format(cal.time),
+            longLabel = SimpleDateFormat("EEEE", Locale.getDefault()).format(cal.time),
+            rounds = p.getInt("r_$key", 0),
+            minutes = p.getInt("m_$key", 0)
+        )
+    }
+
+    /** The last [count] days, oldest first, ending today. */
+    fun lastDays(context: Context, count: Int = 7): List<Day> {
+        val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -(count - 1)) }
+        return List(count) {
+            day(context, cal).also { cal.add(Calendar.DAY_OF_YEAR, 1) }
+        }
+    }
+
+    /**
+     * Days in a row with at least one finished round. Today without a round yet doesn't break
+     * the streak; it's still counted up to yesterday.
+     */
+    fun streak(context: Context): Int {
+        val cal = Calendar.getInstance()
+        if (day(context, cal).rounds == 0) cal.add(Calendar.DAY_OF_YEAR, -1)
+        var days = 0
+        while (days < KEEP_DAYS && day(context, cal).rounds > 0) {
+            days++
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        }
+        return days
+    }
+
+    /** "1 h 15 min", "25 min" */
+    fun formatMinutes(minutes: Int): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h > 0 && m > 0 -> "$h h $m min"
+            h > 0 -> "$h h"
+            else -> "$m min"
+        }
+    }
+
+    // Drops days older than the streak can reach, so the file stays small
+    private fun prune(context: Context) {
+        val cutoff = dayKey(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -KEEP_DAYS) })
+        val p = prefs(context)
+        val old = p.all.keys.filter { it.length > 2 && it.substring(2) < cutoff }
+        if (old.isNotEmpty()) p.edit { old.forEach { remove(it) } }
+    }
+}

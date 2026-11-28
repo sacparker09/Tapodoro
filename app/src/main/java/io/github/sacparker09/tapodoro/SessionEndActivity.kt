@@ -75,6 +75,7 @@ class SessionEndActivity : ComponentActivity() {
                     sessionMinutes = sessionMinutes,
                     onChangeBreak = { FocusRestart.schedule(this, it) },
                     onDone = ::finish,
+                    onStartNow = ::startNextRoundNow,
                     onEndCycle = ::endCycle
                 )
             } else {
@@ -93,6 +94,15 @@ class SessionEndActivity : ComponentActivity() {
         Toast.makeText(
             this, "Focus starts again at ${formatClockTime(this, FocusRestart.restartAt(this))}.",
             Toast.LENGTH_SHORT
+        ).show()
+        finish()
+    }
+
+    // Cutting the break short only makes blocking stricter, so it's a plain tap
+    private fun startNextRoundNow() {
+        FocusRestartReceiver.startNextSession(this, vibrate = false)
+        Toast.makeText(
+            this, "Focus until ${formatClockTime(this, sessionEndAt(this))}.", Toast.LENGTH_SHORT
         ).show()
         finish()
     }
@@ -171,6 +181,7 @@ private fun CycleBreakScreen(
     sessionMinutes: Int,
     onChangeBreak: (Int) -> Unit,
     onDone: () -> Unit,
+    onStartNow: () -> Unit,
     onEndCycle: () -> Unit
 ) {
     val context = LocalContext.current
@@ -234,6 +245,16 @@ private fun CycleBreakScreen(
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
             Text("Enjoy the break", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onStartNow,
+            border = BorderStroke(1.dp, BrandOrangeLight),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        ) {
+            Text("Start the next round now", fontSize = 16.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(28.dp))
         Text("Change break length", color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)

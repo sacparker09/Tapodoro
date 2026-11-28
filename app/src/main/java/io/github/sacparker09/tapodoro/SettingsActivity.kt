@@ -32,6 +32,9 @@ object AppSettings {
     const val KEY_OVERRIDE_SECONDS = "override_seconds"
     const val KEY_BREAKS_ALLOWED = "breaks_allowed"
     const val KEY_BREAK_MINUTES = "break_minutes"
+    // Per-session counters, reset when a session starts
+    const val KEY_BREAKS_REMAINING = "breaks_remaining"
+    const val KEY_BLOCKED_ATTEMPTS = "blocked_app_attempts"
     const val KEY_STRICT_MODE = "strict_mode_enabled"
     const val KEY_MONITORING_ACTIVE = "monitoring_active"
     const val KEY_UNLOCK_MINUTES = "strict_unlock_minutes"
