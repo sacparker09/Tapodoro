@@ -41,6 +41,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -99,6 +106,9 @@ fun MainScreen() {
     var overrideSeconds by remember { mutableStateOf(appPrefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)) }
 
     var sessionMinutes by rememberSaveable { mutableStateOf(AppSettings.DEFAULT_SESSION_MINUTES) }
+    var labels by remember { mutableStateOf(RoundLabels.all(context)) }
+    var selectedLabel by remember { mutableStateOf(RoundLabels.selected(context)) }
+    var showAddLabel by remember { mutableStateOf(false) }
     var endAt by remember { mutableStateOf(sessionEndAt(context)) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     // Between-sessions break (next session starts at restartAt) and in-session break end
@@ -188,6 +198,9 @@ fun MainScreen() {
                 restartAt = FocusRestart.restartAt(context)
                 breakEnd = breakEndAt(context)
                 nfcLaunchBlocked = isNfcLaunchBlocked(context)
+                // Labels can be removed in Settings
+                labels = RoundLabels.all(context)
+                selectedLabel = RoundLabels.selected(context)
                 overrideEnabled = prefs.getBoolean(AppSettings.KEY_OVERRIDE_ENABLED, true)
                 overrideSeconds = prefs.getInt(AppSettings.KEY_OVERRIDE_SECONDS, AppSettings.DEFAULT_OVERRIDE_SECONDS)
                 hasCameraPermission = ContextCompat.checkSelfPermission(
@@ -330,7 +343,9 @@ fun MainScreen() {
                             Text(
                                 text = when {
                                     isServiceRunning && breakEnd > now -> "Paused$cycleLabel"
-                                    isServiceRunning -> "Focusing$cycleLabel"
+                                    // The round's label replaces "Focusing": "Writing · Round 2 of 4"
+                                    isServiceRunning -> (if (endAt > 0) RoundLabels.ofCurrentRound(context) else null)
+                                        .let { it ?: "Focusing" } + cycleLabel
                                     onBreakBetween -> FocusRestart.breakTitle(context)
                                     else -> "Ready to focus"
                                 },
@@ -339,7 +354,7 @@ fun MainScreen() {
                             if (onBreakBetween) {
                                 Text(
                                     text = "Focus starts again at ${formatClockTime(context, restartAt)}" +
-                                        if (cycleOn) "\nNext: ${FocusCycle.progressLabel(context)}" else "",
+                                        (RoundLabels.describeNextRound(context)?.let { "\nNext: $it" } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -433,6 +448,57 @@ fun MainScreen() {
                                 )
                             }
                         }
+                        Text(
+                            text = "Label",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                        // Optional tag for the round; it sticks for later rounds
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            fun pick(label: String?) {
+                                selectedLabel = label
+                                RoundLabels.select(context, label)
+                            }
+                            TapodoroChip(
+                                selected = selectedLabel == null,
+                                onClick = { pick(null) },
+                                label = { Text("None") }
+                            )
+                            labels.forEach { label ->
+                                TapodoroChip(
+                                    selected = selectedLabel == label,
+                                    onClick = { pick(label) },
+                                    label = { Text(label) }
+                                )
+                            }
+                            if (labels.size < RoundLabels.MAX_LABELS) {
+                                TapodoroChip(
+                                    selected = false,
+                                    showCheck = false,
+                                    onClick = { showAddLabel = true },
+                                    label = { Text("+ Add") },
+                                    modifier = Modifier.semantics { contentDescription = "Add a label" }
+                                )
+                            }
+                        }
+                    }
+                    if (showAddLabel) {
+                        AddLabelDialog(
+                            onDismiss = { showAddLabel = false },
+                            onAdd = { text ->
+                                RoundLabels.add(context, text)?.let { added ->
+                                    labels = RoundLabels.all(context)
+                                    selectedLabel = added
+                                    RoundLabels.select(context, added)
+                                }
+                                showAddLabel = false
+                            }
+                        )
                     }
                     Button(
                         onClick = {
@@ -649,6 +715,7 @@ private fun FocusStatsCard(refresh: Long) {
     if (week.none { it.rounds > 0 }) return
     val today = week.last()
     val streak = remember(refresh) { FocusStats.streak(context) }
+    val byLabel = remember(refresh) { FocusStats.todayByLabel(context) }
     val perPot = FocusCycle.longBreakEvery(context)
     val outline = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -667,6 +734,16 @@ private fun FocusStatsCard(refresh: Long) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    // Where the time went: "Writing 50 min · Study 25 min"
+                    if (byLabel.isNotEmpty()) {
+                        Text(
+                            text = byLabel.joinToString(" · ") { (label, minutes) ->
+                                "$label ${FocusStats.formatMinutes(minutes)}"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 if (streak > 0) {
                     Column(horizontalAlignment = Alignment.End) {
@@ -714,4 +791,36 @@ private fun FocusStatsCard(refresh: Long) {
             }
         }
     }
+}
+
+/** Asks for a new round label; the text is trimmed and capped at RoundLabels.MAX_LENGTH. */
+@Composable
+private fun AddLabelDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val canAdd = RoundLabels.normalize(text).isNotEmpty()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("New label") },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { if (it.length <= RoundLabels.MAX_LENGTH) text = it },
+                label = { Text("Label") },
+                placeholder = { Text("e.g. Reading") },
+                singleLine = true,
+                supportingText = { Text("${text.length} / ${RoundLabels.MAX_LENGTH}") },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { if (canAdd) onAdd(text) })
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onAdd(text) }, enabled = canAdd) { Text("Add") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
 }

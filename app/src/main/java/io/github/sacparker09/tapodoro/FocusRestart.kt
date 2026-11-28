@@ -143,7 +143,7 @@ object FocusRestart {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        val next = if (FocusCycle.isEnabled(context)) " Next: ${FocusCycle.progressLabel(context)}" else ""
+        val next = RoundLabels.describeNextRound(context)?.let { " Next: $it" } ?: ""
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentTitle(breakTitle(context))

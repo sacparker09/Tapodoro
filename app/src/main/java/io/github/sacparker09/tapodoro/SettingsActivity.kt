@@ -17,6 +17,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -61,6 +63,10 @@ object AppSettings {
     const val KEY_RESTART_LONG_BREAK = "focus_restart_long_break"
     // Vibrate a minute before a between-rounds break ends
     const val KEY_BREAK_NUDGE = "break_nudge"
+    // Round labels (see RoundLabels): saved list, the pick for the next round, the running round's
+    const val KEY_LABELS = "round_labels"
+    const val KEY_SELECTED_LABEL = "round_label_selected"
+    const val KEY_SESSION_LABEL = "round_label_current"
     val SESSION_LENGTH_OPTIONS = listOf(15, 25, 30, 45, 60)
     const val DEFAULT_SESSION_MINUTES = 25
 
@@ -130,6 +136,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
+    var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
     var shortBreak by remember { mutableStateOf(FocusCycle.shortBreak(context)) }
     var longBreak by remember { mutableStateOf(FocusCycle.longBreak(context)) }
     var longBreakEvery by remember { mutableStateOf(FocusCycle.longBreakEvery(context)) }
@@ -220,6 +227,39 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     longBreakEvery = it
                     prefs.edit { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
                 }
+            }
+        }
+
+        // Labels never loosen blocking, so they stay editable during a session
+        SettingsSection(title = "Round Labels") {
+            if (savedLabels.isEmpty()) {
+                Text(
+                    text = "No labels. Add them from the main screen.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            savedLabels.forEach { label ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            RoundLabels.remove(context, label)
+                            savedLabels = RoundLabels.all(context)
+                        },
+                        modifier = Modifier.semantics { contentDescription = "Remove $label" }
+                    ) { Text("Remove") }
+                }
+            }
+            if (savedLabels.isNotEmpty()) {
+                Text(
+                    text = "Add labels from the main screen. Today's time per label shows on the Today card.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

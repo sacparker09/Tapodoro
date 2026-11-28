@@ -22,15 +22,25 @@ object FocusStats {
     private fun dayKey(cal: Calendar): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
 
-    /** Counts a focus round that ran to the end. */
-    fun recordRound(context: Context, minutes: Int) {
+    /** Counts a focus round that ran to the end, under its [label] when it had one. */
+    fun recordRound(context: Context, minutes: Int, label: String? = null) {
         val key = dayKey(Calendar.getInstance())
         val p = prefs(context)
         p.edit {
             putInt("r_$key", p.getInt("r_$key", 0) + 1)
             putInt("m_$key", p.getInt("m_$key", 0) + minutes)
+            if (label != null) putInt("l_${key}_$label", p.getInt("l_${key}_$label", 0) + minutes)
         }
         prune(context)
+    }
+
+    /** Today's focus minutes per label, most first. Rounds without a label aren't listed. */
+    fun todayByLabel(context: Context): List<Pair<String, Int>> {
+        val prefix = "l_${dayKey(Calendar.getInstance())}_"
+        return prefs(context).all
+            .filterKeys { it.startsWith(prefix) }
+            .mapNotNull { (k, v) -> (v as? Int)?.let { k.removePrefix(prefix) to it } }
+            .sortedByDescending { it.second }
     }
 
     fun today(context: Context): Day = day(context, Calendar.getInstance())

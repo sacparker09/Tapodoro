@@ -88,6 +88,8 @@ fun startTimedSession(
         .putLong(AppSettings.KEY_SESSION_STARTED_AT, now)
         .putLong(AppSettings.KEY_SESSION_END_AT, now + minutes * 60_000L)
         .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
+        // The round keeps the label picked when it started
+        .putString(AppSettings.KEY_SESSION_LABEL, RoundLabels.selected(context))
         .apply()
     resetSessionCounters(context)
     startMonitoringService(context)
@@ -99,6 +101,8 @@ fun startUntimedSession(context: Context) {
     AppSettings.prefs(context).edit()
         .putLong(AppSettings.KEY_SESSION_STARTED_AT, System.currentTimeMillis())
         .putLong(AppSettings.KEY_SESSION_END_AT, 0L)
+        // Scheduled and automation sessions aren't focus rounds
+        .remove(AppSettings.KEY_SESSION_LABEL)
         .apply()
     resetSessionCounters(context)
     startMonitoringService(context)

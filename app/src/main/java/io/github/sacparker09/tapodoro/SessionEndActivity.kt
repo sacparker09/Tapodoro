@@ -234,7 +234,7 @@ private fun CycleBreakScreen(
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Text(
-            "Next: ${FocusCycle.progressLabel(context)} · $sessionMinutes min",
+            "Next: " + listOfNotNull(RoundLabels.describeNextRound(context), "$sessionMinutes min").joinToString(" · "),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(28.dp))

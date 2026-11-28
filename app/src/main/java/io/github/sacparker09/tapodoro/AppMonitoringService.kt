@@ -136,7 +136,8 @@ class AppMonitoringService : Service() {
                     // Into today's tally and streak
                     FocusStats.recordRound(
                         localContext,
-                        prefs.getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
+                        prefs.getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES),
+                        RoundLabels.ofCurrentRound(localContext)
                     )
                     if (FocusCycle.isEnabled(localContext)) {
                         // The round counts, and its break starts right away; the break
@@ -228,7 +229,8 @@ class AppMonitoringService : Service() {
             requestLiveUpdate(builder)
         } else if (endAt > 0) {
             // Live countdown in the notification header
-            builder.setContentTitle("Focusing$progress")
+            // The round's label replaces "Focusing": "Writing · Round 2 of 4"
+            builder.setContentTitle((RoundLabels.ofCurrentRound(this) ?: "Focusing") + progress)
                 .setContentText("Focus ends at ${formatClockTime(this, endAt)}.")
                 .setWhen(endAt)
                 .setShowWhen(true)
