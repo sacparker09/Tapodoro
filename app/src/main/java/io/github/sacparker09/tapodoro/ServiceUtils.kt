@@ -93,6 +93,7 @@ fun startTimedSession(
         .apply()
     resetSessionCounters(context)
     startMonitoringService(context)
+    SessionSurfaces.refresh(context)
 }
 
 /** Starts a session with no time limit (schedules and automation set their own end). */
@@ -106,6 +107,7 @@ fun startUntimedSession(context: Context) {
         .apply()
     resetSessionCounters(context)
     startMonitoringService(context)
+    SessionSurfaces.refresh(context)
 }
 
 /**
@@ -186,6 +188,7 @@ fun setSessionLength(context: Context, minutes: Int) {
         .putLong(AppSettings.KEY_SESSION_END_AT, startedAt + minutes * 60_000L)
         .putInt(AppSettings.KEY_LAST_SESSION_MINUTES, minutes)
         .apply()
+    SessionSurfaces.refresh(context)
 }
 
 /**
@@ -229,6 +232,7 @@ fun stopMonitoringSession(context: Context) {
         .remove(AppSettings.KEY_BREAK_END_AT)
         .apply()
     cancelPendingServiceRestart(context)
+    SessionSurfaces.refresh(context)
 }
 
 /** Cancels the restart alarm AppMonitoringService.onTaskRemoved schedules, if pending. */

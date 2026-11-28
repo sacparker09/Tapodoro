@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A half-full sugo pot for the widget picker's preview (the live widget draws its own) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FFC62E1F"
+        android:pathData="M18,64 L82,64 L82,74 Q82,88 68,88 L32,88 Q18,88 18,74 Z" />
+    <path
+        android:fillColor="#FFE5533B"
+        android:pathData="M18,64 L82,64 L82,68 L18,68 Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5.5"
+        android:pathData="M16,38 L84,38 L84,74 Q84,90 68,90 L32,90 Q16,90 16,74 Z" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.6"
+        android:pathData="M10,38 L90,38 M3,50 L16,50 M84,50 L97,50" />
+</vector>

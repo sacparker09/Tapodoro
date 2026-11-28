@@ -49,6 +49,7 @@ object FocusRestart {
         setAlarm(context, at)
         setNudge(context, at)
         showBreakNotification(context, at)
+        SessionSurfaces.refresh(context)
     }
 
     /** Re-arms a pending restart after reboot (alarms don't survive one). */
@@ -79,6 +80,7 @@ object FocusRestart {
     fun endCycle(context: Context) {
         cancel(context)
         FocusCycle.reset(context)
+        SessionSurfaces.refresh(context)
     }
 
     private fun alarmManager(context: Context) =

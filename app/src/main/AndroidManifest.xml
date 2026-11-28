@@ -190,6 +190,30 @@
             android:name=".FocusRestartReceiver"
             android:exported="false" />
 
+        <!-- Quick Settings tile: start a round, or see the countdown -->
+        <service
+            android:name=".FocusTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_tapodoro"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Home-screen widget -->
+        <receiver
+            android:name=".TapodoroWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tapodoro_info" />
+        </receiver>
+
         <!-- The user allowed "Alarms & reminders": set alarms again, exactly -->
         <receiver
             android:name=".ExactAlarmPermissionReceiver"

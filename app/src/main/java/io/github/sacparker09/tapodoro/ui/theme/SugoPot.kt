@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
@@ -371,3 +372,29 @@ internal fun rememberLoopClock(motion: Boolean, millis: Int = 4000): State<Float
             label = "clock"
         )
     } else remember { mutableFloatStateOf(0f) }
+
+/**
+ * The pot as a still picture, for places that can't run Compose (the home-screen widget).
+ * Same drawing as [SugoPot], without the motion.
+ */
+fun sugoPotBitmap(sizePx: Int, filled: Int, total: Int, outline: Color): android.graphics.Bitmap {
+    val bitmap = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+    val level = filled.coerceIn(0, total)
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+        androidx.compose.ui.unit.Density(1f),
+        androidx.compose.ui.unit.LayoutDirection.Ltr,
+        androidx.compose.ui.graphics.Canvas(bitmap.asImageBitmap()),
+        androidx.compose.ui.geometry.Size(sizePx.toFloat(), sizePx.toFloat())
+    ) {
+        drawPot(
+            level = level.toFloat(),
+            total = total,
+            full = level >= total && total > 0,
+            outline = outline,
+            t = 0f,
+            motion = false,
+            pouring = false
+        )
+    }
+    return bitmap
+}

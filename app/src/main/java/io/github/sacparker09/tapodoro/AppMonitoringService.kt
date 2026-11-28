@@ -99,6 +99,7 @@ class AppMonitoringService : Service() {
         // Pauses left and blocked attempts are reset by startTimedSession/startUntimedSession,
         // not here, so a restart after the process is killed keeps them
         prefs.edit { putBoolean("monitoring_active", true) }
+        SessionSurfaces.refresh(this)
 
         notifiedEndAt = sessionEndAt(this)
         startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
@@ -285,6 +286,7 @@ class AppMonitoringService : Service() {
             if (sessionEnd > 0) putLong(AppSettings.KEY_SESSION_END_AT, sessionEnd + breakMillis)
         }
         runBreakTimer(breakMillis)
+        SessionSurfaces.refresh(this)
     }
 
     /**
@@ -303,6 +305,7 @@ class AppMonitoringService : Service() {
                 isBreakActive = false
                 prefs.edit { remove(AppSettings.KEY_BREAK_END_AT) }
                 refreshNotification()
+                SessionSurfaces.refresh(this@AppMonitoringService)
                 Log.d("AppMonitoringService", "Break finished.")
             }
         }.start()
@@ -328,6 +331,7 @@ class AppMonitoringService : Service() {
         breakTimer?.cancel()
         overlay.stop()
         runCatching { unregisterReceiver(screenOffReceiver) }
+        SessionSurfaces.refresh(this)
         Log.d("AppMonitoringService", "Service has been destroyed.")
     }
 
