@@ -641,6 +641,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
         SettingsSection(title = "About") {
             Text(
+                text = "Tapodoro ${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Privacy: everything stays on this phone. Tapodoro has no internet access and collects no data.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(
+                onClick = {
+                    // A browser may be missing or blocked during a session; the policy is also on the website
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sacparker09.github.io/Tapodoro/privacy.html"))
+                        )
+                    }
+                },
+                contentPadding = PaddingValues(0.dp)
+            ) { Text("Privacy policy") }
+            Text(
                 text = androidx.compose.ui.res.stringResource(R.string.fork_notice),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
