@@ -266,7 +266,7 @@ fun BlockingScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = formatCountdown(endAt - now),
+                    text = formatCountdown(sessionTimeLeft(context, now)),
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontSize = 88.dp.fixedTextSize(),
                         lineHeight = 96.dp.fixedTextSize(),
@@ -274,7 +274,7 @@ fun BlockingScreen(
                         fontFeatureSettings = "tnum"
                     ),
                     maxLines = 1,
-                    modifier = Modifier.semantics { contentDescription = "Unlocks in " + spokenCountdown(endAt - now) }
+                    modifier = Modifier.semantics { contentDescription = "Unlocks in " + spokenCountdown(sessionTimeLeft(context, now)) }
                 )
                 Text(
                     text = "at ${formatClockTime(context, endAt)}",

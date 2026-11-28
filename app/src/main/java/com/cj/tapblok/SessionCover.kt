@@ -202,7 +202,7 @@ class SessionCover(private val context: Context) {
         val ends = endsView ?: return
         val endAt = sessionEndAt(context)
         if (endAt > 0) {
-            val remaining = endAt - System.currentTimeMillis()
+            val remaining = sessionTimeLeft(context)
             countdown.text = formatCountdown(remaining)
             countdown.contentDescription = spokenCountdown(remaining)
             ends.text = "Ends at ${formatClockTime(context, endAt)}"

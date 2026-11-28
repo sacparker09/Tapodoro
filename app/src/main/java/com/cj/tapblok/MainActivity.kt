@@ -219,8 +219,15 @@ fun MainScreen() {
             }
             if (isHolding) {
                 holdProgress = 1f
-                stopMonitoringSession(context)
-                isServiceRunning = false
+                if (isServiceRunning) {
+                    stopMonitoringSession(context)
+                    isServiceRunning = false
+                } else if (restartAt > 0) {
+                    // Between sessions the same hold cancels the scheduled restart
+                    FocusRestart.cancel(context)
+                    restartAt = 0L
+                }
+                isHolding = false
             }
         } else {
             holdProgress = 0f
@@ -324,20 +331,18 @@ fun MainScreen() {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                TextButton(
-                                    onClick = {
-                                        FocusRestart.cancel(context)
-                                        restartAt = 0L
-                                    },
-                                    contentPadding = PaddingValues(0.dp)
-                                ) {
-                                    Text("Don't restart")
-                                }
                             } else Text(
                                 text = run {
                                     val timeLeft = if (isServiceRunning && endAt > 0) {
-                                        val mins = ((endAt - now).coerceAtLeast(0) + 59_999) / 60_000
-                                        "Ends at ${formatClockTime(context, endAt)} · $mins min left"
+                                        // breakEnd/endAt keep this recomposing each second
+                                        val left = if (breakEnd > now) endAt - breakEnd else endAt - now
+                                        val mins = (left.coerceAtLeast(0) + 59_999) / 60_000
+                                        if (breakEnd > now) {
+                                            // The focus clock is paused for the break
+                                            "Focus paused · $mins min left after the break"
+                                        } else {
+                                            "Ends at ${formatClockTime(context, endAt)} · $mins min left"
+                                        }
                                     } else null
                                     val attempts = if (isServiceRunning && blockedAppAttempts > 0) {
                                         "$blockedAppAttempts blocked attempt${if (blockedAppAttempts != 1) "s" else ""}"
@@ -473,11 +478,13 @@ fun MainScreen() {
                     }
                 }
 
-                // Emergency stop
-                if (isServiceRunning && overrideEnabled) {
+                // Emergency stop during a session; during a break between sessions the same
+                // slow hold is the only way to cancel the restart (no one-tap cancel)
+                val breakPending = !isServiceRunning && restartAt > now
+                if ((isServiceRunning || breakPending) && overrideEnabled) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Emergency Override",
+                            text = if (breakPending) "Cancel the next session" else "Emergency Override",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -504,7 +511,8 @@ fun MainScreen() {
                             )
                             val overrideLabel = if (overrideSeconds % 60 == 0) "${overrideSeconds / 60}m" else "${overrideSeconds}s"
                             Text(
-                                text = "HOLD $overrideLabel TO FORCE STOP",
+                                text = if (breakPending) "HOLD $overrideLabel TO CANCEL RESTART"
+                                       else "HOLD $overrideLabel TO FORCE STOP",
                                 modifier = Modifier.align(Alignment.Center),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (holdProgress > 0.5f) MaterialTheme.colorScheme.onError

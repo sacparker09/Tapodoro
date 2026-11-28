@@ -106,6 +106,10 @@ class AppMonitoringService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
         overlay.start()
 
+        // Restarted mid-break (process killed): carry on with the rest of that break
+        val breakEnd = breakEndAt(this)
+        if (breakEnd > 0 && !isBreakActive) runBreakTimer(breakEnd - System.currentTimeMillis())
+
         if (isMonitoring) return START_STICKY
         isMonitoring = true
 
@@ -252,14 +256,29 @@ class AppMonitoringService : Service() {
     }
 
     private fun startBreak() {
-        breakTimer?.cancel()
-        isBreakActive = true
+        if (breakEndAt(this) > 0) return // already on a break
         Log.d("AppMonitoringService", "Break started.")
 
-        val minutes = prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
-        prefs.edit { putLong(AppSettings.KEY_BREAK_END_AT, System.currentTimeMillis() + minutes * 60_000L) }
+        val breakMillis = prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES) * 60_000L
+        val sessionEnd = sessionEndAt(this)
+        prefs.edit {
+            putLong(AppSettings.KEY_BREAK_END_AT, System.currentTimeMillis() + breakMillis)
+            // A break pauses the focus clock: push the session end back by the break length
+            // so the full focus time is still served afterwards
+            if (sessionEnd > 0) putLong(AppSettings.KEY_SESSION_END_AT, sessionEnd + breakMillis)
+        }
+        runBreakTimer(breakMillis)
+    }
+
+    /**
+     * Unblocks for [millis]. Also used to resume a break after the service was restarted
+     * mid-break; the session end was already pushed back when the break began.
+     */
+    private fun runBreakTimer(millis: Long) {
+        breakTimer?.cancel()
+        isBreakActive = true
         refreshNotification()
-        breakTimer = object : CountDownTimer(minutes * 60_000L, 1000) {
+        breakTimer = object : CountDownTimer(millis, 1000) {
             override fun onTick(millisUntilFinished: Long) {
             }
 

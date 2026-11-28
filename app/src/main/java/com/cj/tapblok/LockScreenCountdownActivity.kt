@@ -132,14 +132,14 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
         )
         if (endAt > 0) {
             Text(
-                formatCountdown(endAt - now),
+                formatCountdown(sessionTimeLeft(context, now)),
                 color = Color.White,
                 // Fixed size: already huge, and would overflow the width if font-scaled
                 fontSize = 120.dp.fixedTextSize(),
                 lineHeight = 132.dp.fixedTextSize(),
                 fontWeight = FontWeight.Light,
                 maxLines = 1,
-                modifier = Modifier.semantics { contentDescription = spokenCountdown(endAt - now) }
+                modifier = Modifier.semantics { contentDescription = spokenCountdown(sessionTimeLeft(context, now)) }
             )
             Text("Ends at ${formatClockTime(context, endAt)}", color = muted, fontSize = 16.sp)
         } else {

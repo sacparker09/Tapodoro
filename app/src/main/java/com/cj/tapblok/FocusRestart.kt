@@ -82,11 +82,6 @@ object FocusRestart {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        val cancel = PendingIntent.getBroadcast(
-            context, REQUEST_CODE + 1,
-            Intent(context, FocusRestartReceiver::class.java).setAction(FocusRestartReceiver.ACTION_CANCEL),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapout)
             .setContentTitle("Break")
@@ -99,7 +94,6 @@ object FocusRestart {
             // Ongoing so it can be promoted to a Live Update: the "Break" countdown pill
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, "Cancel", cancel)
             .also { requestLiveUpdate(it) }
             .build()
         try {
@@ -110,12 +104,14 @@ object FocusRestart {
     }
 }
 
-/** Fires when a break ends (starts the next session) or when the user cancels it. */
+/**
+ * Fires when a break ends and starts the next session. A scheduled restart deliberately
+ * has no cancel action: the user can only start the next session early.
+ */
 class FocusRestartReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_RESTART = "com.cj.tapblok.FOCUS_RESTART"
-        const val ACTION_CANCEL = "com.cj.tapblok.FOCUS_RESTART_CANCEL"
 
         fun startNextSession(context: Context) {
             FocusRestart.cancel(context)
@@ -130,7 +126,6 @@ class FocusRestartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_RESTART -> startNextSession(context)
-            ACTION_CANCEL -> FocusRestart.cancel(context)
         }
     }
 }

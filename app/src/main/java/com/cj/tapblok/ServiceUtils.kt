@@ -169,6 +169,18 @@ fun requestLiveUpdate(builder: androidx.core.app.NotificationCompat.Builder) {
     }
 }
 
+/**
+ * Focus time left in a timed session. The clock is paused during a break: the session end
+ * was pushed back by the break length, so while on a break the remaining focus time is
+ * measured from the break's end and stays frozen.
+ */
+fun sessionTimeLeft(context: Context, now: Long = System.currentTimeMillis()): Long {
+    val end = sessionEndAt(context)
+    if (end <= 0) return 0L
+    val breakEnd = breakEndAt(context)
+    return (end - if (breakEnd > now) breakEnd else now).coerceAtLeast(0)
+}
+
 /** Epoch millis when the in-session break ends, or 0 when no break is running. */
 fun breakEndAt(context: Context): Long {
     val end = AppSettings.prefs(context).getLong(AppSettings.KEY_BREAK_END_AT, 0L)
