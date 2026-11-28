@@ -38,6 +38,12 @@
   <img src="docs/screenshots/screenshot_06_qr_code.png" width="28%" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/screenshot_07_nfc_write.png" width="28%" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/screenshot_08_reports.png" width="28%" />
+</p>
+
 ---
 
 ## ✨ Features
