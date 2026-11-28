@@ -69,18 +69,22 @@ class FocusTileService : TileService() {
         when (status.kind) {
             SessionSurfaces.Kind.IDLE -> {
                 tile.state = Tile.STATE_INACTIVE
-                tile.label = "Start focus"
-                setSubtitle(tile, AppSettings.defaultFocusMinutes(this).let { "$it min" })
+                tile.label = getString(R.string.tile_start_focus)
+                setSubtitle(tile, Texts.minutes(this, AppSettings.defaultFocusMinutes(this)))
             }
             else -> {
                 tile.state = Tile.STATE_ACTIVE
                 tile.label = status.title
-                setSubtitle(tile, if (status.until > 0) formatCountdown(left) + " left" else "Tap to open")
+                setSubtitle(
+                    tile,
+                    if (status.until > 0) getString(R.string.tile_time_left, formatCountdown(left)) else getString(R.string.tile_tap_to_open)
+                )
             }
         }
         tile.contentDescription = buildString {
             append(status.title)
-            if (status.until > 0) append(", ").append(spokenCountdown(left)).append(" left")
+            // spokenCountdown already ends with "left"
+            if (status.until > 0) append(", ").append(spokenCountdown(this@FocusTileService, left))
         }
         tile.updateTile()
     }

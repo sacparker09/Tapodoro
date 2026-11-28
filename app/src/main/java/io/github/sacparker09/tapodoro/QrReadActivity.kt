@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -68,13 +70,13 @@ class QrReadActivity : ComponentActivity() {
 
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) scan() else {
-            Toast.makeText(this, "Reading a QR code needs the camera.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.qr_read_reading_a_qr_code_needs, Toast.LENGTH_LONG).show()
             finish()
         }
     }
 
     private fun scan() = scanner.launch(
-        ScanOptions().setOrientationLocked(true).setPrompt("Point at a Tapodoro QR code").setBeepEnabled(false)
+        ScanOptions().setOrientationLocked(true).setPrompt(getString(R.string.qr_read_prompt)).setBeepEnabled(false)
     )
 
     private fun startScan() {
@@ -94,10 +96,10 @@ class QrReadActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Read QR Code") },
+                            title = { Text(stringResource(R.string.qr_read_read_qr_code)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             }
                         )
@@ -123,10 +125,10 @@ class QrReadActivity : ComponentActivity() {
     private fun Content(state: State, revision: Int) {
         val sessionActive = isSessionActive(this)
         when (state) {
-            State.Waiting -> Text("Opening the camera…", style = MaterialTheme.typography.bodyLarge)
+            State.Waiting -> Text(stringResource(R.string.qr_read_opening_the_camera), style = MaterialTheme.typography.bodyLarge)
             State.NotTapodoro -> {
-                Header("Not a Tapodoro code", "This QR code won't start Tapodoro. Make one from Settings → Create QR Code.")
-                OutlinedButton(onClick = ::startScan, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Scan another") }
+                Header(stringResource(R.string.qr_read_not_tapodoro), stringResource(R.string.qr_read_not_tapodoro_help))
+                OutlinedButton(onClick = ::startScan, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.qr_read_scan_another)) }
             }
             is State.Read -> {
                 val code = state.code
@@ -134,18 +136,18 @@ class QrReadActivity : ComponentActivity() {
                 val trust = revision.let { QrCodes.trust(this, code.key) }
                 Header(
                     when (trust) {
-                        QrCodes.Trust.OWN -> "This phone's code"
-                        QrCodes.Trust.JOINED -> "Added to this phone"
-                        QrCodes.Trust.UNKNOWN -> "Tapodoro code from another phone"
+                        QrCodes.Trust.OWN -> stringResource(R.string.qr_read_own)
+                        QrCodes.Trust.JOINED -> stringResource(R.string.qr_read_joined)
+                        QrCodes.Trust.UNKNOWN -> stringResource(R.string.qr_read_other)
                     },
                     when (trust) {
-                        QrCodes.Trust.UNKNOWN -> "Add it and this phone will accept it too: scanning it starts or stops a focus here."
-                        else -> "Scanning it with Scan QR Code starts or stops a focus on this phone."
+                        QrCodes.Trust.UNKNOWN -> stringResource(R.string.qr_read_other_help)
+                        else -> stringResource(R.string.qr_read_accepted_help)
                     }
                 )
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                        NfcTags.describe(code.settings).forEachIndexed { i, (name, value) ->
+                        NfcTags.describe(this@QrReadActivity, code.settings).forEachIndexed { i, (name, value) ->
                             if (i > 0) HorizontalDivider()
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -153,9 +155,9 @@ class QrReadActivity : ComponentActivity() {
                             ) {
                                 Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Text(
-                                    value,
+                                    value ?: stringResource(R.string.tag_phones_setting),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = if (value.startsWith("Phone")) MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant
                                             else MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -166,32 +168,31 @@ class QrReadActivity : ComponentActivity() {
                     Button(
                         onClick = {
                             if (QrCodes.join(this, code)) {
-                                Toast.makeText(this, "Code added. Scan it to start a focus.", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, R.string.qr_read_code_added_scan_it_to, Toast.LENGTH_SHORT).show()
                                 this.revision++
                             }
                         },
                         enabled = !sessionActive,
                         modifier = Modifier.fillMaxWidth().height(52.dp)
-                    ) { Text("Add this code to this phone") }
+                    ) { Text(stringResource(R.string.qr_read_add_this_code_to_this)) }
                 }
                 if (!code.settings.isEmpty) {
                     OutlinedButton(
                         onClick = {
                             NfcTags.applyToPhone(this, code.settings)
-                            Toast.makeText(this, "Saved as this phone's settings.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, R.string.nfc_read_saved_as_this_phone_s, Toast.LENGTH_SHORT).show()
                         },
                         enabled = !sessionActive,
                         modifier = Modifier.fillMaxWidth().height(52.dp)
-                    ) { Text("Use its settings as this phone's") }
+                    ) { Text(stringResource(R.string.qr_read_use_its_settings_as_this)) }
                 }
                 if (sessionActive) {
-                    Text(
-                        "Codes and settings can't be added while a session is active.",
+                    Text(stringResource(R.string.qr_read_codes_and_settings_can_t),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                OutlinedButton(onClick = ::startScan, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Scan another") }
+                OutlinedButton(onClick = ::startScan, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.qr_read_scan_another)) }
             }
         }
     }

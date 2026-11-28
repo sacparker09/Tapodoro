@@ -1,5 +1,8 @@
 package io.github.sacparker09.tapodoro.ui.theme
 
+import androidx.compose.ui.res.stringResource
+import io.github.sacparker09.tapodoro.R
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -45,6 +48,7 @@ fun PastaPlate(
     val motion = rememberMotion(animated)
     val clock = rememberLoopClock(motion)
     val sauce = remember { Animatable(if (serve && motion) 0f else 1f) }
+    val plateDescription = stringResource(R.string.plate_description)
     LaunchedEffect(Unit) {
         if (sauce.value < 1f) {
             delay(600)
@@ -54,7 +58,7 @@ fun PastaPlate(
     Canvas(
         modifier = modifier
             .size(size)
-            .semantics { contentDescription = "Dinner is served: a plate of pasta with sugo" }
+            .semantics { contentDescription = plateDescription }
     ) {
         drawPlate(outline, sauce.value, clock.value, motion)
     }

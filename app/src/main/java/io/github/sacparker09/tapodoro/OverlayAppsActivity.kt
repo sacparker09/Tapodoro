@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -33,10 +35,10 @@ class OverlayAppsActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Allowed Apps") },
+                            title = { Text(stringResource(R.string.overlay_apps_allowed_apps)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             }
                         )
@@ -75,10 +77,9 @@ private fun OverlayAppsScreen(modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(8.dp)) {
         Text(
             text = if (editable) {
-                "Choose up to ${AppSettings.OVERLAY_MAX_APPS} apps you can open from the lock screen " +
-                        "(${selected.size}/${AppSettings.OVERLAY_MAX_APPS} chosen). Blocked apps aren't listed."
+                stringResource(R.string.overlay_apps_help, AppSettings.OVERLAY_MAX_APPS, selected.size)
             } else {
-                "Locked while a session is active."
+                stringResource(R.string.overlay_locked)
             },
             style = MaterialTheme.typography.bodyMedium,
             color = if (editable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,

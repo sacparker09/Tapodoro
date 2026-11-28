@@ -72,7 +72,7 @@ object FocusCycle {
 
     /** "Round 2 of 4" */
     fun progressLabel(context: Context): String =
-        "Round ${currentNumber(context)} of ${longBreakEvery(context)}"
+        context.getString(R.string.round_n_of_m, currentNumber(context), longBreakEvery(context))
 
     /**
      * Rounds in the sugo pot: those finished in this cycle. Stays full through the long break

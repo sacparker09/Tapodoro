@@ -48,12 +48,12 @@ object DistractionLog {
     /** "No blocked apps opened" or "Blocked 3 times: YouTube ×2, Chrome". */
     fun summary(context: Context, log: List<Pair<String, Int>>): String {
         val total = log.sumOf { it.second }
-        if (total == 0) return "No blocked apps opened this round."
+        if (total == 0) return context.getString(R.string.distraction_none_this_round)
         val pm = context.packageManager
         val apps = log.take(3).joinToString(", ") { (pkg, n) ->
-            appLabel(pm, pkg) + if (n > 1) " ×$n" else ""
+            if (n > 1) context.getString(R.string.distraction_app_times, appLabel(pm, pkg), n) else appLabel(pm, pkg)
         } + if (log.size > 3) ", …" else ""
-        return "Blocked ${if (total == 1) "once" else "$total times"} this round: $apps"
+        return context.resources.getQuantityString(R.plurals.distraction_blocked_this_round, total, total, apps)
     }
 
     /** The app's name as the launcher shows it, or the package name if it's gone. */

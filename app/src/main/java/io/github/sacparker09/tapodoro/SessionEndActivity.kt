@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.NotificationManager
 import android.os.Build
 import android.os.Bundle
@@ -93,7 +95,7 @@ class SessionEndActivity : ComponentActivity() {
         FocusRestart.schedule(this, minutes, longBreak = false)
         clearEndedNotification()
         Toast.makeText(
-            this, "Focus starts again at ${formatClockTime(this, FocusRestart.restartAt(this))}.",
+            this, getString(R.string.toast_focus_starts_again, formatClockTime(this, FocusRestart.restartAt(this))),
             Toast.LENGTH_SHORT
         ).show()
         finish()
@@ -103,7 +105,7 @@ class SessionEndActivity : ComponentActivity() {
     private fun startNextRoundNow() {
         FocusRestartReceiver.startNextSession(this, vibrate = false)
         Toast.makeText(
-            this, "Focus until ${formatClockTime(this, sessionEndAt(this))}.", Toast.LENGTH_SHORT
+            this, getString(R.string.toast_focus_until, formatClockTime(this, sessionEndAt(this))), Toast.LENGTH_SHORT
         ).show()
         finish()
     }
@@ -146,6 +148,7 @@ private fun MinuteGrid(options: List<Int>, selected: Int?, onPick: (Int) -> Unit
         ) {
             row.forEach { minutes ->
                 val isSelected = minutes == selected
+                val selectedDescription = stringResource(R.string.end_minutes_selected, minutes)
                 OutlinedButton(
                     onClick = { onPick(minutes) },
                     border = BorderStroke(if (isSelected) 3.dp else 1.dp, BrandOrangeLight),
@@ -161,10 +164,10 @@ private fun MinuteGrid(options: List<Int>, selected: Int?, onPick: (Int) -> Unit
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp)
-                        .semantics { if (isSelected) contentDescription = "$minutes minutes, selected" }
+                        .semantics { if (isSelected) contentDescription = selectedDescription }
                 ) {
                     Text(
-                        "$minutes min",
+                        minutesText(minutes),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         // Centred on both lines when the label wraps
@@ -220,21 +223,21 @@ private fun CycleBreakScreen(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            if (longBreak) "Dinner is served!" else "Round complete!",
+            stringResource(if (longBreak) R.string.end_dinner_served else R.string.end_round_complete),
             color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (longBreak) "All $every rounds are in: pasta, sugo and basil. Take a long break, you've earned it."
-            else "$potLevel of $every in the pot. Step away for a few minutes.",
+            if (longBreak) stringResource(R.string.end_long_break_text, every)
+            else stringResource(R.string.end_short_break_text, potLevel, every),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(distractions, color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         Text(
-            (if (longBreak) "LONG BREAK" else "SHORT BREAK"),
+            stringResource(if (longBreak) R.string.break_long else R.string.break_short).uppercase(),
             color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         Text(
@@ -243,14 +246,20 @@ private fun CycleBreakScreen(
             // Fixed size so the digits stay on one line at any font scale
             fontSize = 72.dp.fixedTextSize(),
             fontWeight = FontWeight.Light,
-            modifier = Modifier.semantics { contentDescription = "Break, " + spokenCountdown(restartAt - now) }
+            modifier = Modifier.semantics {
+                contentDescription = context.getString(R.string.end_break_spoken, spokenCountdown(context, restartAt - now))
+            }
         )
         Text(
-            "Focus starts again at ${formatClockTime(context, restartAt)}",
+            stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt)),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Text(
-            "Next: " + listOfNotNull(RoundLabels.describeNextRound(context), "$sessionMinutes min").joinToString(" · "),
+            stringResource(
+                R.string.status_next,
+                listOfNotNull(RoundLabels.describeNextRound(context), minutesText(sessionMinutes))
+                    .joinToString(stringResource(R.string.list_separator))
+            ),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(28.dp))
@@ -260,7 +269,7 @@ private fun CycleBreakScreen(
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Text("Enjoy the break", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.session_end_enjoy_the_break), fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
@@ -270,10 +279,10 @@ private fun CycleBreakScreen(
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Text("Start the next round now", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.session_end_start_the_next_round_now), fontSize = 16.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(28.dp))
-        Text("Change break length", color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(stringResource(R.string.session_end_change_break_length), color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Spacer(Modifier.height(6.dp))
         MinuteGrid(
             options = (FocusCycle.SHORT_BREAK_OPTIONS + FocusCycle.LONG_BREAK_OPTIONS).distinct().sorted(),
@@ -283,13 +292,12 @@ private fun CycleBreakScreen(
             onChangeBreak(it)
             restartAt = FocusRestart.restartAt(context)
         }
-        Text(
-            "Counts from now.",
+        Text(stringResource(R.string.session_end_counts_from_now),
             color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(20.dp))
         TextButton(onClick = onEndCycle) {
-            Text("End the cycle", color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.session_end_end_the_cycle), color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -299,10 +307,9 @@ private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRe
     // Scrolls at large font sizes so the break options stay reachable
     CenteredScrollColumn(modifier = Modifier.background(BrandNavy)) {
         AppIconHeader()
-        Text("Focus time is over", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium)
+        Text(stringResource(R.string.session_end_focus_time_is_over), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(8.dp))
-        Text(
-            "Your blocked apps are available again.",
+        Text(stringResource(R.string.session_end_your_blocked_apps_are_available),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
@@ -312,17 +319,17 @@ private fun SessionEndScreen(sessionMinutes: Int, onBreak: (Int) -> Unit, onNoRe
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(40.dp))
-        Text("Take a break, then focus again", color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(stringResource(R.string.session_end_take_a_break_then_focus), color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Spacer(Modifier.height(12.dp))
         MinuteGrid(options = FocusRestart.BREAK_OPTIONS, selected = null, onPick = onBreak)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Then a new $sessionMinutes-minute focus starts, with the same three vibrations.",
+            stringResource(R.string.end_then_new_focus, sessionMinutes),
             color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
         TextButton(onClick = onNoRestart) {
-            Text("Don't restart", color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.session_end_don_t_restart), color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

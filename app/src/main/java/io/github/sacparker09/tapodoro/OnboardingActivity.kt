@@ -1,5 +1,8 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -169,13 +172,14 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
             Box(modifier = Modifier.weight(1f)) {
                 if (pager.currentPage > 0) {
                     TextButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                        Text("Back")
+                        Text(stringResource(R.string.onboarding_back))
                     }
                 }
             }
+            val stepDescription = stringResource(R.string.onboarding_step, pager.currentPage + 1, PAGES)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.semantics { contentDescription = "Step ${pager.currentPage + 1} of $PAGES" }
+                modifier = Modifier.semantics { contentDescription = stepDescription }
             ) {
                 repeat(PAGES) { i ->
                     Box(
@@ -191,11 +195,13 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
             }
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 when (pager.currentPage) {
-                    0 -> Button(onClick = { next() }) { Text("Get started") }
+                    0 -> Button(onClick = { next() }) { Text(stringResource(R.string.onboarding_get_started)) }
                     // Tapodoro can't block anything without these two
-                    1 -> Button(onClick = { next() }, enabled = hasUsage && hasOverlay) { Text("Continue") }
-                    2 -> Button(onClick = { next() }) { Text(if (blockedCount == 0) "Skip for now" else "Continue") }
-                    else -> Button(onClick = onFinish) { Text("Finish") }
+                    1 -> Button(onClick = { next() }, enabled = hasUsage && hasOverlay) { Text(stringResource(R.string.onboarding_continue)) }
+                    2 -> Button(onClick = { next() }) {
+                        Text(stringResource(if (blockedCount == 0) R.string.onboarding_skip_for_now else R.string.onboarding_continue))
+                    }
+                    else -> Button(onClick = onFinish) { Text(stringResource(R.string.onboarding_finish)) }
                 }
             }
         }
@@ -220,23 +226,21 @@ private fun WelcomePage() = Page {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         SugoPot(filled = 2, total = 4, outline = MaterialTheme.colorScheme.onSurface, size = 140.dp)
     }
-    Text(
-        "Welcome to Tapodoro",
+    Text(stringResource(R.string.onboarding_welcome_to_tapodoro),
         style = MaterialTheme.typography.headlineMedium,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
     )
     Text(
-        "Focus in rounds. While a round runs, the apps that pull you away stay blocked. " +
-            "When it ends, you get a break.",
+        stringResource(R.string.onboarding_welcome_text),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()
     )
     Spacer(Modifier.height(8.dp))
-    Bullet("Focus round, short break, repeat. A long break after every 4 rounds.")
-    Bullet("Every finished round adds sauce to the sugo pot.")
-    Bullet("Stopping early takes effort: an NFC tag or QR code you keep across the room.")
+    Bullet(stringResource(R.string.onboarding_bullet_rounds))
+    Bullet(stringResource(R.string.onboarding_bullet_sugo))
+    Bullet(stringResource(R.string.onboarding_bullet_key))
 }
 
 @Composable
@@ -263,22 +267,20 @@ private fun PermissionsPage(
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         onNotifications(it)
     }
-    Text("Two permissions", style = MaterialTheme.typography.headlineSmall)
-    Text(
-        "Tapodoro needs these to block apps. Everything stays on this phone: the app has no internet access.",
+    Text(stringResource(R.string.onboarding_two_permissions), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.onboarding_tapodoro_needs_these_to_block),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     PermissionCard(
-        title = "Usage access",
-        why = "Lets Tapodoro see which app is open during a round, so a blocked app can be covered. " +
-            "Find Tapodoro in the list and turn it on.",
+        title = stringResource(R.string.onboarding_usage_access),
+        why = stringResource(R.string.onboarding_usage_why),
         granted = hasUsage,
         onAllow = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
     )
     PermissionCard(
-        title = "Display over other apps",
-        why = "Lets Tapodoro show the block screen on top of a blocked app.",
+        title = stringResource(R.string.onboarding_display_over_other_apps),
+        why = stringResource(R.string.onboarding_lets_tapodoro_show_the_block),
         granted = hasOverlay,
         onAllow = {
             context.startActivity(
@@ -288,8 +290,8 @@ private fun PermissionsPage(
     )
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         PermissionCard(
-            title = "Notifications (recommended)",
-            why = "Shows the countdown while you focus and tells you when a break is ending.",
+            title = stringResource(R.string.onboarding_notifications_recommended),
+            why = stringResource(R.string.onboarding_shows_the_countdown_while_you),
             granted = hasNotifications,
             onAllow = { notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
         )
@@ -311,12 +313,12 @@ private fun PermissionCard(title: String, why: String, granted: Boolean, onAllow
             if (granted) {
                 Icon(
                     Icons.Default.CheckCircle,
-                    contentDescription = "Allowed",
+                    contentDescription = stringResource(R.string.onboarding_allowed),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(32.dp)
                 )
             } else {
-                Button(onClick = onAllow) { Text("Allow") }
+                Button(onClick = onAllow) { Text(stringResource(R.string.onboarding_allow)) }
             }
         }
     }
@@ -325,23 +327,19 @@ private fun PermissionCard(title: String, why: String, granted: Boolean, onAllow
 @Composable
 private fun BlockedAppsPage(blockedCount: Int) = Page {
     val context = LocalContext.current
-    Text("Apps to block", style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.onboarding_apps_to_block), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "Pick the apps that pull you away: social media, video, games, the browser. " +
-            "Calls, the camera and Tapodoro itself are never blocked.",
+        stringResource(R.string.onboarding_apps_text),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Button(
         onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) },
         modifier = Modifier.fillMaxWidth().height(52.dp)
-    ) { Text(if (blockedCount == 0) "Choose apps to block" else "Change blocked apps") }
+    ) { Text(stringResource(if (blockedCount == 0) R.string.onboarding_choose_apps else R.string.onboarding_change_apps)) }
     Text(
-        when (blockedCount) {
-            0 -> "No apps chosen yet. You can also do this later in Settings."
-            1 -> "1 app will be blocked during rounds."
-            else -> "$blockedCount apps will be blocked during rounds."
-        },
+        if (blockedCount == 0) stringResource(R.string.onboarding_no_apps_yet)
+        else pluralStringResource(R.plurals.onboarding_apps_blocked, blockedCount, blockedCount),
         style = MaterialTheme.typography.bodyLarge
     )
 }
@@ -350,10 +348,9 @@ private fun BlockedAppsPage(blockedCount: Int) = Page {
 private fun KeyPage() = Page {
     val context = LocalContext.current
     val hasNfc = remember { NfcAdapter.getDefaultAdapter(context) != null }
-    Text("Your key (optional)", style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.onboarding_your_key_optional), style = MaterialTheme.typography.headlineSmall)
     Text(
-        "A round runs until its time is up. To start or stop one with a tap, make a key and keep " +
-            "it somewhere you have to get up for: another room, a drawer, the fridge door.",
+        stringResource(R.string.onboarding_key_text),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -361,9 +358,8 @@ private fun KeyPage() = Page {
         Button(
             onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
-        ) { Text("Write an NFC tag") }
-        Text(
-            "Any NTAG213, 215 or 216 sticker works. One tag works on every phone in the house.",
+        ) { Text(stringResource(R.string.onboarding_write_an_nfc_tag)) }
+        Text(stringResource(R.string.onboarding_any_ntag213_215_or_216),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -371,16 +367,14 @@ private fun KeyPage() = Page {
     OutlinedButton(
         onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) },
         modifier = Modifier.fillMaxWidth().height(52.dp)
-    ) { Text("Create a QR code") }
-    Text(
-        "Print it, or save it to another device.",
+    ) { Text(stringResource(R.string.onboarding_create_a_qr_code)) }
+    Text(stringResource(R.string.onboarding_print_it_or_save_it),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.width(1.dp))
     Text(
-        "No key yet? You can start rounds from the main screen, and the emergency hold there " +
-            "always stops a round.",
+        stringResource(R.string.onboarding_no_key),
         style = MaterialTheme.typography.bodyMedium
     )
 }

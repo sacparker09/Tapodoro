@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Paint
@@ -66,10 +68,10 @@ class QrCodeActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Create QR Code") },
+                            title = { Text(stringResource(R.string.title_activity_qr_code)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             }
                         )
@@ -87,8 +89,7 @@ class QrCodeActivity : ComponentActivity() {
                     ) {
                         QrImage(code.encode())
                         Text(
-                            "Scan it with Scan QR Code to start or stop a focus. Other phones in the " +
-                                "house can add it from Settings → Read QR Code, then it works there too.",
+                            stringResource(R.string.qr_create_help),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -98,21 +99,21 @@ class QrCodeActivity : ComponentActivity() {
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Share or print")
+                            Text(stringResource(R.string.qr_code_share_or_print))
                         }
 
-                        Text("Code settings (optional)", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.qr_code_code_settings_optional), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Used for the cycle the code starts, on any phone that has added it. " +
-                                "\"Phone's\" leaves that setting to each phone.",
+                            stringResource(R.string.qr_create_settings_help),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        OptionRow("Focus length", AppSettings.SESSION_LENGTH_OPTIONS, focus, { focus = it }) { "$it min" }
-                        OptionRow("Short break", FocusCycle.SHORT_BREAK_OPTIONS, shortBreak, { shortBreak = it }) { "$it min" }
-                        OptionRow("Long break", FocusCycle.LONG_BREAK_OPTIONS, longBreak, { longBreak = it }) { "$it min" }
-                        OptionRow("Long break after every", FocusCycle.LONG_BREAK_EVERY_OPTIONS, every, { every = it }) { "$it rounds" }
-                        OptionRow("Label", labels, label, { label = it }) { it }
+                        val ctx = this@QrCodeActivity
+                        OptionRow(stringResource(R.string.tag_focus_length), AppSettings.SESSION_LENGTH_OPTIONS, focus, { focus = it }) { Texts.minutes(ctx, it) }
+                        OptionRow(stringResource(R.string.tag_short_break), FocusCycle.SHORT_BREAK_OPTIONS, shortBreak, { shortBreak = it }) { Texts.minutes(ctx, it) }
+                        OptionRow(stringResource(R.string.tag_long_break), FocusCycle.LONG_BREAK_OPTIONS, longBreak, { longBreak = it }) { Texts.minutes(ctx, it) }
+                        OptionRow(stringResource(R.string.tag_long_break_every), FocusCycle.LONG_BREAK_EVERY_OPTIONS, every, { every = it }) { Texts.rounds(ctx, it) }
+                        OptionRow(stringResource(R.string.tag_label), labels, label, { label = it }) { it }
                     }
                 }
             }
@@ -124,10 +125,10 @@ class QrCodeActivity : ComponentActivity() {
         val caption = listOfNotNull(
             "Tapodoro",
             code.settings.label,
-            code.settings.focusMinutes?.let { "$it min" }
-        ).joinToString(" · ")
+            code.settings.focusMinutes?.let { Texts.minutes(this, it) }
+        ).joinToString(getString(R.string.list_separator))
         val bitmap = printableQr(code.encode(), caption) ?: run {
-            Toast.makeText(this, "Couldn't make the picture.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.qr_code_couldn_t_make_the_picture, Toast.LENGTH_SHORT).show()
             return
         }
         val file = File(cacheDir, "qr").apply { mkdirs() }.let { File(it, "tapodoro-qr.png") }
@@ -138,11 +139,11 @@ class QrCodeActivity : ComponentActivity() {
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Tapodoro QR code. To use it on your phone: Tapodoro → Settings → Read QR Code."
+                getString(R.string.qr_share_text)
             )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(Intent.createChooser(send, "Share QR code"))
+        startActivity(Intent.createChooser(send, getString(R.string.qr_share_title)))
     }
 }
 
@@ -165,7 +166,7 @@ private fun QrImage(content: String) {
         } else {
             Image(
                 bitmap = bmp.asImageBitmap(),
-                contentDescription = "Tapodoro QR code",
+                contentDescription = stringResource(R.string.qr_image_description),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
             )

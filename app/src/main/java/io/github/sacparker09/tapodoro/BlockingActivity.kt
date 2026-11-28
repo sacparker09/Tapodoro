@@ -1,5 +1,8 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -60,15 +63,14 @@ class BlockingActivity : ComponentActivity() {
             // This phone's code or one it added; adding new ones waits for the session to end
             code != null && QrCodes.trust(this, code.key) != QrCodes.Trust.UNKNOWN -> unlockAndReturn()
             code != null -> Toast.makeText(
-                this, "This QR code isn't added to this phone.", Toast.LENGTH_SHORT
+                this, R.string.blocking_this_qr_code_isn_t, Toast.LENGTH_SHORT
             ).show()
             contents == QrCodes.OLD_SHARED_CODE ->
                 Toast.makeText(
-                    this,
-                    "That QR code is from an older version of the app. Make a new one from Settings → Create QR Code.",
+                    this, R.string.blocking_that_qr_code_is_from,
                     Toast.LENGTH_LONG
                 ).show()
-            else -> Toast.makeText(this, "That isn't a Tapodoro QR code.", Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(this, R.string.blocking_that_isn_t_a_tapodoro, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -81,7 +83,7 @@ class BlockingActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         blockedPackage = intent.getStringExtra("BLOCKED_APP_PACKAGE_NAME")
-        val packageName = blockedPackage ?: "An app"
+        val packageName = blockedPackage ?: getString(R.string.blocking_an_app)
         val prefs = AppSettings.prefs(this)
         val strictMode = prefs.getBoolean(AppSettings.KEY_STRICT_MODE, false)
         val unlockMinutes = prefs.getInt(AppSettings.KEY_UNLOCK_MINUTES, AppSettings.DEFAULT_UNLOCK_MINUTES)
@@ -161,7 +163,7 @@ class BlockingActivity : ComponentActivity() {
             putExtra(AppMonitoringService.EXTRA_UNLOCK_PACKAGE, pkg)
         }
         startService(unlockIntent)
-        Toast.makeText(this, "Unlocked for $minutes minute${if (minutes != 1) "s" else ""}.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, resources.getQuantityString(R.plurals.toast_unlocked_for, minutes, minutes), Toast.LENGTH_SHORT).show()
         packageManager.getLaunchIntentForPackage(pkg)?.let { launch ->
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(launch)
@@ -226,7 +228,7 @@ fun BlockingScreen(
                 ) {
                     Image(
                         painter = rememberAsyncImagePainter(model = appIcon),
-                        contentDescription = "$appName icon",
+                        contentDescription = stringResource(R.string.app_icon_description, appName),
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -248,8 +250,7 @@ fun BlockingScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            Text(
-                text = "BLOCKED",
+            Text(text = stringResource(R.string.blocking_blocked),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 letterSpacing = 2.sp
@@ -265,8 +266,7 @@ fun BlockingScreen(
 
             if (endAt > 0) {
                 Spacer(modifier = Modifier.height(20.dp))
-                Text(
-                    text = "Unlocks in",
+                Text(text = stringResource(R.string.blocking_unlocks_in),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -279,10 +279,12 @@ fun BlockingScreen(
                         fontFeatureSettings = "tnum"
                     ),
                     maxLines = 1,
-                    modifier = Modifier.semantics { contentDescription = "Unlocks in " + spokenCountdown(sessionTimeLeft(context, now)) }
+                    modifier = Modifier.semantics {
+                        contentDescription = context.getString(R.string.blocking_unlocks_in_spoken, spokenCountdown(context, sessionTimeLeft(context, now)))
+                    }
                 )
                 Text(
-                    text = "at ${formatClockTime(context, endAt)}",
+                    text = stringResource(R.string.blocking_at_time, formatClockTime(context, endAt)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -292,10 +294,9 @@ fun BlockingScreen(
 
             Text(
                 text = if (strictMode) {
-                    "Tap your NFC tag or scan your QR code to unlock $appName for " +
-                            "$unlockMinutes minute${if (unlockMinutes != 1) "s" else ""}."
-                } else {
-                    "Tap your NFC tag or scan your QR code to unlock."
+                    pluralStringResource(R.plurals.blocking_strict_unlock, unlockMinutes, appName, unlockMinutes)
+                    } else {
+                    stringResource(R.string.blocking_unlock)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -308,7 +309,7 @@ fun BlockingScreen(
                 onClick = onGoHomeClick,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Go Home")
+                Text(stringResource(R.string.blocking_go_home))
             }
 
             if (strictMode) {
@@ -317,7 +318,7 @@ fun BlockingScreen(
                     onClick = onScanToUnlockClick,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Scan QR to Unlock")
+                    Text(stringResource(R.string.blocking_scan_qr_to_unlock))
                 }
             }
 
@@ -333,7 +334,7 @@ fun BlockingScreen(
                 ) {
                     val breakMinutes = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
                         .getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
-                    Text("Pause for $breakMinutes min ($breaksRemaining left)")
+                    Text(stringResource(R.string.blocking_pause_for, breakMinutes, breaksRemaining))
                 }
             }
         }

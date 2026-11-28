@@ -59,7 +59,8 @@ object QrCodes {
     fun join(context: Context, code: HouseholdCode): Boolean {
         if (isSessionActive(context)) return false
         if (trust(context, code.key) != Trust.UNKNOWN) return true
-        val name = code.settings.label?.let { "$it code" } ?: "Household code ${code.key.takeLast(4)}"
+        val name = code.settings.label?.let { context.getString(R.string.qr_code_named, it) }
+            ?: context.getString(R.string.qr_household_code, code.key.takeLast(4))
         val entries = AppSettings.prefs(context).getStringSet(KEY_JOINED, emptySet()).orEmpty() +
             "${code.key}|$name"
         AppSettings.prefs(context).edit { putStringSet(KEY_JOINED, entries) }

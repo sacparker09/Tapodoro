@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -177,18 +179,18 @@ class AppSelectionActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Select Apps to Block") },
+                            title = { Text(stringResource(R.string.app_selection_select_apps_to_block)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             },
                             actions = {
                                 TextButton(onClick = { viewModel.selectAllApps() }) {
-                                    Text("Select All")
+                                    Text(stringResource(R.string.app_selection_select_all))
                                 }
                                 TextButton(onClick = { viewModel.unselectAllApps() }) {
-                                    Text("Unselect All")
+                                    Text(stringResource(R.string.app_selection_unselect_all))
                                 }
                             }
                         )
@@ -240,7 +242,7 @@ fun AppSelectionScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 4.dp),
-            placeholder = { Text("Search apps") },
+            placeholder = { Text(stringResource(R.string.app_selection_search_apps)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true
         )
@@ -287,7 +289,7 @@ fun AppListItem(
                     .data(appIcon)
                     .build()
             ),
-            contentDescription = "${app.appName} icon",
+            contentDescription = stringResource(R.string.app_icon_description, app.appName),
             modifier = Modifier.size(48.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))

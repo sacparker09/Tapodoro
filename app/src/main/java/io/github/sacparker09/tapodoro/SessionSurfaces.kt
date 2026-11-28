@@ -30,15 +30,15 @@ object SessionSurfaces {
         // A just-started round counts even before the service has marked itself active
         val running = isSessionActive(context) || endAt > now
         return when {
-            running && pauseEnd > now -> Status(Kind.PAUSE, "Paused", pauseEnd)
+            running && pauseEnd > now -> Status(Kind.PAUSE, context.getString(R.string.status_paused), pauseEnd)
             running && endAt > now -> {
-                val name = RoundLabels.ofCurrentRound(context) ?: "Focusing"
-                val round = if (cycle) " · ${FocusCycle.progressLabel(context)}" else ""
-                Status(Kind.FOCUS, name + round, endAt)
+                val name = RoundLabels.ofCurrentRound(context) ?: context.getString(R.string.status_focusing)
+                val title = if (cycle) context.getString(R.string.title_with_detail, name, FocusCycle.progressLabel(context)) else name
+                Status(Kind.FOCUS, title, endAt)
             }
-            running -> Status(Kind.UNTIMED, "Blocking apps", 0)
+            running -> Status(Kind.UNTIMED, context.getString(R.string.status_blocking_apps), 0)
             restartAt > now -> Status(Kind.BREAK, FocusRestart.breakTitle(context), restartAt)
-            else -> Status(Kind.IDLE, "Ready to focus", 0)
+            else -> Status(Kind.IDLE, context.getString(R.string.status_ready), 0)
         }
     }
 

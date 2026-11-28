@@ -16,10 +16,10 @@ class ShortcutHandlerActivity : ComponentActivity() {
         if (intent?.action == ACTION_START_MONITORING) {
             if (!isSessionActive(this)) {
                 startTimedSession(this, AppSettings.defaultFocusMinutes(this))
-                Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.nfc_handler_focus_started, Toast.LENGTH_SHORT).show()
                 startActivity(android.content.Intent(this, SessionLengthActivity::class.java))
             } else {
-                Toast.makeText(this, "A focus is already running.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.shortcut_handler_a_focus_is_already_running, Toast.LENGTH_SHORT).show()
             }
         }
 

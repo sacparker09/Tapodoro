@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.sacparker09.tapodoro.R
 
 /**
  * Round label colours: eight categorical hues in a fixed order, each stepped for the light
@@ -29,7 +30,10 @@ object LabelColors {
         Color(0xFF338CED), Color(0xFFE76624), Color(0xFF00A888), Color(0xFFD28E05),
         Color(0xFFE24D8B), Color(0xFF0AAC23), Color(0xFF9887EF), Color(0xFFEB6263)
     )
-    val NAMES = listOf("Blue", "Orange", "Aqua", "Yellow", "Pink", "Green", "Violet", "Red")
+    val NAMES = listOf(
+        R.string.colour_blue, R.string.colour_orange, R.string.colour_aqua, R.string.colour_yellow,
+        R.string.colour_pink, R.string.colour_green, R.string.colour_violet, R.string.colour_red
+    )
 
     @Composable
     @ReadOnlyComposable

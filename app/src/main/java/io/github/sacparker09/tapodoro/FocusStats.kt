@@ -188,13 +188,13 @@ object FocusStats {
     }
 
     /** "1 h 15 min", "25 min" */
-    fun formatMinutes(minutes: Int): String {
+    fun formatMinutes(context: Context, minutes: Int): String {
         val h = minutes / 60
         val m = minutes % 60
         return when {
-            h > 0 && m > 0 -> "$h h $m min"
-            h > 0 -> "$h h"
-            else -> "$m min"
+            h > 0 && m > 0 -> context.getString(R.string.duration_hours_minutes, h, m)
+            h > 0 -> context.getString(R.string.duration_hours, h)
+            else -> context.getString(R.string.duration_minutes, m)
         }
     }
 

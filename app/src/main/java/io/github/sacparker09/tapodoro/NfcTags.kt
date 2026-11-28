@@ -65,11 +65,12 @@ object NfcTags {
     }
 
     /** "50-min focus · 10-min short breaks · …" for the read screen and toasts. */
-    fun describe(tag: TagSettings): List<Pair<String, String>> = listOf(
-        "Focus length" to (tag.focusMinutes?.let { "$it min" } ?: "Phone's setting"),
-        "Short break" to (tag.shortBreak?.let { "$it min" } ?: "Phone's setting"),
-        "Long break" to (tag.longBreak?.let { "$it min" } ?: "Phone's setting"),
-        "Long break after every" to (tag.longBreakEvery?.let { "$it rounds" } ?: "Phone's setting"),
-        "Label" to (tag.label ?: "Phone's choice")
+    /** Setting names with their values; a null value means "left to each phone". */
+    fun describe(context: Context, tag: TagSettings): List<Pair<String, String?>> = listOf(
+        context.getString(R.string.tag_focus_length) to tag.focusMinutes?.let { Texts.minutes(context, it) },
+        context.getString(R.string.tag_short_break) to tag.shortBreak?.let { Texts.minutes(context, it) },
+        context.getString(R.string.tag_long_break) to tag.longBreak?.let { Texts.minutes(context, it) },
+        context.getString(R.string.tag_long_break_every) to tag.longBreakEvery?.let { Texts.rounds(context, it) },
+        context.getString(R.string.tag_label) to tag.label
     )
 }

@@ -150,7 +150,7 @@ object RoundLabels {
         listOfNotNull(
             selected(context),
             if (FocusCycle.isEnabled(context)) FocusCycle.progressLabel(context) else null
-        ).joinToString(" · ").ifEmpty { null }
+        ).joinToString(context.getString(R.string.list_separator)).ifEmpty { null }
 
     /** The label of the round running now (or the one that just ended), or null. */
     fun ofCurrentRound(context: Context): String? =

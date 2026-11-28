@@ -1,5 +1,8 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+
 import android.app.PendingIntent
 import android.content.Intent
 import android.nfc.NdefMessage
@@ -68,7 +71,7 @@ class NfcWriteActivity : ComponentActivity() {
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         if (nfcAdapter == null) {
-            Toast.makeText(this, "NFC is not available on this device.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.nfc_read_nfc_is_not_available_on, Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -123,7 +126,7 @@ class NfcWriteActivity : ComponentActivity() {
         NdefFormatable.get(tag)?.let { return formatAndWrite(it, message) }
 
         Log.w("NfcWriteActivity", "Tag supports neither Ndef nor NdefFormatable: ${tag.techList.joinToString()}")
-        showToast("This tag type isn't supported. Use an NTAG213/215/216 tag.")
+        showToast(R.string.nfc_write_unsupported)
         return false
     }
 
@@ -131,11 +134,11 @@ class NfcWriteActivity : ComponentActivity() {
         ndef.use {
             it.connect()
             when {
-                !it.isWritable -> { showToast("Tag is read-only!"); false }
-                it.maxSize < message.toByteArray().size -> { showToast("Tag is too small!"); false }
+                !it.isWritable -> { showToast(R.string.nfc_write_read_only); false }
+                it.maxSize < message.toByteArray().size -> { showToast(R.string.nfc_write_too_small); false }
                 else -> {
                     it.writeNdefMessage(message)
-                    showToast("Tag written successfully!")
+                    showToast(R.string.nfc_write_success)
                     true
                 }
             }
@@ -144,7 +147,7 @@ class NfcWriteActivity : ComponentActivity() {
         // IOException (incl. TagLostException when the tag moves away), FormatException,
         // or SecurityException if the tag object went stale
         Log.e("NfcWriteActivity", "Error writing NFC tag", e)
-        showToast("Failed to write tag. Hold it still against the phone and try again.")
+        showToast(R.string.nfc_write_failed)
         false
     }
 
@@ -152,16 +155,16 @@ class NfcWriteActivity : ComponentActivity() {
         formatable.use {
             it.connect()
             it.format(message)
-            showToast("Tag written successfully!")
+            showToast(R.string.nfc_write_success)
             true
         }
     } catch (e: Exception) {
         Log.e("NfcWriteActivity", "Error formatting NFC tag", e)
-        showToast("Failed to format tag. Hold it still against the phone and try again.")
+        showToast(R.string.nfc_write_format_failed)
         false
     }
 
-    private fun showToast(text: String) =
+    private fun showToast(text: Int) =
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }
 
@@ -197,9 +200,8 @@ private fun WriteTagScreen(
                     Icon(Icons.Default.Nfc, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Ready to write", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Hold your NFC tag against the back of the phone. Every phone with Tapodoro can use it.",
+                    Text(stringResource(R.string.nfc_write_ready_to_write), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.nfc_write_hold_your_nfc_tag_against),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -208,18 +210,18 @@ private fun WriteTagScreen(
             }
         }
 
-        Text("Tag settings (optional)", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.nfc_write_tag_settings_optional), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Saved on the tag and used for the cycle it starts, on any phone. " +
-                "\"Phone's\" leaves that setting to each phone.",
+            stringResource(R.string.nfc_write_settings_help),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        OptionRow("Focus length", AppSettings.SESSION_LENGTH_OPTIONS, focus, onFocus) { "$it min" }
-        OptionRow("Short break", FocusCycle.SHORT_BREAK_OPTIONS, shortBreak, onShortBreak) { "$it min" }
-        OptionRow("Long break", FocusCycle.LONG_BREAK_OPTIONS, longBreak, onLongBreak) { "$it min" }
-        OptionRow("Long break after every", FocusCycle.LONG_BREAK_EVERY_OPTIONS, every, onEvery) { "$it rounds" }
-        OptionRow("Label", labels, label, onLabel, noneText = "Phone's") { it }
+        val context = LocalContext.current
+        OptionRow(stringResource(R.string.tag_focus_length), AppSettings.SESSION_LENGTH_OPTIONS, focus, onFocus) { Texts.minutes(context, it) }
+        OptionRow(stringResource(R.string.tag_short_break), FocusCycle.SHORT_BREAK_OPTIONS, shortBreak, onShortBreak) { Texts.minutes(context, it) }
+        OptionRow(stringResource(R.string.tag_long_break), FocusCycle.LONG_BREAK_OPTIONS, longBreak, onLongBreak) { Texts.minutes(context, it) }
+        OptionRow(stringResource(R.string.tag_long_break_every), FocusCycle.LONG_BREAK_EVERY_OPTIONS, every, onEvery) { Texts.rounds(context, it) }
+        OptionRow(stringResource(R.string.tag_label), labels, label, onLabel) { it }
     }
 }
 
@@ -231,13 +233,13 @@ internal fun <T> OptionRow(
     options: List<T>,
     selected: T?,
     onSelect: (T?) -> Unit,
-    noneText: String = "Phone's",
+    noneText: String? = null,
     text: (T) -> String
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         ChipScrollRow {
-            TapodoroChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(noneText) })
+            TapodoroChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(noneText ?: stringResource(R.string.nfc_write_phone_s)) })
             options.forEach { option ->
                 TapodoroChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(text(option)) })
             }

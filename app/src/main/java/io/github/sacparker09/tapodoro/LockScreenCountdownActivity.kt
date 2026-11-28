@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -123,8 +125,7 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
             modifier = Modifier.size(88.dp)
         )
         Spacer(Modifier.height(16.dp))
-        Text(
-            "BLOCKING",
+        Text(stringResource(R.string.lock_screen_countdown_blocking),
             color = BrandOrangeLight,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -139,12 +140,12 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
                 lineHeight = 132.dp.fixedTextSize(),
                 fontWeight = FontWeight.Light,
                 maxLines = 1,
-                modifier = Modifier.semantics { contentDescription = spokenCountdown(sessionTimeLeft(context, now)) }
+                modifier = Modifier.semantics { contentDescription = spokenCountdown(context, sessionTimeLeft(context, now)) }
             )
-            Text("Ends at ${formatClockTime(context, endAt)}", color = muted, fontSize = 16.sp)
+            Text(stringResource(R.string.status_ends_at_time, formatClockTime(context, endAt)), color = muted, fontSize = 16.sp)
         } else {
             Spacer(Modifier.height(16.dp))
-            Text("Focusing", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Light)
+            Text(stringResource(R.string.lock_screen_countdown_focusing), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Light)
         }
         Spacer(Modifier.height(48.dp))
         Button(
@@ -152,11 +153,10 @@ private fun LockCountdownScreen(endAt: Long, now: Long, onUnlock: () -> Unit) {
             colors = ButtonDefaults.buttonColors(containerColor = BrandOrangeLight, contentColor = Color(0xFF2A0C02)),
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Unlock", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.lock_screen_countdown_unlock), fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(12.dp))
-        Text(
-            "Unlocking doesn't end the focus.",
+        Text(stringResource(R.string.lock_screen_countdown_unlocking_doesn_t_end_the),
             color = muted,
             fontSize = 13.sp,
             textAlign = TextAlign.Center

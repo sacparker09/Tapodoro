@@ -40,7 +40,7 @@ class TapodoroWidget : AppWidgetProvider() {
                          else minOf(FocusStats.today(context).rounds, every)
             val px = (64 * context.resources.displayMetrics.density).toInt()
             views.setImageViewBitmap(R.id.widget_pot, sugoPotBitmap(px, filled, every, Color.White))
-            views.setContentDescription(R.id.widget_pot, "Sugo: $filled of $every rounds in the pot")
+            views.setContentDescription(R.id.widget_pot, context.getString(R.string.sugo_description_partial, filled, every))
 
             views.setTextViewText(R.id.widget_title, status.title)
 
@@ -57,9 +57,10 @@ class TapodoroWidget : AppWidgetProvider() {
             val today = FocusStats.today(context)
             views.setTextViewText(
                 R.id.widget_today,
-                if (today.rounds == 0) "No rounds today yet"
-                else "Today: ${today.rounds} round${if (today.rounds != 1) "s" else ""} · " +
-                    FocusStats.formatMinutes(today.minutes)
+                if (today.rounds == 0) context.getString(R.string.widget_no_rounds_today)
+                else context.getString(
+                    R.string.widget_today, Texts.rounds(context, today.rounds), FocusStats.formatMinutes(context, today.minutes)
+                )
             )
 
             // Starting is one tap; stopping still needs the app (and the tag or code)

@@ -2,6 +2,9 @@
 
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -73,10 +76,10 @@ class ReportsActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Reports") },
+                            title = { Text(stringResource(R.string.main_reports)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             }
                         )
@@ -114,25 +117,25 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
                 TapodoroChip(
                     selected = range == days,
                     onClick = { range = days },
-                    label = { Text("Last $days days") }
+                    label = { Text(stringResource(R.string.reports_last_days, days)) }
                 )
             }
         }
 
         // Headline numbers
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile("Focus time", FocusStats.formatMinutes(report.minutes), Modifier.weight(1f))
-            StatTile("Rounds", "${report.rounds}", Modifier.weight(1f))
+            StatTile(stringResource(R.string.reports_focus_time), FocusStats.formatMinutes(context, report.minutes), Modifier.weight(1f))
+            StatTile(stringResource(R.string.reports_rounds), "${report.rounds}", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
-                "Daily average",
-                FocusStats.formatMinutes(report.minutes / range),
+                stringResource(R.string.reports_daily_average),
+                FocusStats.formatMinutes(context, report.minutes / range),
                 Modifier.weight(1f)
             )
             StatTile(
-                "Streak",
-                "$streak day${if (streak != 1) "s" else ""}",
+                stringResource(R.string.reports_streak),
+                pluralStringResource(R.plurals.days_count, streak, streak),
                 Modifier.weight(1f)
             )
         }
@@ -140,10 +143,9 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
         if (goal > 0) WeeklyGoalCard(goal)
 
         if (report.rounds == 0) {
-            ReportCard("Nothing yet") {
+            ReportCard(stringResource(R.string.reports_nothing_yet)) {
                 Text(
-                    "Finish a focus round and it shows up here: the time per day, per label, " +
-                        "and which blocked apps you tried to open.",
+                    stringResource(R.string.reports_nothing_yet_help),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -162,7 +164,7 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
 private fun WeeklyGoalCard(goal: Int) {
     val context = LocalContext.current
     val rounds = remember { FocusStats.thisWeekRounds(context) }
-    ReportCard("Weekly goal", "Change it in Settings → Weekly Goal.") {
+    ReportCard(stringResource(R.string.reports_weekly_goal), stringResource(R.string.reports_weekly_goal_help)) {
         WeeklyGoalRow(rounds, goal)
     }
 }
@@ -212,26 +214,33 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
     val colorOf = labelColors.mapValues { LabelColors.of(it.value) }
     val anyLabels = report.byLabel.isNotEmpty()
 
-    ReportCard("Focus time per day", "Tap a day to see it.") {
+    val context = LocalContext.current
+    ReportCard(stringResource(R.string.reports_per_day), stringResource(R.string.reports_per_day_help)) {
         // The tapped day's numbers stand in for a tooltip
         val dayLabels = report.byDayAndLabel[day.key].orEmpty()
+        val separator = stringResource(R.string.list_separator)
         Text(
             text = day.dateLabel + "\n" +
-                (if (day.rounds == 0) "No rounds"
-                else "${day.rounds} round${if (day.rounds != 1) "s" else ""} · " +
-                    "${FocusStats.formatMinutes(day.minutes)}" +
-                    if (day.blocked > 0) " · ${day.blocked} blocked" else "") +
-                dayLabels.entries.sortedByDescending { it.value }
-                    .joinToString("") { "\n${it.key}: ${FocusStats.formatMinutes(it.value)}" },
+                (if (day.rounds == 0) stringResource(R.string.reports_no_rounds)
+                else listOfNotNull(
+                    roundsText(day.rounds),
+                    FocusStats.formatMinutes(context, day.minutes),
+                    if (day.blocked > 0) stringResource(R.string.today_blocked, day.blocked) else null
+                ).joinToString(separator)) +
+                dayLabels.entries.sortedByDescending { it.value }.joinToString("") {
+                    "\n" + context.getString(R.string.label_colon_value, it.key, FocusStats.formatMinutes(context, it.value))
+                },
             style = MaterialTheme.typography.bodyMedium
+        )
+        val chartDescription = stringResource(
+            R.string.reports_chart_description, days.size, best.dateLabel, FocusStats.formatMinutes(context, best.minutes)
         )
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(140.dp)
                 .semantics {
-                    contentDescription = "Focus time per day over the last ${days.size} days. " +
-                        "Most: ${best.dateLabel}, ${FocusStats.formatMinutes(best.minutes)}."
+                    contentDescription = chartDescription
                 }
                 .pointerInput(days) {
                     detectTapGestures { offset ->
@@ -319,7 +328,7 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
                 order.filter { label -> report.byLabel.any { it.first == label } }.forEach { label ->
                     LegendItem(colorOf.getValue(label), label)
                 }
-                if (report.minutes > report.byLabel.sumOf { it.second }) LegendItem(unlabeled, "No label")
+                if (report.minutes > report.byLabel.sumOf { it.second }) LegendItem(unlabeled, stringResource(R.string.reports_no_label))
             }
         }
     }
@@ -336,17 +345,20 @@ private fun LegendItem(color: Color, name: String) {
 @Composable
 private fun LabelCard(report: FocusStats.Report, labelColors: Map<String, Int>) {
     val unlabeled = report.minutes - report.byLabel.sumOf { it.second }
-    val rows = report.byLabel + if (unlabeled > 0) listOf("No label" to unlabeled) else emptyList()
+    val noLabel = stringResource(R.string.reports_no_label)
+    val rows = report.byLabel + if (unlabeled > 0) listOf(noLabel to unlabeled) else emptyList()
+    val context = LocalContext.current
     val grey = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     ReportCard(
-        "By label",
-        "Pick a label before a round starts (Work, Homework…) and its focus time adds up here."
+        stringResource(R.string.reports_by_label),
+        stringResource(R.string.reports_by_label_help)
     ) {
         val max = rows.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
         rows.forEach { (label, minutes) ->
             BarRow(
-                label, FocusStats.formatMinutes(minutes), minutes / max.toFloat(),
-                color = labelColors[label]?.let { LabelColors.of(it) } ?: grey
+                label, FocusStats.formatMinutes(context, minutes), minutes / max.toFloat(),
+                // "No label" is the one row whose name isn't a label
+                color = (if (label == noLabel) null else labelColors[label])?.let { LabelColors.of(it) } ?: grey
             )
         }
     }
@@ -356,9 +368,9 @@ private fun LabelCard(report: FocusStats.Report, labelColors: Map<String, Int>) 
 private fun DistractionCard(report: FocusStats.Report) {
     val context = LocalContext.current
     ReportCard(
-        "Distractions",
-        if (report.blocked == 0) "No blocked apps opened during finished rounds. Nice focus."
-        else "Blocked apps opened during finished rounds: ${report.blocked}."
+        stringResource(R.string.reports_distractions),
+        if (report.blocked == 0) stringResource(R.string.reports_distractions_none)
+        else stringResource(R.string.reports_distractions_count, report.blocked)
     ) {
         val max = report.blockedByApp.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
         report.blockedByApp.take(6).forEach { (pkg, count) ->

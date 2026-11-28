@@ -212,12 +212,12 @@ class SessionCover(private val context: Context) {
         if (endAt > 0) {
             val remaining = sessionTimeLeft(context)
             countdown.text = formatCountdown(remaining)
-            countdown.contentDescription = spokenCountdown(remaining)
-            ends.text = "Ends at ${formatClockTime(context, endAt)}"
+            countdown.contentDescription = spokenCountdown(context, remaining)
+            ends.text = context.getString(R.string.status_ends_at_time, formatClockTime(context, endAt))
         } else {
-            countdown.text = "Active"
+            countdown.text = context.getString(R.string.cover_active)
             countdown.contentDescription = null
-            ends.text = "Until the focus is stopped"
+            ends.text = context.getString(R.string.cover_until_stopped)
         }
     }
 
@@ -226,7 +226,7 @@ class SessionCover(private val context: Context) {
 
         val minimize = text("–", 30f, COLOR_TEXT).apply {
             gravity = Gravity.CENTER
-            contentDescription = "Minimize for 30 seconds"
+            contentDescription = context.getString(R.string.cover_minimize)
             setOnClickListener { minimize() }
         }
         root.addView(minimize, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.END).apply {
@@ -244,7 +244,7 @@ class SessionCover(private val context: Context) {
             runCatching { setImageDrawable(context.packageManager.getApplicationIcon(context.packageName)) }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(16) })
-        column.addView(text("FOCUSING", 14f, COLOR_ACCENT).apply {
+        column.addView(text(context.getString(R.string.cover_focusing), 14f, COLOR_ACCENT).apply {
             letterSpacing = 0.15f
             typeface = Typeface.DEFAULT_BOLD
         })
@@ -267,11 +267,11 @@ class SessionCover(private val context: Context) {
         val apps = allowedApps()
         column.addView(space(dp(40)))
         if (apps.isEmpty()) {
-            column.addView(text("No allowed apps chosen. Pick some in Tapodoro Settings.", 14f, COLOR_MUTED).apply {
+            column.addView(text(context.getString(R.string.cover_no_allowed_apps), 14f, COLOR_MUTED).apply {
                 gravity = Gravity.CENTER
             })
         } else {
-            column.addView(text("Allowed apps", 14f, COLOR_MUTED))
+            column.addView(text(context.getString(R.string.settings_allowed_apps), 14f, COLOR_MUTED))
             column.addView(space(dp(12)))
             apps.chunked(4).forEach { rowApps ->
                 val row = LinearLayout(context).apply {
@@ -284,7 +284,7 @@ class SessionCover(private val context: Context) {
         }
 
         column.addView(space(dp(32)))
-        column.addView(text("Open Tapodoro", 15f, COLOR_ACCENT).apply {
+        column.addView(text(context.getString(R.string.cover_open_tapodoro), 15f, COLOR_ACCENT).apply {
             typeface = Typeface.DEFAULT_BOLD
             setPadding(dp(16), dp(12), dp(16), dp(12))
             // 48dp minimum touch target (WCAG 2.5.5 / Android accessibility guidance)

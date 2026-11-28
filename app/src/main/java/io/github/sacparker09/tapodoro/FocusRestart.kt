@@ -34,11 +34,13 @@ object FocusRestart {
         AppSettings.prefs(context).getBoolean(AppSettings.KEY_RESTART_LONG_BREAK, false)
 
     /** "Short break", "Long break", or plain "Break" when the focus cycle is off. */
-    fun breakTitle(context: Context): String = when {
-        !FocusCycle.isEnabled(context) -> "Break"
-        isLongBreak(context) -> "Long break"
-        else -> "Short break"
-    }
+    fun breakTitle(context: Context): String = context.getString(
+        when {
+            !FocusCycle.isEnabled(context) -> R.string.break_plain
+            isLongBreak(context) -> R.string.break_long
+            else -> R.string.break_short
+        }
+    )
 
     fun schedule(context: Context, breakMinutes: Int, longBreak: Boolean = isLongBreak(context)) {
         val at = System.currentTimeMillis() + breakMinutes * 60_000L
@@ -145,13 +147,13 @@ object FocusRestart {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        val next = RoundLabels.describeNextRound(context)?.let { " Next: $it" } ?: ""
+        val next = RoundLabels.describeNextRound(context)?.let { " " + context.getString(R.string.status_next, it) } ?: ""
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentTitle(breakTitle(context))
             .setContentText(
-                if (endingSoon) "Back to focus in 1 min.$next"
-                else "Focus starts again at ${formatClockTime(context, at)}.$next"
+                if (endingSoon) context.getString(R.string.notif_back_in_a_minute) + next
+                else context.getString(R.string.notif_focus_starts_again, formatClockTime(context, at)) + next
             )
             .setWhen(at)
             .setShowWhen(true)

@@ -211,17 +211,19 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Tapodoro is Active")
+            .setContentTitle(getString(R.string.notif_active))
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
         val breakEnd = breakEndAt(this)
-        val progress = if (FocusCycle.isEnabled(this) && endAt > 0) " · ${FocusCycle.progressLabel(this)}" else ""
+        // "Study · Round 2 of 4"; just the title without the cycle
+        fun withRound(title: String) =
+            if (FocusCycle.isEnabled(this) && endAt > 0) getString(R.string.title_with_detail, title, FocusCycle.progressLabel(this)) else title
         if (breakEnd > 0) {
             // During a pause the pill counts down to when blocking resumes
-            builder.setContentTitle("Paused$progress")
-                .setContentText("Focus resumes at ${formatClockTime(this, breakEnd)}.")
+            builder.setContentTitle(withRound(getString(R.string.status_paused)))
+                .setContentText(getString(R.string.notif_focus_resumes, formatClockTime(this, breakEnd)))
                 .setWhen(breakEnd)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
@@ -230,8 +232,8 @@ class AppMonitoringService : Service() {
         } else if (endAt > 0) {
             // Live countdown in the notification header
             // The round's label replaces "Focusing": "Writing · Round 2 of 4"
-            builder.setContentTitle((RoundLabels.ofCurrentRound(this) ?: "Focusing") + progress)
-                .setContentText("Focus ends at ${formatClockTime(this, endAt)}.")
+            builder.setContentTitle(withRound(RoundLabels.ofCurrentRound(this) ?: getString(R.string.status_focusing)))
+                .setContentText(getString(R.string.notif_focus_ends, formatClockTime(this, endAt)))
                 .setWhen(endAt)
                 .setShowWhen(true)
                 .setUsesChronometer(true)
@@ -241,7 +243,7 @@ class AppMonitoringService : Service() {
             // per app) decides; if refused it stays a normal ongoing notification.
             requestLiveUpdate(builder)
         } else {
-            builder.setContentText("App blocking is on.")
+            builder.setContentText(getString(R.string.notif_blocking_on))
         }
         return builder.build()
     }
@@ -251,8 +253,8 @@ class AppMonitoringService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Focus time is over")
-            .setContentText("Your blocked apps are available again.")
+            .setContentTitle(getString(R.string.end_focus_over))
+            .setContentText(getString(R.string.end_apps_available))
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

@@ -2,6 +2,8 @@
 
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
@@ -109,7 +111,8 @@ object AppSettings {
 
     const val DEFAULT_OVERRIDE_SECONDS = 30
     // Emergency hold lengths; the override itself can't be turned off
-    val OVERRIDE_OPTIONS = listOf(30 to "30s", 60 to "1m", 120 to "2m", 180 to "3m")
+    // Hold lengths in seconds; shown as "30s", "1m"… (Texts.shortDuration)
+    val OVERRIDE_OPTIONS = listOf(30, 60, 120, 180)
     const val DEFAULT_BREAKS_ALLOWED = 3
     const val DEFAULT_BREAK_MINUTES = 5
     const val DEFAULT_UNLOCK_MINUTES = 5
@@ -129,7 +132,7 @@ object AppSettings {
 
     /** The first hold option at least [saved] long, or the longest (older versions allowed more). */
     internal fun snapOverride(saved: Int): Int {
-        val options = OVERRIDE_OPTIONS.map { it.first }
+        val options = OVERRIDE_OPTIONS
         return options.firstOrNull { it >= saved } ?: options.last()
     }
 
@@ -151,10 +154,10 @@ class SettingsActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Settings") },
+                            title = { Text(stringResource(R.string.title_activity_settings)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
                             }
                         )
@@ -215,8 +218,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     ) {
         if (isServiceActive) {
             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "Settings are locked while a session is active.",
+                Text(text = stringResource(R.string.settings_settings_are_locked_while_a),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(16.dp)
@@ -226,31 +228,31 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
         // Moved here from the main screen. Changing apps, writing a tag or showing the QR
         // code during a session could loosen it, so those wait; reading a tag is always safe
-        SettingsSection(title = "Apps, Tags and QR Code", padded = false) {
+        SettingsSection(title = stringResource(R.string.settings_apps_tags_and_qr_code), padded = false) {
             Column {
                 ActionRow(
                     icon = Icons.Default.Apps,
-                    label = "Manage Blocked Apps",
+                    label = stringResource(R.string.settings_manage_blocked_apps),
                     enabled = editable,
                     onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) }
                 )
                 HorizontalDivider()
                 ActionRow(
                     icon = Icons.Default.Nfc,
-                    label = "Write NFC Tag",
+                    label = stringResource(R.string.settings_write_nfc_tag),
                     enabled = editable,
                     onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
                 )
                 HorizontalDivider()
                 ActionRow(
                     icon = Icons.Default.Info,
-                    label = "Read NFC Tag",
+                    label = stringResource(R.string.settings_read_nfc_tag),
                     onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
                 )
                 HorizontalDivider()
                 ActionRow(
                     icon = Icons.Default.QrCode2,
-                    label = "Create QR Code",
+                    label = stringResource(R.string.title_activity_qr_code),
                     enabled = editable,
                     onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
                 )
@@ -258,48 +260,46 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 // Adding another phone's code waits for the session to end; that's checked there
                 ActionRow(
                     icon = Icons.Default.QrCodeScanner,
-                    label = "Read QR Code",
-                    subtitle = "Add a code from another phone in the house",
+                    label = stringResource(R.string.qr_read_read_qr_code),
+                    subtitle = stringResource(R.string.settings_add_a_code_from_another),
                     onClick = { context.startActivity(Intent(context, QrReadActivity::class.java)) }
                 )
             }
         }
 
         // Removing a code or making a new one only tightens, so both work during a session
-        SettingsSection(title = "QR Codes This Phone Accepts") {
+        SettingsSection(title = stringResource(R.string.settings_qr_codes_this_phone_accepts)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("This phone's code", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Made with Create QR Code",
+                    Text(stringResource(R.string.settings_this_phone_s_code), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.settings_made_with_create_qr_code),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = { confirmNewCode = true }) { Text("Make new") }
+                TextButton(onClick = { confirmNewCode = true }) { Text(stringResource(R.string.settings_make_new)) }
             }
             joinedCodes.forEach { (key, name) ->
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(name, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            "Added from another phone",
+                        Text(stringResource(R.string.settings_added_from_another_phone),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    val removeName = stringResource(R.string.common_remove_named, name)
                     TextButton(
                         onClick = {
                             QrCodes.remove(context, key)
                             joinedCodes = QrCodes.joined(context)
                         },
-                        modifier = Modifier.semantics { contentDescription = "Remove $name" }
-                    ) { Text("Remove") }
+                        modifier = Modifier.semantics { contentDescription = removeName }
+                    ) { Text(stringResource(R.string.settings_remove)) }
                 }
             }
             if (joinedCodes.isEmpty()) {
-                Text(
-                    "To share codes in the house, add another phone's code with Read QR Code.",
+                Text(stringResource(R.string.settings_to_share_codes_in_the),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -308,29 +308,27 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         if (confirmNewCode) {
             AlertDialog(
                 onDismissRequest = { confirmNewCode = false },
-                title = { Text("Make a new code?") },
+                title = { Text(stringResource(R.string.settings_make_a_new_code)) },
                 text = {
                     Text(
-                        "Codes you've printed or shared from this phone stop working here. Phones " +
-                            "that added them keep accepting them until they remove them."
+                        stringResource(R.string.settings_new_code_warning)
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         QrCodes.newOwnKey(context)
                         confirmNewCode = false
-                        Toast.makeText(context, "New code made. Print it from Create QR Code.", Toast.LENGTH_SHORT).show()
-                    }) { Text("Make new") }
+                        Toast.makeText(context, R.string.settings_new_code_made_print_it, Toast.LENGTH_SHORT).show()
+                    }) { Text(stringResource(R.string.settings_make_new)) }
                 },
-                dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text("Cancel") } }
+                dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text(stringResource(R.string.main_cancel)) } }
             )
         }
 
-        SettingsSection(title = "Focus Cycle") {
+        SettingsSection(title = stringResource(R.string.settings_focus_cycle)) {
             SettingsSwitchRow(
-                label = "Focus cycle",
-                caption = "When a focus ends, a break starts by itself, then the next focus. " +
-                        "After every $longBreakEvery rounds the break is a long one.",
+                label = stringResource(R.string.settings_focus_cycle_2),
+                caption = stringResource(R.string.settings_focus_cycle_caption, longBreakEvery),
                 checked = cycleEnabled,
                 enabled = editable,
                 onCheckedChange = {
@@ -339,8 +337,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             )
             SettingsSwitchRow(
-                label = "Nudge before a break ends",
-                caption = "Two short buzzes a minute before the next round starts.",
+                label = stringResource(R.string.settings_nudge_before_a_break_ends),
+                caption = stringResource(R.string.settings_two_short_buzzes_a_minute),
                 checked = breakNudge,
                 // Only changes a reminder, never loosens blocking, so it stays editable
                 enabled = true,
@@ -351,31 +349,31 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
             if (cycleEnabled) {
                 SettingsChipRow(
-                    title = "Short break",
+                    title = stringResource(R.string.settings_short_break),
                     options = FocusCycle.SHORT_BREAK_OPTIONS,
                     selected = shortBreak,
                     enabled = editable,
-                    label = { "$it min" }
+                    label = { Texts.minutes(context, it) }
                 ) {
                     shortBreak = it
                     prefs.edit { putInt(AppSettings.KEY_SHORT_BREAK_MINUTES, it) }
                 }
                 SettingsChipRow(
-                    title = "Long break",
+                    title = stringResource(R.string.settings_long_break),
                     options = FocusCycle.LONG_BREAK_OPTIONS,
                     selected = longBreak,
                     enabled = editable,
-                    label = { "$it min" }
+                    label = { Texts.minutes(context, it) }
                 ) {
                     longBreak = it
                     prefs.edit { putInt(AppSettings.KEY_LONG_BREAK_MINUTES, it) }
                 }
                 SettingsChipRow(
-                    title = "Long break after every",
+                    title = stringResource(R.string.settings_long_break_after_every),
                     options = FocusCycle.LONG_BREAK_EVERY_OPTIONS,
                     selected = longBreakEvery,
                     enabled = editable,
-                    label = { "$it rounds" }
+                    label = { Texts.rounds(context, it) }
                 ) {
                     longBreakEvery = it
                     prefs.edit { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
@@ -384,10 +382,9 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         }
 
         // Labels never loosen blocking, so they stay editable during a session
-        SettingsSection(title = "Round Labels") {
+        SettingsSection(title = stringResource(R.string.settings_round_labels)) {
             if (savedLabels.isEmpty()) {
-                Text(
-                    text = "No labels. Add them from the main screen.",
+                Text(text = stringResource(R.string.settings_no_labels_add_them_from),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -399,30 +396,31 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 ) {
                     // Swatch: tap to pick the label's colour
                     val slot = labelColors[label] ?: 0
+                    val colourDescription = stringResource(
+                        R.string.settings_label_colour_description, label, stringResource(LabelColors.NAMES[slot])
+                    )
                     IconButton(
                         onClick = { colorFor = label },
                         modifier = Modifier.semantics {
-                            contentDescription = "Colour of $label: ${LabelColors.NAMES[slot]}. Change"
+                            contentDescription = colourDescription
                         }
                     ) { LabelDot(LabelColors.of(slot), size = 22.dp) }
                     Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = { renaming = label }) {
-                        Icon(Icons.Default.Edit, contentDescription = "Rename $label")
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.common_rename_named, label))
                     }
                     IconButton(onClick = {
                         RoundLabels.remove(context, label)
                         savedLabels = RoundLabels.all(context)
                         labelColors = RoundLabels.colors(context)
                     }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Remove $label")
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_remove_named, label))
                     }
                 }
             }
             if (savedLabels.isNotEmpty()) {
                 Text(
-                    text = "Pick a label on the main screen before a round. It names the round in the " +
-                        "status and notification, and its focus time adds up on the Today card and in Reports. " +
-                        "Renaming keeps its history.",
+                    text = stringResource(R.string.settings_labels_help),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -438,7 +436,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         labelColors = RoundLabels.colors(context)
                         renaming = null
                     } else {
-                        Toast.makeText(context, "Another label already has that name.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, R.string.settings_another_label_already_has_that, Toast.LENGTH_SHORT).show()
                     }
                 }
             )
@@ -457,9 +455,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         }
 
         // A goal never loosens blocking, so it stays editable during a session
-        SettingsSection(title = "Weekly Goal") {
-            Text(
-                text = "Rounds to aim for each week. Progress shows on the Today card and in Reports.",
+        SettingsSection(title = stringResource(R.string.settings_weekly_goal)) {
+            Text(text = stringResource(R.string.settings_rounds_to_aim_for_each),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -470,7 +467,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         weeklyGoal = 0
                         prefs.edit { putInt(AppSettings.KEY_WEEKLY_GOAL, 0) }
                     },
-                    label = { Text("Off") }
+                    label = { Text(stringResource(R.string.settings_off)) }
                 )
                 AppSettings.WEEKLY_GOAL_OPTIONS.forEach { rounds ->
                     TapodoroChip(
@@ -479,17 +476,16 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                             weeklyGoal = rounds
                             prefs.edit { putInt(AppSettings.KEY_WEEKLY_GOAL, rounds) }
                         },
-                        label = { Text("$rounds rounds") }
+                        label = { Text(roundsText(rounds)) }
                     )
                 }
             }
         }
 
-        SettingsSection(title = "Strict Mode") {
+        SettingsSection(title = stringResource(R.string.settings_strict_mode)) {
             SettingsSwitchRow(
-                label = "Strict mode",
-                caption = "A session can only be stopped by scanning with Tapodoro open. " +
-                        "Scanning on a block screen unlocks just that app, temporarily.",
+                label = stringResource(R.string.settings_strict_mode_2),
+                caption = stringResource(R.string.settings_strict_mode_caption),
                 checked = strictMode,
                 enabled = editable,
                 onCheckedChange = {
@@ -498,13 +494,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             )
             if (strictMode) {
-                Text(
-                    text = "Temporary unlock duration",
+                Text(text = stringResource(R.string.settings_temporary_unlock_duration),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 ChipScrollRow(bleed = 16.dp) {
-                    listOf(1 to "1m", 5 to "5m", 10 to "10m", 30 to "30m").forEach { (minutes, label) ->
+                    listOf(1, 5, 10, 30).forEach { minutes ->
+                        val label = shortDuration(minutes * 60)
                         TapodoroChip(
                             selected = unlockMinutes == minutes,
                             enabled = editable,
@@ -516,28 +512,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                Text(
-                    text = "For maximum friction, combine with zero breaks and a disabled emergency override.",
+                Text(text = stringResource(R.string.settings_for_maximum_friction_combine_with),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        SettingsSection(title = "Emergency Override") {
+        SettingsSection(title = stringResource(R.string.settings_emergency_override)) {
             // Always available, so a lost tag never leaves someone locked out
-            Text(
-                text = "A hold-to-stop button is always shown during a session, in case your tag is lost.",
+            Text(text = stringResource(R.string.settings_a_hold_to_stop_button),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = "Hold duration",
+            Text(text = stringResource(R.string.settings_hold_duration),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 8.dp)
             )
             ChipScrollRow(bleed = 16.dp) {
-                AppSettings.OVERRIDE_OPTIONS.forEach { (seconds, label) ->
+                AppSettings.OVERRIDE_OPTIONS.forEach { seconds ->
+                    val label = shortDuration(seconds)
                     TapodoroChip(
                         selected = overrideSeconds == seconds,
                         enabled = editable,
@@ -551,13 +545,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        SettingsSection(title = "Pauses During Focus") {
-            Text(
-                text = "Pauses allowed per focus",
+        SettingsSection(title = stringResource(R.string.settings_pauses_during_focus)) {
+            Text(text = stringResource(R.string.settings_pauses_allowed_per_focus),
                 style = MaterialTheme.typography.bodyMedium
             )
             ChipScrollRow(bleed = 16.dp) {
-                listOf(0 to "None", 1 to "1", 3 to "3", 5 to "5").forEach { (count, label) ->
+                listOf(0, 1, 3, 5).forEach { count ->
+                    val label = if (count == 0) stringResource(R.string.common_none) else count.toString()
                     TapodoroChip(
                         selected = breaksAllowed == count,
                         enabled = editable,
@@ -570,8 +564,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             }
             if (breaksAllowed > 0) {
-                Text(
-                    text = "Pause length",
+                Text(text = stringResource(R.string.settings_pause_length),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
@@ -584,18 +577,17 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                                 breakMinutes = minutes
                                 prefs.edit { putInt(AppSettings.KEY_BREAK_MINUTES, minutes) }
                             },
-                            label = { Text("$minutes min") }
+                            label = { Text(minutesText(minutes)) }
                         )
                     }
                 }
             }
         }
 
-        SettingsSection(title = "Lock Screen") {
+        SettingsSection(title = stringResource(R.string.settings_lock_screen)) {
             SettingsSwitchRow(
-                label = "Cover the screen during a session",
-                caption = "A full-screen countdown covers everything except your allowed apps, " +
-                        "Tapodoro, calls and the camera. The – button lifts it for 30 seconds.",
+                label = stringResource(R.string.settings_cover_the_screen_during_a),
+                caption = stringResource(R.string.settings_cover_caption),
                 checked = overlayEnabled,
                 enabled = editable,
                 onCheckedChange = {
@@ -613,22 +605,20 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Allowed apps",
+                    Text(text = stringResource(R.string.settings_allowed_apps),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
-                        text = if (overlayAppCount == 0) "None chosen"
-                               else "$overlayAppCount/${AppSettings.OVERLAY_MAX_APPS}",
+                        text = if (overlayAppCount == 0) stringResource(R.string.settings_none_chosen)
+                               else stringResource(R.string.settings_count_of_max, overlayAppCount, AppSettings.OVERLAY_MAX_APPS),
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (editable) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                     )
                 }
                 if (overlayAppCount == 0) {
-                    Text(
-                        text = "With no allowed apps, only Tapodoro, calls and the camera can be used during a session.",
+                    Text(text = stringResource(R.string.settings_with_no_allowed_apps_only),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -636,10 +626,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        SettingsSection(title = "Scheduled Blocking") {
+        SettingsSection(title = stringResource(R.string.settings_scheduled_blocking)) {
             SettingsSwitchRow(
-                label = "Start sessions on a schedule",
-                caption = "Blocking begins automatically, no tag needed",
+                label = stringResource(R.string.settings_start_sessions_on_a_schedule),
+                caption = stringResource(R.string.settings_blocking_begins_automatically_no_tag),
                 checked = scheduleEnabled,
                 enabled = editable,
                 onCheckedChange = {
@@ -650,7 +640,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
             if (scheduleEnabled) {
                 TimeRow(
-                    label = "Start time",
+                    label = stringResource(R.string.settings_start_time),
                     minutesOfDay = startMinutes,
                     enabled = editable,
                     onTimePicked = {
@@ -660,8 +650,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 )
                 SettingsSwitchRow(
-                    label = "Auto-stop",
-                    caption = "End the session automatically",
+                    label = stringResource(R.string.settings_auto_stop),
+                    caption = stringResource(R.string.settings_end_the_session_automatically),
                     checked = stopEnabled,
                     enabled = editable,
                     onCheckedChange = {
@@ -672,7 +662,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 )
                 if (stopEnabled) {
                     TimeRow(
-                        label = "Stop time",
+                        label = stringResource(R.string.settings_stop_time),
                         minutesOfDay = stopMinutes,
                         enabled = editable,
                         onTimePicked = {
@@ -682,13 +672,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         }
                     )
                 }
-                Text(
-                    text = "Days",
+                Text(text = stringResource(R.string.settings_days),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val dayLabels = listOf("M", "T", "W", "T", "F", "S", "S")
+                    val dayLabels = remember { Texts.narrowWeekdaysMondayFirst() }
                     dayLabels.forEachIndexed { index, label ->
                         val bit = 1 shl index
                         TapodoroChip(
@@ -705,8 +694,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 if (daysMask == 0) {
-                    Text(
-                        text = "Select at least one day for the schedule to run.",
+                    Text(text = stringResource(R.string.settings_select_at_least_one_day),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -714,11 +702,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        SettingsSection(title = "Automation") {
+        SettingsSection(title = stringResource(R.string.settings_automation)) {
             SettingsSwitchRow(
-                label = "Allow automation apps",
-                caption = "Tasker, MacroDroid, Samsung Routines and similar apps can start or stop " +
-                        "sessions by broadcasting io.github.sacparker09.tapodoro.SCHEDULE_START or SCHEDULE_STOP",
+                label = stringResource(R.string.settings_allow_automation_apps),
+                caption = stringResource(R.string.settings_automation_caption),
                 checked = externalAutomation,
                 enabled = editable,
                 onCheckedChange = {
@@ -728,13 +715,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        SettingsSection(title = "About") {
+        SettingsSection(title = stringResource(R.string.settings_about)) {
             Text(
-                text = "Tapodoro ${BuildConfig.VERSION_NAME}",
+                text = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Text(
-                text = "Privacy: everything stays on this phone. Tapodoro has no internet access and collects no data.",
+            Text(text = stringResource(R.string.settings_privacy_everything_stays_on_this),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -748,7 +734,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 contentPadding = PaddingValues(0.dp)
-            ) { Text("Privacy policy") }
+            ) { Text(stringResource(R.string.settings_privacy_policy)) }
             Text(
                 text = androidx.compose.ui.res.stringResource(R.string.fork_notice),
                 style = MaterialTheme.typography.bodySmall,
@@ -840,22 +826,22 @@ private fun RenameLabelDialog(label: String, onDismiss: () -> Unit, onRename: (S
     LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Rename label") },
+        title = { Text(stringResource(R.string.settings_rename_label)) },
         text = {
             OutlinedTextField(
                 value = field,
                 onValueChange = { field = it.copy(text = it.text.take(RoundLabels.MAX_LENGTH)) },
                 singleLine = true,
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.settings_name)) },
                 modifier = Modifier.focusRequester(focus)
             )
         },
         confirmButton = {
             TextButton(onClick = { onRename(text) }, enabled = RoundLabels.normalize(text).isNotEmpty()) {
-                Text("Rename")
+                Text(stringResource(R.string.settings_rename))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) } }
     )
 }
 
@@ -865,13 +851,16 @@ private fun RenameLabelDialog(label: String, onDismiss: () -> Unit, onRename: (S
 private fun LabelColorDialog(label: String, current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Colour for $label") },
+        title = { Text(stringResource(R.string.settings_colour_for, label)) },
         text = {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 repeat(RoundLabels.COLOR_SLOTS) { slot ->
+                    val name = stringResource(LabelColors.NAMES[slot])
+                    val choose = stringResource(R.string.settings_choose_colour, name)
+                    val described = if (slot == current) stringResource(R.string.settings_colour_current, name) else name
                     val ring = if (slot == current) MaterialTheme.colorScheme.onSurface
                                else androidx.compose.ui.graphics.Color.Transparent
                     Box(
@@ -880,15 +869,13 @@ private fun LabelColorDialog(label: String, current: Int, onDismiss: () -> Unit,
                             .border(3.dp, ring, CircleShape)
                             .padding(6.dp)
                             .background(LabelColors.of(slot), CircleShape)
-                            .clickable(onClickLabel = "Choose ${LabelColors.NAMES[slot]}") { onPick(slot) }
-                            .semantics {
-                                contentDescription = LabelColors.NAMES[slot] + if (slot == current) ", current" else ""
-                            }
+                            .clickable(onClickLabel = choose) { onPick(slot) }
+                            .semantics { contentDescription = described }
                     )
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } }
     )
 }
 

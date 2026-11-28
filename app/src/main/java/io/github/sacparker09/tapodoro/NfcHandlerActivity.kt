@@ -50,9 +50,9 @@ class NfcHandlerActivity : ComponentActivity() {
             val tagSetLength = NfcTags.startRound(this, tag)
             if (tagSetLength) {
                 // The tag chose the length, so there's nothing to pick
-                Toast.makeText(this, "Focus started: ${tag.focusMinutes} min.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.main_focus_started_minutes, tag.focusMinutes), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, "Focus started.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.nfc_handler_focus_started, Toast.LENGTH_SHORT).show()
                 startActivity(Intent(this, SessionLengthActivity::class.java))
             }
             return
@@ -73,7 +73,7 @@ class NfcHandlerActivity : ComponentActivity() {
             else -> {
                 // The session stays on, so bring a killed service back now
                 if (!serviceAlive) startMonitoringService(this)
-                Toast.makeText(this, "Strict mode: open Tapodoro, then scan again to stop.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, R.string.nfc_handler_strict_mode_open_tapodoro_then, Toast.LENGTH_LONG).show()
                 showStrictModeNotification()
             }
         }
@@ -81,7 +81,7 @@ class NfcHandlerActivity : ComponentActivity() {
 
     private fun stopSession() {
         stopMonitoringSession(this)
-        Toast.makeText(this, "Focus stopped.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.main_focus_stopped, Toast.LENGTH_SHORT).show()
     }
 
     private fun grantTemporaryUnlock(blockedPackage: String) {
@@ -92,7 +92,7 @@ class NfcHandlerActivity : ComponentActivity() {
             putExtra(AppMonitoringService.EXTRA_UNLOCK_PACKAGE, blockedPackage)
         }
         startService(unlockIntent)
-        Toast.makeText(this, "Unlocked for $minutes minute${if (minutes != 1) "s" else ""}.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, resources.getQuantityString(R.plurals.toast_unlocked_for, minutes, minutes), Toast.LENGTH_SHORT).show()
         // Bring the unblocked app forward; the block screen closes itself once hidden
         packageManager.getLaunchIntentForPackage(blockedPackage)?.let { launch ->
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -109,8 +109,8 @@ class NfcHandlerActivity : ComponentActivity() {
         )
         val notification = NotificationCompat.Builder(this, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
-            .setContentTitle("Strict mode is on")
-            .setContentText("Open Tapodoro, then scan your tag again to stop the session.")
+            .setContentTitle(getString(R.string.notif_strict_title))
+            .setContentText(getString(R.string.notif_strict_text))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()

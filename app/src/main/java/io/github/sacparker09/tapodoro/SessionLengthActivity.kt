@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -58,12 +60,11 @@ class SessionLengthActivity : ComponentActivity() {
 
                 AlertDialog(
                     onDismissRequest = { choose(defaultMinutes) },
-                    title = { Text("Focus length") },
+                    title = { Text(stringResource(R.string.main_focus_length)) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(
-                                "Focus has started. Pick in $secondsLeft… or it stays at " +
-                                        "${defaultMinutes} minutes."
+                                stringResource(R.string.length_picker_text, secondsLeft, defaultMinutes)
                             )
                             LinearProgressIndicator(
                                 progress = { secondsLeft / PICK_SECONDS.toFloat() },
@@ -81,7 +82,7 @@ class SessionLengthActivity : ComponentActivity() {
                                             onClick = { choose(minutes) },
                                             label = {
                                                 Text(
-                                                    "$minutes min",
+                                                    minutesText(minutes),
                                                     modifier = Modifier.fillMaxWidth(),
                                                     textAlign = TextAlign.Center,
                                                     style = MaterialTheme.typography.titleMedium
@@ -98,7 +99,7 @@ class SessionLengthActivity : ComponentActivity() {
                     },
                     confirmButton = {
                         TextButton(onClick = { choose(defaultMinutes) }) {
-                            Text("Keep ${defaultMinutes} min")
+                            Text(stringResource(R.string.length_keep, defaultMinutes))
                         }
                     }
                 )
@@ -113,7 +114,7 @@ class SessionLengthActivity : ComponentActivity() {
         if (isSessionActive(this) && sessionEndAt(this) > 0) {
             setSessionLength(this, minutes)
             Toast.makeText(
-                this, "Focus until ${formatClockTime(this, sessionEndAt(this))}.", Toast.LENGTH_SHORT
+                this, getString(R.string.toast_focus_until, formatClockTime(this, sessionEndAt(this))), Toast.LENGTH_SHORT
             ).show()
         }
         finish()

@@ -2,6 +2,9 @@
 
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -18,7 +21,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import coil.compose.rememberAsyncImagePainter
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -173,44 +177,41 @@ fun MainScreen() {
         when (val outcome = QrCodes.handleScan(context, result.contents, sessionMinutes)) {
             null -> Unit
             QrCodes.ScanResult.Stopped -> {
-                Toast.makeText(context, "Focus stopped.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.main_focus_stopped, Toast.LENGTH_SHORT).show()
                 isServiceRunning = false
             }
             is QrCodes.ScanResult.Started -> {
                 val minutes = outcome.code.settings.focusMinutes ?: sessionMinutes
-                Toast.makeText(context, "Focus started: $minutes min.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, context.getString(R.string.main_focus_started_minutes, minutes), Toast.LENGTH_SHORT).show()
                 refreshAfterStart()
             }
             is QrCodes.ScanResult.NotAdded ->
                 if (outcome.sessionActive) {
                     Toast.makeText(
-                        context,
-                        "This QR code isn't added to this phone. Codes can't be added during a session.",
+                        context, R.string.main_this_qr_code_isn_t,
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
                     codeToAdd = outcome.code
                 }
             QrCodes.ScanResult.OldSharedCode -> Toast.makeText(
-                context,
-                "That QR code is from an older version of the app. Make a new one from Settings → Create QR Code.",
+                context, R.string.blocking_that_qr_code_is_from,
                 Toast.LENGTH_LONG
             ).show()
             QrCodes.ScanResult.NotTapodoro ->
-                Toast.makeText(context, "That isn't a Tapodoro QR code.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.blocking_that_isn_t_a_tapodoro, Toast.LENGTH_SHORT).show()
         }
     }
 
     codeToAdd?.let { code ->
         AlertDialog(
             onDismissRequest = { codeToAdd = null },
-            title = { Text("Add this QR code?") },
+            title = { Text(stringResource(R.string.main_add_this_qr_code)) },
             text = {
                 Text(
-                    "It's another phone's Tapodoro code. Once added, scanning it starts or stops a " +
-                        "focus on this phone too." +
-                        NfcTags.describe(code.settings)
-                            .filterNot { it.second.startsWith("Phone") }
+                    stringResource(R.string.main_add_code_explanation) +
+                        NfcTags.describe(context, code.settings)
+                            .filter { it.second != null }
                             .joinToString("") { "\n• ${it.first}: ${it.second}" }
                 )
             },
@@ -219,13 +220,13 @@ fun MainScreen() {
                     codeToAdd = null
                     if (QrCodes.join(context, code)) {
                         NfcTags.startRound(context, code.settings, sessionMinutes)
-                        Toast.makeText(context, "Code added. Focus started.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, R.string.main_code_added_focus_started, Toast.LENGTH_SHORT).show()
                         refreshAfterStart()
                     }
-                }) { Text("Add and start") }
+                }) { Text(stringResource(R.string.main_add_and_start)) }
             },
             dismissButton = {
-                TextButton(onClick = { codeToAdd = null }) { Text("Cancel") }
+                TextButton(onClick = { codeToAdd = null }) { Text(stringResource(R.string.main_cancel)) }
             }
         )
     }
@@ -237,9 +238,11 @@ fun MainScreen() {
                 canDrawOverlays = Settings.canDrawOverlays(context)
                 isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java)
                 val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                // A timed session whose end passed while the service was dead is over
+                // A timed session whose end passed while the service was dead is over. The
+                // service ends it properly (counts the round, starts the break) when it's
+                // restarted below; only without the permissions does it end here, uncounted
                 if (!isServiceRunning && prefs.getBoolean("monitoring_active", false) &&
-                    isSessionExpired(context)
+                    isSessionExpired(context) && !(hasUsagePermission && canDrawOverlays)
                 ) {
                     stopMonitoringSession(context)
                 }
@@ -329,8 +332,7 @@ fun MainScreen() {
                 // Header
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Tapodoro",
+                        Text(text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineLarge,
                             modifier = Modifier.weight(1f)
                         )
@@ -343,15 +345,17 @@ fun MainScreen() {
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ) {
                                 Text(
-                                    text = (if (isServiceRunning) "Paused " else "Break ") + formatCountdown(pillEnd - now),
+                                    text = stringResource(
+                                        if (isServiceRunning) R.string.main_pill_paused else R.string.main_pill_break,
+                                        formatCountdown(pillEnd - now)
+                                    ),
                                     style = MaterialTheme.typography.labelLarge,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                                 )
                             }
                         }
                     }
-                    Text(
-                        text = "Focus rounds with real-world friction",
+                    Text(text = stringResource(R.string.main_focus_rounds_with_real_world),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -396,26 +400,31 @@ fun MainScreen() {
                         val cycleOn = FocusCycle.isEnabled(context)
                         // Scheduled and automation sessions are untimed and not part of a cycle
                         val inCycle = cycleOn && ((isServiceRunning && endAt > 0) || onBreakBetween)
-                        val cycleLabel = if (inCycle) " · ${FocusCycle.progressLabel(context)}" else ""
+                        // "Study · Round 2 of 4"; without the cycle just the first part
+                        fun withRound(title: String) =
+                            if (inCycle) context.getString(R.string.title_with_detail, title, FocusCycle.progressLabel(context)) else title
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
                                 text = when {
-                                    isServiceRunning && breakEnd > now -> "Paused$cycleLabel"
+                                    isServiceRunning && breakEnd > now -> withRound(stringResource(R.string.status_paused))
                                     // The round's label replaces "Focusing": "Writing · Round 2 of 4"
-                                    isServiceRunning -> (if (endAt > 0) RoundLabels.ofCurrentRound(context) else null)
-                                        .let { it ?: "Focusing" } + cycleLabel
+                                    isServiceRunning -> withRound(
+                                        (if (endAt > 0) RoundLabels.ofCurrentRound(context) else null)
+                                            ?: stringResource(R.string.status_focusing)
+                                    )
                                     onBreakBetween -> FocusRestart.breakTitle(context)
-                                    else -> "Ready to focus"
+                                    else -> stringResource(R.string.status_ready)
                                 },
                                 style = MaterialTheme.typography.titleMedium
                             )
                             if (onBreakBetween) {
                                 Text(
-                                    text = "Focus starts again at ${formatClockTime(context, restartAt)}" +
-                                        (RoundLabels.describeNextRound(context)?.let { "\nNext: $it" } ?: ""),
+                                    text = stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt)) +
+                                        (RoundLabels.describeNextRound(context)
+                                            ?.let { "\n" + context.getString(R.string.status_next, it) } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -427,20 +436,24 @@ fun MainScreen() {
                                         val mins = (left.coerceAtLeast(0) + 59_999) / 60_000
                                         if (breakEnd > now) {
                                             // The focus clock is paused for the break
-                                            "$mins min of focus left after the pause"
+                                            context.getString(R.string.status_left_after_pause, mins.toInt())
                                         } else {
-                                            "Ends at ${formatClockTime(context, endAt)} · $mins min left"
+                                            context.getString(R.string.status_ends_at, formatClockTime(context, endAt), mins.toInt())
                                         }
                                     } else null
                                     val attempts = if (isServiceRunning && blockedAppAttempts > 0) {
-                                        "$blockedAppAttempts blocked attempt${if (blockedAppAttempts != 1) "s" else ""}"
+                                        context.resources.getQuantityString(
+                                            R.plurals.status_blocked_attempts, blockedAppAttempts, blockedAppAttempts
+                                        )
                                     } else null
                                     when {
                                         timeLeft != null && attempts != null -> "$timeLeft\n$attempts"
                                         timeLeft != null -> timeLeft
-                                        attempts != null -> "$attempts this focus"
-                                        isServiceRunning -> "Focus in progress"
-                                        else -> if (cycleOn) "Pick a length and start a round" else "Pick a length and start a focus"
+                                        attempts != null -> context.getString(R.string.status_attempts_this_focus, attempts)
+                                        isServiceRunning -> context.getString(R.string.status_in_progress)
+                                        else -> context.getString(
+                                            if (cycleOn) R.string.status_pick_round else R.string.status_pick_focus
+                                        )
                                     }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
@@ -475,19 +488,17 @@ fun MainScreen() {
                             modifier = Modifier.padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = "NFC tags can't open Tapodoro",
+                            Text(text = stringResource(R.string.main_nfc_tags_can_t_open),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = "Scanning your tag outside Tapodoro won't work until you allow " +
-                                        "\"Launch via NFC\" for Tapodoro.",
+                                text = stringResource(R.string.main_nfc_launch_blocked),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(onClick = { openNfcLaunchSettings(context) }) {
-                                Text("Open Settings")
+                                Text(stringResource(R.string.main_open_settings))
                             }
                         }
                     }
@@ -500,21 +511,19 @@ fun MainScreen() {
                             modifier = Modifier.padding(20.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = "Allow alarms & reminders",
+                            Text(text = stringResource(R.string.main_allow_alarms_reminders),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = "So breaks end and scheduled sessions start on time. Without it, " +
-                                        "Android may run them a few minutes late.",
+                                text = stringResource(R.string.main_alarms_explanation),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(onClick = {
                                 runCatching { context.startActivity(ExactAlarms.settingsIntent(context)) }
                             }) {
-                                Text("Open Settings")
+                                Text(stringResource(R.string.main_open_settings))
                             }
                         }
                     }
@@ -523,8 +532,7 @@ fun MainScreen() {
                 // Primary action button — only shown when not monitoring
                 if (!isServiceRunning) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "Focus length",
+                        Text(text = stringResource(R.string.main_focus_length),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -533,12 +541,11 @@ fun MainScreen() {
                                 TapodoroChip(
                                     selected = sessionMinutes == minutes,
                                     onClick = { sessionMinutes = minutes },
-                                    label = { Text("$minutes min") }
+                                    label = { Text(minutesText(minutes)) }
                                 )
                             }
                         }
-                        Text(
-                            text = "Label",
+                        Text(text = stringResource(R.string.main_label),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 8.dp)
@@ -552,7 +559,7 @@ fun MainScreen() {
                             TapodoroChip(
                                 selected = selectedLabel == null,
                                 onClick = { pick(null) },
-                                label = { Text("None") }
+                                label = { Text(stringResource(R.string.main_none)) }
                             )
                             // Re-read with the labels (colours can change in Settings)
                             val labelColors = remember(labels, now) { RoundLabels.colors(context) }
@@ -564,18 +571,18 @@ fun MainScreen() {
                                     dotColor = labelColors[label]?.let { LabelColors.of(it) }
                                 )
                             }
+                            val addLabelDescription = stringResource(R.string.main_add_a_label)
                             if (labels.size < RoundLabels.MAX_LABELS) {
                                 TapodoroChip(
                                     selected = false,
                                     showCheck = false,
                                     onClick = { showAddLabel = true },
-                                    label = { Text("+ Add") },
-                                    modifier = Modifier.semantics { contentDescription = "Add a label" }
+                                    label = { Text(stringResource(R.string.main_add)) },
+                                    modifier = Modifier.semantics { contentDescription = addLabelDescription }
                                 )
                             }
                         }
-                        Text(
-                            text = "Names the round and adds its time up in Reports.",
+                        Text(text = stringResource(R.string.main_names_the_round_and_adds),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -610,7 +617,7 @@ fun MainScreen() {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (restartAt > now) "Start the next round now" else "Start Focus",
+                            text = stringResource(if (restartAt > now) R.string.main_start_next_round_now else R.string.main_start_focus),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -622,13 +629,13 @@ fun MainScreen() {
                         // Blocked apps, NFC tags and the QR code live in Settings
                         ActionRow(
                             icon = Icons.Default.BarChart,
-                            label = "Reports",
+                            label = stringResource(R.string.main_reports),
                             onClick = { context.startActivity(Intent(context, ReportsActivity::class.java)) }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ActionRow(
                             icon = Icons.Default.QrCodeScanner,
-                            label = "Scan QR Code",
+                            label = stringResource(R.string.main_scan_qr_code),
                             onClick = {
                                 if (hasCameraPermission) {
                                     qrCodeScannerLauncher.launch(ScanOptions().setOrientationLocked(true))
@@ -640,8 +647,8 @@ fun MainScreen() {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ActionRow(
                             icon = Icons.Default.Tune,
-                            label = "Settings",
-                            subtitle = "Blocked apps, NFC tags, QR code, focus cycle",
+                            label = stringResource(R.string.title_activity_settings),
+                            subtitle = stringResource(R.string.main_blocked_apps_nfc_tags_qr),
                             onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
                         )
                     }
@@ -653,7 +660,7 @@ fun MainScreen() {
                 if (isServiceRunning || breakPending) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = if (breakPending) "End the cycle" else "Emergency Override",
+                            text = stringResource(if (breakPending) R.string.main_end_the_cycle else R.string.main_emergency_override),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -663,13 +670,22 @@ fun MainScreen() {
                                 .height(52.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 .pointerInput(Unit) {
-                                    detectTapGestures(
-                                        onPress = {
-                                            isHolding = true
-                                            tryAwaitRelease()
+                                    // Held for as long as a finger stays down, wherever it slides: a tap
+                                    // gesture would cancel on the slightest movement. Moves are consumed so
+                                    // the page doesn't scroll out from under the finger.
+                                    awaitEachGesture {
+                                        awaitFirstDown(requireUnconsumed = false).consume()
+                                        isHolding = true
+                                        try {
+                                            while (true) {
+                                                val event = awaitPointerEvent()
+                                                event.changes.forEach { it.consume() }
+                                                if (event.changes.none { it.pressed }) break
+                                            }
+                                        } finally {
                                             isHolding = false
                                         }
-                                    )
+                                    }
                                 }
                         ) {
                             LinearProgressIndicator(
@@ -678,10 +694,12 @@ fun MainScreen() {
                                 color = MaterialTheme.colorScheme.error,
                                 trackColor = MaterialTheme.colorScheme.errorContainer
                             )
-                            val overrideLabel = if (overrideSeconds % 60 == 0) "${overrideSeconds / 60}m" else "${overrideSeconds}s"
+                            val overrideLabel = shortDuration(overrideSeconds)
                             Text(
-                                text = if (breakPending) "HOLD $overrideLabel TO END THE CYCLE"
-                                       else "HOLD $overrideLabel TO FORCE STOP",
+                                text = stringResource(
+                                    if (breakPending) R.string.main_hold_to_end_cycle else R.string.main_hold_to_force_stop,
+                                    overrideLabel
+                                ),
                                 modifier = Modifier.align(Alignment.Center),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (holdProgress > 0.5f) MaterialTheme.colorScheme.onError
@@ -707,14 +725,12 @@ fun MainScreen() {
                     tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "Permissions Required",
+                Text(text = stringResource(R.string.main_permissions_required),
                     style = MaterialTheme.typography.headlineSmall,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Tapodoro needs a few permissions to monitor and block apps.",
+                Text(text = stringResource(R.string.main_tapodoro_needs_a_few_permissions),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -725,7 +741,7 @@ fun MainScreen() {
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { settingsLauncher.launch(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
                     ) {
-                        Text("Grant Usage Access")
+                        Text(stringResource(R.string.main_grant_usage_access))
                     }
                 }
                 if (!canDrawOverlays) {
@@ -734,7 +750,7 @@ fun MainScreen() {
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { settingsLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) }
                     ) {
-                        Text("Grant Overlay Permission")
+                        Text(stringResource(R.string.main_grant_overlay_permission))
                     }
                 }
             }
@@ -818,12 +834,14 @@ private fun FocusStatsCard(refresh: Long) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Today", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_today), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = if (today.rounds == 0) "No rounds yet"
-                               else "${today.rounds} round${if (today.rounds != 1) "s" else ""} · " +
-                                    "${FocusStats.formatMinutes(today.minutes)} focused" +
-                                    if (blocked > 0) " · $blocked blocked" else "",
+                        text = if (today.rounds == 0) stringResource(R.string.today_no_rounds_yet)
+                               else listOfNotNull(
+                                   roundsText(today.rounds),
+                                   stringResource(R.string.today_focused, FocusStats.formatMinutes(context, today.minutes)),
+                                   if (blocked > 0) stringResource(R.string.today_blocked, blocked) else null
+                               ).joinToString(stringResource(R.string.list_separator)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -841,7 +859,7 @@ private fun FocusStatsCard(refresh: Long) {
                                     // Labels from tags or codes that aren't in the list have no colour
                                     labelColors[label]?.let { LabelDot(LabelColors.of(it), size = 8.dp) }
                                     Text(
-                                        "$label ${FocusStats.formatMinutes(minutes)}",
+                                        stringResource(R.string.label_and_time, label, FocusStats.formatMinutes(context, minutes)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -858,7 +876,7 @@ private fun FocusStatsCard(refresh: Long) {
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            "day${if (streak != 1) "s" else ""} in a row",
+                            pluralStringResource(R.plurals.today_days_in_a_row, streak),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -876,8 +894,11 @@ private fun FocusStatsCard(refresh: Long) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.clearAndSetSemantics {
-                            contentDescription = "${if (isToday) "Today" else day.longLabel}: " +
-                                "${day.rounds} round${if (day.rounds != 1) "s" else ""}"
+                            contentDescription = context.getString(
+                                R.string.label_and_time,
+                                if (isToday) context.getString(R.string.main_today) else day.longLabel,
+                                Texts.rounds(context, day.rounds)
+                            )
                         }
                     ) {
                         SugoPot(
@@ -908,13 +929,13 @@ internal fun WeeklyGoalRow(rounds: Int, goal: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (reached) "Weekly goal reached!" else "This week",
+                stringResource(if (reached) R.string.goal_reached else R.string.goal_this_week),
                 style = MaterialTheme.typography.labelLarge,
                 color = if (reached) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f)
             )
             Text(
-                "$rounds of $goal rounds",
+                stringResource(R.string.goal_progress, rounds, goal),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -938,13 +959,13 @@ private fun AddLabelDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     val canAdd = RoundLabels.normalize(text).isNotEmpty()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New label") },
+        title = { Text(stringResource(R.string.main_new_label)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { if (it.length <= RoundLabels.MAX_LENGTH) text = it },
-                label = { Text("Label") },
-                placeholder = { Text("e.g. Reading") },
+                label = { Text(stringResource(R.string.main_label)) },
+                placeholder = { Text(stringResource(R.string.main_e_g_reading)) },
                 singleLine = true,
                 supportingText = { Text("${text.length} / ${RoundLabels.MAX_LENGTH}") },
                 keyboardOptions = KeyboardOptions(
@@ -955,10 +976,10 @@ private fun AddLabelDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
             )
         },
         confirmButton = {
-            TextButton(onClick = { onAdd(text) }, enabled = canAdd) { Text("Add") }
+            TextButton(onClick = { onAdd(text) }, enabled = canAdd) { Text(stringResource(R.string.main_add_2)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_cancel)) }
         }
     )
 }

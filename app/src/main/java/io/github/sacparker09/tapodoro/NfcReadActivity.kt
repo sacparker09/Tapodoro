@@ -1,5 +1,7 @@
 package io.github.sacparker09.tapodoro
 
+import androidx.compose.ui.res.stringResource
+
 import android.app.PendingIntent
 import android.content.Intent
 import android.nfc.NdefMessage
@@ -63,7 +65,7 @@ class NfcReadActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
         if (nfcAdapter == null) {
-            Toast.makeText(this, "NFC is not available on this device.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.nfc_read_nfc_is_not_available_on, Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -106,7 +108,7 @@ class NfcReadActivity : ComponentActivity() {
     /** Makes the tag's settings this phone's own (focus length becomes the default). */
     private fun applyToPhone(tag: TagSettings) {
         NfcTags.applyToPhone(this, tag)
-        Toast.makeText(this, "Saved as this phone's settings.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.nfc_read_saved_as_this_phone_s, Toast.LENGTH_SHORT).show()
         finish()
     }
 
@@ -137,19 +139,21 @@ class NfcReadActivity : ComponentActivity() {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             when (result) {
-                                Result.Waiting -> "Ready to read"
-                                Result.NotTapodoro -> "Not a Tapodoro tag"
-                                is Result.Read -> "Tapodoro tag"
+                                Result.Waiting -> stringResource(R.string.nfc_read_ready)
+                                Result.NotTapodoro -> stringResource(R.string.nfc_read_not_tapodoro)
+                                is Result.Read -> stringResource(R.string.nfc_read_tapodoro_tag)
                             },
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
                             when (result) {
-                                Result.Waiting -> "Hold an NFC tag against the back of the phone."
-                                Result.NotTapodoro -> "This tag won't start Tapodoro. Write it from \"Write NFC Tag\" to use it."
+                                Result.Waiting -> stringResource(R.string.nfc_read_hold_tag)
+                                Result.NotTapodoro -> stringResource(R.string.nfc_read_not_tapodoro_help)
                                 is Result.Read ->
-                                    if (result.settings.isEmpty) "Works on every phone with Tapodoro, using each phone's own settings."
-                                    else "Works on every phone with Tapodoro. Its settings run the cycles it starts."
+                                    stringResource(
+                                        if (result.settings.isEmpty) R.string.nfc_read_works_phone_settings
+                                        else R.string.nfc_read_works_tag_settings
+                                    )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -164,7 +168,7 @@ class NfcReadActivity : ComponentActivity() {
             if (result is Result.Read) {
                 ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-                        NfcTags.describe(result.settings).forEachIndexed { i, (name, value) ->
+                        NfcTags.describe(this@NfcReadActivity, result.settings).forEachIndexed { i, (name, value) ->
                             if (i > 0) HorizontalDivider()
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -172,9 +176,9 @@ class NfcReadActivity : ComponentActivity() {
                             ) {
                                 Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                                 Text(
-                                    value,
+                                    value ?: stringResource(R.string.tag_phones_setting),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = if (value.startsWith("Phone")) MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant
                                             else MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -186,16 +190,14 @@ class NfcReadActivity : ComponentActivity() {
                         onClick = { onApply(result.settings) },
                         enabled = canApply,
                         modifier = Modifier.fillMaxWidth().height(52.dp)
-                    ) { Text("Use these settings on this phone") }
+                    ) { Text(stringResource(R.string.nfc_read_use_these_settings_on_this)) }
                     Text(
-                        if (canApply) "Makes them this phone's own settings for every round, not just ones the tag starts."
-                        else "Settings are locked while a session is active.",
+                        stringResource(if (canApply) R.string.nfc_read_apply_help else R.string.settings_settings_are_locked_while_a),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Text(
-                    "Hold another tag to read it.",
+                Text(stringResource(R.string.nfc_read_hold_another_tag_to_read),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -1,5 +1,8 @@
 package io.github.sacparker09.tapodoro.ui.theme
 
+import androidx.compose.ui.res.stringResource
+import io.github.sacparker09.tapodoro.R
+
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -69,8 +72,8 @@ fun SugoPot(
     fillFrom: Int? = null
 ) {
     val level = filled.coerceIn(0, total)
-    val description = if (level >= total) "Sugo is ready: all $total rounds done"
-                      else "Sugo: $level of $total rounds in the pot"
+    val description = if (level >= total) stringResource(R.string.sugo_description_full, total)
+                      else stringResource(R.string.sugo_description_partial, level, total)
 
     val context = LocalContext.current
     val motion = animated && remember {
