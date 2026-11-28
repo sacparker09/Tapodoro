@@ -16,11 +16,11 @@ Key facts:
 
 ## Documentation
 
-- [README](https://github.com/sacparker09/TapBlock/blob/main/README.md): setup, permissions, NFC tag writing, strict mode, scheduling, and Tasker automation examples
-- [Releases](https://github.com/sacparker09/TapBlock/releases): signed APK downloads and changelogs
-- [Source code](https://github.com/sacparker09/TapBlock): full Kotlin/Jetpack Compose source, Apache 2.0
+- [README](https://github.com/sacparker09/Tapodoro/blob/main/README.md): setup, permissions, NFC tag writing, strict mode, scheduling, and Tasker automation examples
+- [Releases](https://github.com/sacparker09/Tapodoro/releases): signed APK downloads and changelogs
+- [Source code](https://github.com/sacparker09/Tapodoro): full Kotlin/Jetpack Compose source, Apache 2.0
 
 ## Optional
 
-- [Issue tracker](https://github.com/sacparker09/TapBlock/issues): bug reports and feature requests
-- [Website](https://sacparker09.github.io/TapBlock/): feature overview, comparison table, and OEM-specific battery-settings FAQ
+- [Issue tracker](https://github.com/sacparker09/Tapodoro/issues): bug reports and feature requests
+- [Website](https://sacparker09.github.io/Tapodoro/): feature overview, comparison table, and OEM-specific battery-settings FAQ

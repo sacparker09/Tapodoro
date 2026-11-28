@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sacparker09/TapBlock/releases/latest">
-    <img src="https://img.shields.io/github/v/release/sacparker09/TapBlock?label=Download&logo=android&color=00C27A" />
+  <a href="https://github.com/sacparker09/Tapodoro/releases/latest">
+    <img src="https://img.shields.io/github/v/release/sacparker09/Tapodoro?label=Download&logo=android&color=00C27A" />
   </a>
 </p>
 
@@ -60,7 +60,7 @@
 
 ## 🚀 Getting Started
 
-1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/TapBlock/releases/latest) and install it.
+1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest) and install it.
 2. **Grant permissions** — Usage Access and Display Over Other Apps are required. Tapodoro will prompt you.
 3. **Pick your apps** — Tap "Manage Blocked Apps" and select the apps you want to block.
 4. **Set up your unlock method** — Write an NFC tag in-app, or generate a QR code and print it.
