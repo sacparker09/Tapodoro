@@ -54,16 +54,21 @@ class BlockingActivity : ComponentActivity() {
 
     private val qrScanLauncher = registerForActivityResult(ScanContract()) { result ->
         awaitingScanResult = false
-        when (result.contents) {
-            null -> Unit // scan cancelled
-            QrCodeActivity.getOrCreateToken(this) -> unlockAndReturn()
-            QrCodeActivity.LEGACY_QR_CONTENT ->
+        val contents = result.contents ?: return@registerForActivityResult // scan cancelled
+        val code = HouseholdCode.parse(contents)
+        when {
+            // This phone's code or one it added; adding new ones waits for the session to end
+            code != null && QrCodes.trust(this, code.key) != QrCodes.Trust.UNKNOWN -> unlockAndReturn()
+            code != null -> Toast.makeText(
+                this, "This QR code isn't added to this phone.", Toast.LENGTH_SHORT
+            ).show()
+            contents == QrCodes.OLD_SHARED_CODE ->
                 Toast.makeText(
                     this,
-                    "That QR code is from an older version of the app. Print a new one from \"Show QR Code\".",
+                    "That QR code is from an older version of the app. Make a new one from Settings → Create QR Code.",
                     Toast.LENGTH_LONG
                 ).show()
-            else -> Toast.makeText(this, "Incorrect QR Code", Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(this, "That isn't a Tapodoro QR code.", Toast.LENGTH_SHORT).show()
         }
     }
 

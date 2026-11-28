@@ -145,6 +145,21 @@
             android:label="@string/title_activity_settings"
             android:theme="@style/Theme.Tapodoro" />
         <activity
+            android:name=".QrReadActivity"
+            android:exported="false"
+            android:label="Read QR Code"
+            android:theme="@style/Theme.Tapodoro" />
+        <!-- Shares the QR code picture (cache/qr only) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <activity
             android:name=".ReportsActivity"
             android:exported="false"
             android:label="Reports"

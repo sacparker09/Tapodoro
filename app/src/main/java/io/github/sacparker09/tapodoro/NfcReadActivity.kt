@@ -41,7 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.core.content.edit
+
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 
 /**
@@ -105,13 +105,7 @@ class NfcReadActivity : ComponentActivity() {
 
     /** Makes the tag's settings this phone's own (focus length becomes the default). */
     private fun applyToPhone(tag: TagSettings) {
-        AppSettings.prefs(this).edit {
-            tag.focusMinutes?.let { putInt(AppSettings.KEY_DEFAULT_FOCUS, it) }
-            tag.shortBreak?.let { putInt(AppSettings.KEY_SHORT_BREAK_MINUTES, it) }
-            tag.longBreak?.let { putInt(AppSettings.KEY_LONG_BREAK_MINUTES, it) }
-            tag.longBreakEvery?.let { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
-        }
-        tag.label?.let { RoundLabels.select(this, RoundLabels.add(this, it) ?: it) }
+        NfcTags.applyToPhone(this, tag)
         Toast.makeText(this, "Saved as this phone's settings.", Toast.LENGTH_SHORT).show()
         finish()
     }

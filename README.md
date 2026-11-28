@@ -76,11 +76,13 @@ Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive st
 
 ### QR Code
 
-1. Open **Settings → Show QR Code**
-2. Screenshot or print it
+1. Open **Settings → Create QR Code**. Like an NFC tag, the code can carry a focus length, break lengths and a label, or leave them to each phone
+2. Tap **Share or print**
 3. Put it somewhere that requires getting up — another room, your wallet, your desk drawer
 
-> **Upgrading from before v1.5.0?** QR codes are now unique per install. Print a new one — codes from older versions (or other phones) no longer work.
+**Sharing a code in the house:** each phone's codes carry a random household key, so a code can't be made up by someone else. To use the same printed code on another phone, open **Settings → Read QR Code** there and add it (not possible during a session). After that, scanning it starts or stops a focus on that phone too. **Settings → QR Codes This Phone Accepts** lists the codes a phone accepts; remove one, or make a new code for your phone if a printed one gets out.
+
+> **Upgrading from before v1.5.0?** Codes from those versions used one shared code that no longer works. Make a new one. Codes printed since then keep working on the phone that made them.
 
 ### Strict Mode
 

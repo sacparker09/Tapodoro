@@ -12,7 +12,14 @@ class BootCompletedReceiver : BroadcastReceiver() {
             val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
             if (prefs.getBoolean("monitoring_active", false)) {
                 Log.d("BootCompletedReceiver", "Boot completed, resuming monitoring service.")
-                startMonitoringService(context)
+                // Since Android 15 this broadcast also arrives when a force-stopped app is
+                // opened again, and starting the service from it can be refused. Opening
+                // Tapodoro restarts the service anyway, so don't crash over it
+                try {
+                    startMonitoringService(context)
+                } catch (e: IllegalStateException) {
+                    Log.w("BootCompletedReceiver", "Couldn't resume monitoring from this broadcast", e)
+                }
                 // Alarms don't survive reboot; recompute them
                 ScheduleManager.reschedule(context)
             } else {

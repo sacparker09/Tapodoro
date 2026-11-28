@@ -226,7 +226,7 @@ private fun WriteTagScreen(
 /** A titled row of chips: "Phone's" (null) plus each option. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> OptionRow(
+internal fun <T> OptionRow(
     title: String,
     options: List<T>,
     selected: T?,

@@ -5,6 +5,7 @@ package io.github.sacparker09.tapodoro
 import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.HorizontalDivider
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import androidx.compose.material3.*
@@ -174,6 +176,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var daysMask by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_DAYS, AppSettings.DEFAULT_DAYS_MASK)) }
     var overlayEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERLAY_ENABLED, true)) }
     var overlayAppCount by remember { mutableStateOf(prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size) }
+    var joinedCodes by remember { mutableStateOf(QrCodes.joined(context)) }
+    var confirmNewCode by remember { mutableStateOf(false) }
 
     // All inputs lock while a session runs so settings can't be loosened mid-session
     val editable = !isServiceActive
@@ -225,11 +229,80 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 HorizontalDivider()
                 ActionRow(
                     icon = Icons.Default.QrCode2,
-                    label = "Show QR Code",
+                    label = "Create QR Code",
                     enabled = editable,
                     onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
                 )
+                HorizontalDivider()
+                // Adding another phone's code waits for the session to end; that's checked there
+                ActionRow(
+                    icon = Icons.Default.QrCodeScanner,
+                    label = "Read QR Code",
+                    subtitle = "Add a code from another phone in the house",
+                    onClick = { context.startActivity(Intent(context, QrReadActivity::class.java)) }
+                )
             }
+        }
+
+        // Removing a code or making a new one only tightens, so both work during a session
+        SettingsSection(title = "QR Codes This Phone Accepts") {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("This phone's code", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Made with Create QR Code",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = { confirmNewCode = true }) { Text("Make new") }
+            }
+            joinedCodes.forEach { (key, name) ->
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Added from another phone",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            QrCodes.remove(context, key)
+                            joinedCodes = QrCodes.joined(context)
+                        },
+                        modifier = Modifier.semantics { contentDescription = "Remove $name" }
+                    ) { Text("Remove") }
+                }
+            }
+            if (joinedCodes.isEmpty()) {
+                Text(
+                    "To share codes in the house, add another phone's code with Read QR Code.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (confirmNewCode) {
+            AlertDialog(
+                onDismissRequest = { confirmNewCode = false },
+                title = { Text("Make a new code?") },
+                text = {
+                    Text(
+                        "Codes you've printed or shared from this phone stop working here. Phones " +
+                            "that added them keep accepting them until they remove them."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        QrCodes.newOwnKey(context)
+                        confirmNewCode = false
+                        Toast.makeText(context, "New code made. Print it from Create QR Code.", Toast.LENGTH_SHORT).show()
+                    }) { Text("Make new") }
+                },
+                dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text("Cancel") } }
+            )
         }
 
         SettingsSection(title = "Focus Cycle") {

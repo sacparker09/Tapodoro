@@ -146,29 +146,79 @@ fun MainScreen() {
         }
     }
 
+    // A household code this phone hasn't added yet, offered for adding
+    var codeToAdd by remember { mutableStateOf<HouseholdCode?>(null) }
+
+    fun refreshAfterStart() {
+        isServiceRunning = true
+        endAt = sessionEndAt(context)
+        labels = RoundLabels.all(context)
+        selectedLabel = RoundLabels.selected(context)
+        restartAt = FocusRestart.restartAt(context)
+        now = System.currentTimeMillis()
+    }
+
     val qrCodeScannerLauncher = rememberLauncherForActivityResult(
         contract = ScanContract()
     ) { result ->
-        if (result.contents == QrCodeActivity.getOrCreateToken(context)) {
-            if (isServiceRunning) {
-                stopMonitoringSession(context)
+        when (val outcome = QrCodes.handleScan(context, result.contents, sessionMinutes)) {
+            null -> Unit
+            QrCodes.ScanResult.Stopped -> {
                 Toast.makeText(context, "Focus stopped.", Toast.LENGTH_SHORT).show()
                 isServiceRunning = false
-            } else {
-                startTimedSession(context, sessionMinutes)
-                Toast.makeText(context, "Focus started.", Toast.LENGTH_SHORT).show()
-                isServiceRunning = true
-                endAt = sessionEndAt(context)
             }
-        } else if (result.contents == QrCodeActivity.LEGACY_QR_CONTENT) {
-            Toast.makeText(
+            is QrCodes.ScanResult.Started -> {
+                val minutes = outcome.code.settings.focusMinutes ?: sessionMinutes
+                Toast.makeText(context, "Focus started: $minutes min.", Toast.LENGTH_SHORT).show()
+                refreshAfterStart()
+            }
+            is QrCodes.ScanResult.NotAdded ->
+                if (outcome.sessionActive) {
+                    Toast.makeText(
+                        context,
+                        "This QR code isn't added to this phone. Codes can't be added during a session.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    codeToAdd = outcome.code
+                }
+            QrCodes.ScanResult.OldSharedCode -> Toast.makeText(
                 context,
-                "That QR code is from an older version of the app. Print a new one from Settings → Show QR Code.",
+                "That QR code is from an older version of the app. Make a new one from Settings → Create QR Code.",
                 Toast.LENGTH_LONG
             ).show()
-        } else if (result.contents != null) {
-            Toast.makeText(context, "Incorrect QR Code", Toast.LENGTH_SHORT).show()
+            QrCodes.ScanResult.NotTapodoro ->
+                Toast.makeText(context, "That isn't a Tapodoro QR code.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    codeToAdd?.let { code ->
+        AlertDialog(
+            onDismissRequest = { codeToAdd = null },
+            title = { Text("Add this QR code?") },
+            text = {
+                Text(
+                    "It's another phone's Tapodoro code. Once added, scanning it starts or stops a " +
+                        "focus on this phone too." +
+                        NfcTags.describe(code.settings)
+                            .filterNot { it.second.startsWith("Phone") }
+                            .joinToString("") { "\n• ${it.first}: ${it.second}" }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    codeToAdd = null
+                    if (QrCodes.join(context, code)) {
+                        NfcTags.startRound(context, code.settings, sessionMinutes)
+                        Toast.makeText(context, "Code added. Focus started.", Toast.LENGTH_SHORT).show()
+                        refreshAfterStart()
+                    }
+                }) { Text("Add and start") }
+            },
+            dismissButton = {
+                TextButton(onClick = { codeToAdd = null }) { Text("Cancel") }
+            }
+        )
     }
 
     DisposableEffect(lifecycleOwner) {

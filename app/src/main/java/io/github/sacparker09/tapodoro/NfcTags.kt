@@ -3,6 +3,7 @@ package io.github.sacparker09.tapodoro
 import android.content.Context
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
+import androidx.core.content.edit
 
 /**
  * Tapodoro NFC tags. Every tag holds the same MIME record, so one tag works on every phone
@@ -30,19 +31,37 @@ object NfcTags {
     }
 
     /**
-     * Starts a round from a tag. Its focus length (or the phone's default) sets the round,
-     * its label is picked for this and later rounds, and its break settings run this cycle.
-     * Returns true when the tag set the length, so the length picker can be skipped.
+     * Starts a round from a tag or QR code. Its focus length (or [fallbackMinutes]) sets the
+     * round, its label is picked for this and later rounds, and its break settings run this
+     * cycle. Returns true when it set the length, so the length picker can be skipped.
      */
-    fun startRound(context: Context, tag: TagSettings): Boolean {
+    fun startRound(
+        context: Context,
+        tag: TagSettings,
+        fallbackMinutes: Int = AppSettings.defaultFocusMinutes(context)
+    ): Boolean {
         tag.label?.let { label ->
             // Added to the phone's labels; still used for the round if that list is full
             RoundLabels.select(context, RoundLabels.add(context, label) ?: label)
         }
-        startTimedSession(context, tag.focusMinutes ?: AppSettings.defaultFocusMinutes(context))
+        startTimedSession(context, tag.focusMinutes ?: fallbackMinutes)
         // After starting: a fresh start resets the cycle, which clears earlier tag settings
         FocusCycle.applyTag(context, tag)
         return tag.focusMinutes != null
+    }
+
+    /**
+     * Makes a tag's or code's settings this phone's own: its focus length becomes the default
+     * and its breaks and label replace the phone's. Callers keep this out of sessions.
+     */
+    fun applyToPhone(context: Context, tag: TagSettings) {
+        AppSettings.prefs(context).edit {
+            tag.focusMinutes?.let { putInt(AppSettings.KEY_DEFAULT_FOCUS, it) }
+            tag.shortBreak?.let { putInt(AppSettings.KEY_SHORT_BREAK_MINUTES, it) }
+            tag.longBreak?.let { putInt(AppSettings.KEY_LONG_BREAK_MINUTES, it) }
+            tag.longBreakEvery?.let { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
+        }
+        tag.label?.let { RoundLabels.select(context, RoundLabels.add(context, it) ?: it) }
     }
 
     /** "50-min focus · 10-min short breaks · …" for the read screen and toasts. */
