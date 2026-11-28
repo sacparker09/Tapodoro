@@ -1,0 +1,15 @@
+Tapodoro
+Copyright 2026 sacparker09
+
+This product is a modified version of TapBlok
+(https://github.com/cajdata/TapBlok) by Chris Johnson,
+licensed under the Apache License, Version 2.0.
+
+Changes from TapBlok include the Tapodoro name and icon, timed focus
+sessions with a focus cycle (short and long breaks), the full-screen
+session cover, lock screen countdown and Live Update notifications,
+and accessibility updates.
+
+Pomodoro Technique(R) and Pomodoro(R) are registered trademarks of
+Francesco Cirillo. Tapodoro is not affiliated with, associated with,
+or endorsed by Francesco Cirillo.

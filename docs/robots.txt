@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tapblok.com/sitemap.xml
+Sitemap: https://sacparker09.github.io/TapBlock/sitemap.xml

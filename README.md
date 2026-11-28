@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cajdata/TapBlok/releases/latest">
-    <img src="https://img.shields.io/github/v/release/cajdata/TapBlok?label=Download&logo=android&color=00C27A" />
+  <a href="https://github.com/sacparker09/TapBlock/releases/latest">
+    <img src="https://img.shields.io/github/v/release/sacparker09/TapBlock?label=Download&logo=android&color=00C27A" />
   </a>
 </p>
 
@@ -60,7 +60,7 @@
 
 ## 🚀 Getting Started
 
-1. **Install** — Download the APK from the [latest release](https://github.com/cajdata/TapBlok/releases/latest) and install it.
+1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/TapBlock/releases/latest) and install it.
 2. **Grant permissions** — Usage Access and Display Over Other Apps are required. Tapodoro will prompt you.
 3. **Pick your apps** — Tap "Manage Blocked Apps" and select the apps you want to block.
 4. **Set up your unlock method** — Write an NFC tag in-app, or generate a QR code and print it.
@@ -68,13 +68,11 @@
 
 ### NFC Tags
 
-Any NDEF-compatible NFC tag works. Personally, I use and recommend these [NTAG215 NFC sticker tags (black, adhesive)](https://amzn.to/418E7nb) — they're low-profile, stick well, and the black color blends in wherever you put them. A pack of 10 is a few dollars.
+Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive sticker tags blend in wherever you put them, and a pack of 10 is a few dollars.
 
 1. Tap **Write NFC Tag** in the app
 2. Hold your tag to the back of your phone
 3. Done — place the tag somewhere that adds friction (not next to your phone)
-
-> As an Amazon Associate I earn from qualifying purchases.
 
 ### QR Code
 
@@ -98,13 +96,13 @@ Enable **Settings → Allow automation apps**, then have your automation app sen
 
 ```
 # Start a session
-am broadcast -n com.cj.tapblok/.ScheduleReceiver -a com.cj.tapblok.SCHEDULE_START
+am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sacparker09.tapodoro.SCHEDULE_START
 
 # Stop a session
-am broadcast -n com.cj.tapblok/.ScheduleReceiver -a com.cj.tapblok.SCHEDULE_STOP
+am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sacparker09.tapodoro.SCHEDULE_STOP
 ```
 
-In Tasker: **System → Send Intent** with Action `com.cj.tapblok.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `com.cj.tapblok`, Class `com.cj.tapblok.ScheduleReceiver`, Target `Broadcast Receiver`. This opens up location-based blocking, calendar-triggered sessions, and similar automations. External triggers are ignored unless the toggle is on.
+In Tasker: **System → Send Intent** with Action `io.github.sacparker09.tapodoro.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `io.github.sacparker09.tapodoro`, Class `io.github.sacparker09.tapodoro.ScheduleReceiver`, Target `Broadcast Receiver`. This opens up location-based blocking, calendar-triggered sessions, and similar automations. External triggers are ignored unless the toggle is on.
 
 ---
 
@@ -139,10 +137,12 @@ Contributions are welcome.
 
 ## 📄 License
 
-Apache 2.0 — see [LICENSE](LICENSE) for details.
+Apache 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
 
----
+## 🙏 Credits
 
-<p align="center">
-  Made in Denver, CO 🏔️
-</p>
+Tapodoro is a fork of [TapBlok](https://github.com/cajdata/TapBlok) by Chris Johnson, used and modified under the Apache License 2.0. TapBlok is the original author's project; Tapodoro is independent of it and not endorsed by its author.
+
+## ™️ Trademark Notice
+
+Tapodoro is an independent app and is not affiliated with, associated with, or endorsed by Francesco Cirillo. Pomodoro Technique® and Pomodoro® are registered trademarks of Francesco Cirillo.

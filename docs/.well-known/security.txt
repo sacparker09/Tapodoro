@@ -1,5 +1,5 @@
-Contact: mailto:tapblokdev@gmail.com
+Contact: https://github.com/sacparker09/TapBlock/security/advisories/new
 Expires: 2027-07-06T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://tapblok.com/.well-known/security.txt
-Policy: https://github.com/cajdata/TapBlok/blob/main/SECURITY.md
+Canonical: https://sacparker09.github.io/TapBlock/.well-known/security.txt
+Policy: https://github.com/sacparker09/TapBlock/blob/main/SECURITY.md
