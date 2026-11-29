@@ -460,4 +460,20 @@
     <string name="main_hold_a11y_cancel">cancelar</string>
     <string name="main_hold_a11y_holding">Esperando. Toca dos veces otra vez para cancelar.</string>
     <string name="blocking_unlocks_at_spoken">Se desbloquea en %1$s, a las %2$s</string>
+    <!-- Work shift breaks -->
+    <string name="settings_shift_breaks">Descansos de la jornada laboral</string>
+    <string name="settings_shift_breaks_caption">Añade «Empezar jornada» a la pantalla principal. Durante la jornada, un descanso de 10 minutos más o menos cada 4 horas y un descanso para comer de 30 minutos antes de que acabe la 5.ª hora (y la 10.ª) sustituyen al descanso habitual. Es un recordatorio, no asesoramiento legal: tus descansos los da tu empresa.</string>
+    <string name="shift_start">Empezar jornada</string>
+    <string name="shift_end">Terminar jornada</string>
+    <string name="shift_title">Jornada laboral</string>
+    <string name="shift_next_rest">Descanso hacia las %1$s</string>
+    <string name="shift_next_meal">Descanso para comer antes de las %1$s</string>
+    <string name="shift_take_meal_now">Hacer ya el descanso para comer</string>
+    <string name="shift_take_rest_now">Hacer ya el descanso</string>
+    <string name="shift_caption">Los descansos y la comida sustituyen al descanso entre rondas cuando tocan.</string>
+    <string name="break_rest">Descanso laboral</string>
+    <string name="break_meal">Descanso para comer</string>
+    <string name="shift_rest_title">Hora de descansar</string>
+    <string name="shift_meal_title">Hora de comer</string>
+    <string name="shift_break_text">Aléjate del trabajo durante %1$d minutos. La siguiente ronda empieza cuando acabe el descanso.</string>
 </resources>

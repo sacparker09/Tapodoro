@@ -170,11 +170,8 @@ class AppMonitoringService : Service() {
                         // The round counts, and its break starts right away; the break
                         // notification replaces the "session ended" one
                         FocusCycle.completeOne(localContext)
-                        FocusRestart.schedule(
-                            localContext,
-                            FocusCycle.nextBreakMinutes(localContext),
-                            longBreak = FocusCycle.isLongBreakDue(localContext)
-                        )
+                        // The cycle's break, or a work-shift rest or meal when one is due
+                        FocusRestart.scheduleAfterRound(localContext)
                     } else {
                         showSessionEndedNotification()
                     }
@@ -193,7 +190,9 @@ class AppMonitoringService : Service() {
 
                 // The quick picker can change the length just after the session starts
                 val endAt = sessionEndAt(localContext)
-                if (endAt != notifiedEndAt) {
+                // Not once the service is shutting down: onDestroy clears the end time, and
+                // posting then would leave a stale "Tapodoro is Active" behind
+                if (endAt != notifiedEndAt && isRunning) {
                     notifiedEndAt = endAt
                     notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
                 }
@@ -352,7 +351,8 @@ class AppMonitoringService : Service() {
     }
 
     private fun refreshNotification() {
-        try {
+    if (!isRunning) return
+    try {
             notificationManager().notify(NOTIFICATION_ID, buildNotification(sessionEndAt(this)))
         } catch (e: SecurityException) {
             // POST_NOTIFICATIONS not granted
@@ -370,6 +370,10 @@ class AppMonitoringService : Service() {
         serviceScope.cancel()
         breakTimer?.cancel()
         overlay.stop()
+        // Backstop for a loop pass already under way on the IO thread: clear its notification
+        // once it's done, unless a new session has started meanwhile and owns the id again
+        val nm = notificationManager()
+        android.os.Handler(mainLooper).postDelayed({ if (!isRunning) nm.cancel(NOTIFICATION_ID) }, 1_500)
         runCatching { unregisterReceiver(screenOffReceiver) }
         SessionSurfaces.refresh(this)
         Log.d("AppMonitoringService", "Service has been destroyed.")

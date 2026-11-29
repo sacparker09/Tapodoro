@@ -33,20 +33,56 @@ object FocusRestart {
     fun isLongBreak(context: Context): Boolean =
         AppSettings.prefs(context).getBoolean(AppSettings.KEY_RESTART_LONG_BREAK, false)
 
-    /** "Short break", "Long break", or plain "Break" when the focus cycle is off. */
+    // "rest" or "meal" while the pending break is a work-shift break (see WorkShift)
+    const val KEY_SHIFT_BREAK = "restart_shift_break"
+
+    /** The work-shift rest or meal the pending break is, if it's one. */
+    fun shiftBreak(context: Context): WorkShift.Kind? =
+        AppSettings.prefs(context).getString(KEY_SHIFT_BREAK, null)
+            ?.let { name -> WorkShift.Kind.entries.firstOrNull { it.name == name } }
+
+    /** "Rest break", "Meal break", "Short break", "Long break", or plain "Break" when the focus cycle is off. */
     fun breakTitle(context: Context): String = context.getString(
         when {
+            shiftBreak(context) == WorkShift.Kind.MEAL -> R.string.break_meal
+            shiftBreak(context) == WorkShift.Kind.REST -> R.string.break_rest
             !FocusCycle.isEnabled(context) -> R.string.break_plain
             isLongBreak(context) -> R.string.break_long
             else -> R.string.break_short
         }
     )
 
-    fun schedule(context: Context, breakMinutes: Int, longBreak: Boolean = isLongBreak(context)) {
+    /**
+     * The break after a focus-cycle round: the cycle's short or long one, or a work-shift rest
+     * or meal when one is due (never shorter than the cycle's own break).
+     */
+    fun scheduleAfterRound(context: Context) {
+        val normal = FocusCycle.nextBreakMinutes(context)
+        val longBreak = FocusCycle.isLongBreakDue(context)
+        val nextRound = AppSettings.prefs(context)
+            .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
+        val shift = WorkShift.dueAfterRound(context, nextRound, normal)
+        if (shift == null) {
+            schedule(context, normal, longBreak)
+        } else {
+            WorkShift.record(context, shift)
+            schedule(context, maxOf(normal, shift.minutes), longBreak, shiftBreak = shift)
+        }
+    }
+
+    fun schedule(
+        context: Context,
+        breakMinutes: Int,
+        longBreak: Boolean = isLongBreak(context),
+        shiftBreak: WorkShift.Kind? = null
+    ) {
         val at = System.currentTimeMillis() + breakMinutes * 60_000L
         AppSettings.prefs(context).edit()
             .putLong(AppSettings.KEY_RESTART_AT, at)
             .putBoolean(AppSettings.KEY_RESTART_LONG_BREAK, longBreak)
+            .apply {
+                if (shiftBreak != null) putString(KEY_SHIFT_BREAK, shiftBreak.name) else remove(KEY_SHIFT_BREAK)
+            }
             .apply()
         setAlarm(context, at)
         setNudge(context, at)
@@ -72,6 +108,7 @@ object FocusRestart {
         AppSettings.prefs(context).edit()
             .remove(AppSettings.KEY_RESTART_AT)
             .remove(AppSettings.KEY_RESTART_LONG_BREAK)
+            .remove(KEY_SHIFT_BREAK)
             .apply()
         alarmManager(context).cancel(alarmIntent(context))
         alarmManager(context).cancel(nudgeIntent(context))

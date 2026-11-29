@@ -21,6 +21,10 @@ class TapodoroBackupAgent : BackupAgent() {
         internal val SESSION_KEYS = setOf(
             AppSettings.KEY_MONITORING_ACTIVE,
             FocusDnd.KEY_PREVIOUS_FILTER,
+            FocusRestart.KEY_SHIFT_BREAK,
+            WorkShift.KEY_STARTED_AT,
+            WorkShift.KEY_RESTS,
+            WorkShift.KEY_MEALS,
             AppSettings.KEY_SESSION_STARTED_AT,
             AppSettings.KEY_SESSION_END_AT,
             AppSettings.KEY_RESTART_AT,

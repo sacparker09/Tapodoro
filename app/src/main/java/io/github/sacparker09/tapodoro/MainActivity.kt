@@ -486,6 +486,16 @@ fun MainScreen() {
                 // every second during a round or break, so this re-reads the stats then.
                 FocusStatsCard(refresh = now)
 
+                // Work shift: rests and meal breaks between rounds (Settings → Work shift breaks)
+                if (WorkShift.isEnabled(context)) {
+                    WorkShiftCard(now = now, roundRunning = isServiceRunning) {
+                        isServiceRunning = isServiceRunning(context, AppMonitoringService::class.java) &&
+                            FocusRestart.restartAt(context) <= System.currentTimeMillis() // a break just taken: stopping
+                        restartAt = FocusRestart.restartAt(context)
+                        now = System.currentTimeMillis()
+                    }
+                }
+
                 // Tag scans outside the app are silently dropped while this is off
                 if (nfcLaunchBlocked) {
                     ElevatedCard(modifier = Modifier.fillMaxWidth()) {

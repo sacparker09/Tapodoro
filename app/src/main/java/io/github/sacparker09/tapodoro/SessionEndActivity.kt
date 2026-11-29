@@ -196,6 +196,8 @@ private fun CycleBreakScreen(
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var chosenMinutes by remember { mutableStateOf(FocusCycle.nextBreakMinutes(context)) }
     val longBreak = remember { FocusRestart.isLongBreak(context) }
+    // A work-shift rest or meal: says so, and isn't cut short from here
+    val shift = remember { FocusRestart.shiftBreak(context) }
     val every = remember { FocusCycle.longBreakEvery(context) }
     val potLevel = remember { FocusCycle.potLevel(context) }
     val distractions = remember { DistractionLog.summary(context, DistractionLog.lastRound(context)) }
@@ -226,21 +228,29 @@ private fun CycleBreakScreen(
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            stringResource(if (longBreak) R.string.end_dinner_served else R.string.end_round_complete),
+        when (shift) {
+            WorkShift.Kind.MEAL -> stringResource(R.string.shift_meal_title)
+            WorkShift.Kind.REST -> stringResource(R.string.shift_rest_title)
+            null -> stringResource(if (longBreak) R.string.end_dinner_served else R.string.end_round_complete)
+        },
             color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            if (longBreak) stringResource(R.string.end_long_break_text, every)
-            else stringResource(R.string.end_short_break_text, potLevel, every),
+            when {
+                shift != null -> stringResource(R.string.shift_break_text, shift.minutes)
+                longBreak -> stringResource(R.string.end_long_break_text, every)
+                else -> stringResource(R.string.end_short_break_text, potLevel, every)
+            },
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
-        Text(distractions, color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
+        // A rest or meal taken mid-round has no finished round to report on
+        if (shift == null) Text(distractions, color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         Text(
-            stringResource(if (longBreak) R.string.break_long else R.string.break_short).uppercase(),
+            FocusRestart.breakTitle(context).uppercase(),
             color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         Text(
@@ -274,30 +284,32 @@ private fun CycleBreakScreen(
         ) {
             Text(stringResource(R.string.session_end_enjoy_the_break), fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(12.dp))
-        OutlinedButton(
-            onClick = onStartNow,
-            border = BorderStroke(1.dp, BrandOrangeLight),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-        ) {
-            Text(stringResource(R.string.session_end_start_the_next_round_now), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        if (shift == null) {
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onStartNow,
+                border = BorderStroke(1.dp, BrandOrangeLight),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            ) {
+                Text(stringResource(R.string.session_end_start_the_next_round_now), fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.height(28.dp))
+            Text(stringResource(R.string.session_end_change_break_length), color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Spacer(Modifier.height(6.dp))
+            MinuteGrid(
+                options = (FocusCycle.SHORT_BREAK_OPTIONS + FocusCycle.LONG_BREAK_OPTIONS).distinct().sorted(),
+                selected = chosenMinutes
+            ) {
+                chosenMinutes = it
+                onChangeBreak(it)
+                restartAt = FocusRestart.restartAt(context)
+            }
+            Text(stringResource(R.string.session_end_counts_from_now),
+                color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
+            )
         }
-        Spacer(Modifier.height(28.dp))
-        Text(stringResource(R.string.session_end_change_break_length), color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-        Spacer(Modifier.height(6.dp))
-        MinuteGrid(
-            options = (FocusCycle.SHORT_BREAK_OPTIONS + FocusCycle.LONG_BREAK_OPTIONS).distinct().sorted(),
-            selected = chosenMinutes
-        ) {
-            chosenMinutes = it
-            onChangeBreak(it)
-            restartAt = FocusRestart.restartAt(context)
-        }
-        Text(stringResource(R.string.session_end_counts_from_now),
-            color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
-        )
         Spacer(Modifier.height(20.dp))
         TextButton(onClick = onEndCycle) {
             Text(stringResource(R.string.session_end_end_the_cycle), color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)

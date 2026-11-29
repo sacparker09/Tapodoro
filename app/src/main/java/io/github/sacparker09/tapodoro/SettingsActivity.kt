@@ -187,6 +187,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var breaksAllowed by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAKS_ALLOWED, AppSettings.DEFAULT_BREAKS_ALLOWED)) }
     var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
+    var shiftBreaks by remember { mutableStateOf(WorkShift.isEnabled(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
     var labelColors by remember { mutableStateOf(RoundLabels.colors(context)) }
@@ -349,7 +350,18 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             )
             SettingsSwitchRow(
-                label = stringResource(R.string.settings_nudge_before_a_break_ends),
+                label = stringResource(R.string.settings_shift_breaks),
+                caption = stringResource(R.string.settings_shift_breaks_caption),
+                checked = shiftBreaks,
+                enabled = editable,
+                onCheckedChange = {
+                    shiftBreaks = it
+                    prefs.edit { putBoolean(WorkShift.KEY_ENABLED, it) }
+                    if (!it) WorkShift.end(context)
+                }
+            )
+            SettingsSwitchRow(
+            label = stringResource(R.string.settings_nudge_before_a_break_ends),
                 caption = stringResource(R.string.settings_two_short_buzzes_a_minute),
                 checked = breakNudge,
                 // Only changes a reminder, never loosens blocking, so it stays editable

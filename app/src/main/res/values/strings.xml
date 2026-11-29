@@ -457,5 +457,21 @@
     <string name="main_hold_a11y_cancel">cancel</string>
     <string name="main_hold_a11y_holding">Holding. Double-tap again to cancel.</string>
     <string name="blocking_unlocks_at_spoken">Unlocks in %1$s, at %2$s</string>
+    <!-- Work shift breaks -->
+    <string name="settings_shift_breaks">Work shift breaks</string>
+    <string name="settings_shift_breaks_caption">Adds Start shift to the main screen. During a shift, a 10-minute rest about every 4 hours and a 30-minute meal break before the end of the 5th hour (and the 10th) take the place of the usual break. A reminder, not legal advice: your employer provides your breaks.</string>
+    <string name="shift_start">Start work shift</string>
+    <string name="shift_end">End shift</string>
+    <string name="shift_title">Work shift</string>
+    <string name="shift_next_rest">Rest break around %1$s</string>
+    <string name="shift_next_meal">Meal break by %1$s</string>
+    <string name="shift_take_meal_now">Take your meal break now</string>
+    <string name="shift_take_rest_now">Take your rest break now</string>
+    <string name="shift_caption">Rests and meals take the place of the break between rounds when they\'re due.</string>
+    <string name="break_rest">Rest break</string>
+    <string name="break_meal">Meal break</string>
+    <string name="shift_rest_title">Time for a rest break</string>
+    <string name="shift_meal_title">Time for your meal break</string>
+    <string name="shift_break_text">Step away from work for %1$d minutes. The next round starts when the break is over.</string>
 </resources>
 
