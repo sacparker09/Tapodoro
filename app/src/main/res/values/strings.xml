@@ -361,7 +361,8 @@
     <string name="status_blocking_apps">Blocking apps</string>
     <string name="notif_active">Tapodoro is Active</string>
     <string name="notif_focus_resumes">Focus resumes at %1$s.</string>
-    <string name="notif_focus_ends">Focus ends at %1$s.</string>
+    <string name="notif_less_than_a_minute">Less than 1 minute</string>
+    <string name="notif_chip_under_a_minute">&lt;1 min</string>
     <string name="notif_blocking_on">App blocking is on.</string>
     <string name="notif_back_in_a_minute">Back to focus in 1 min.</string>
     <string name="notif_focus_starts_again">Focus starts again at %1$s.</string>

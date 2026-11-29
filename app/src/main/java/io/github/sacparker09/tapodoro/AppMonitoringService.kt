@@ -41,6 +41,8 @@ class AppMonitoringService : Service() {
     private val temporarilyUnlockedApps = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private lateinit var overlay: SessionCover
     @Volatile private var notifiedEndAt = 0L
+    // Minutes left as last shown in the notification (0 = under a minute)
+    @Volatile private var notifiedMinutes = -1
 
     companion object {
         const val NOTIFICATION_ID = 1
@@ -178,7 +180,7 @@ class AppMonitoringService : Service() {
                 val endAt = sessionEndAt(localContext)
                 // Not once the service is shutting down: onDestroy clears the end time, and
                 // posting then would leave a stale "Tapodoro is Active" behind
-                if (endAt != notifiedEndAt && isRunning) {
+                if ((endAt != notifiedEndAt || minutesLeftShown(localContext) != notifiedMinutes) && isRunning) {
                     notifiedEndAt = endAt
                     notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
                 }
@@ -188,6 +190,8 @@ class AppMonitoringService : Service() {
                 if (!isScreenOn()) {
                     deviceUnlockedAndSettled() // marks the phone as locked for the unlock grace period
                     val untilEnd = sessionEndAt(localContext).let { if (it > 0) it - System.currentTimeMillis() else Long.MAX_VALUE }
+                        // and wake when the minutes shown in the notification change
+                        .coerceAtMost(sessionTimeLeft(localContext).let { if (it > 0) it % 60_000L + 1 else Long.MAX_VALUE })
                     kotlinx.coroutines.withTimeoutOrNull(untilEnd.coerceIn(1_000L, SCREEN_OFF_POLL_MS)) { wake.receive() }
                     continue
                 }
@@ -226,6 +230,12 @@ class AppMonitoringService : Service() {
         return START_STICKY
     }
 
+    /** Whole minutes of focus left, rounded up as the notification shows them; 0 under a minute. */
+    private fun minutesLeftShown(context: Context): Int {
+        val left = sessionTimeLeft(context)
+        return if (left < 60_000L) 0 else ((left + 59_999L) / 60_000L).toInt()
+    }
+
     private fun notificationManager() =
         getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
 
@@ -239,6 +249,7 @@ class AppMonitoringService : Service() {
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+        notifiedMinutes = minutesLeftShown(this)
         val breakEnd = breakEndAt(this)
         // "Study · Round 2 of 4"; just the title without the cycle
         fun withRound(title: String) =
@@ -253,14 +264,22 @@ class AppMonitoringService : Service() {
                 .setChronometerCountDown(true)
             requestLiveUpdate(builder)
         } else if (endAt > 0) {
-            // Live countdown in the notification header
-            // The round's label replaces "Focusing": "Writing · Round 2 of 4"
-            builder.setContentTitle(withRound(RoundLabels.ofCurrentRound(this) ?: getString(R.string.status_focusing)))
-                .setContentText(getString(R.string.notif_focus_ends, formatClockTime(this, endAt)))
-                .setWhen(endAt)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true)
+            // One line, updated each minute: "Writing · Round 2 of 4 · 12 min", then
+            // "Less than 1 minute" for the last minute. The round's label replaces "Focusing"
+            val minutes = notifiedMinutes
+            val title = if (minutes == 0) getString(R.string.notif_less_than_a_minute)
+                else getString(R.string.title_with_detail,
+                    withRound(RoundLabels.ofCurrentRound(this) ?: getString(R.string.status_focusing)),
+                    getString(R.string.duration_minutes, minutes))
+            builder.setContentTitle(title)
+                .setShowWhen(false)
+            // The status-bar chip: "12 min", "<1 min"
+            if (Build.VERSION.SDK_INT >= 36) {
+                builder.addExtras(android.os.Bundle().apply {
+                    putCharSequence("android.shortCriticalText",
+                        if (minutes == 0) getString(R.string.notif_chip_under_a_minute) else getString(R.string.duration_minutes, minutes))
+                })
+            }
             // Android 16+ Live Update: asks the system to promote this countdown to the
             // status-bar chip, lock screen and always-on display. The system (and the user,
             // per app) decides; if refused it stays a normal ongoing notification.

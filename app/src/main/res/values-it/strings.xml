@@ -363,7 +363,8 @@
     <string name="status_blocking_apps">Blocco delle app</string>
     <string name="notif_active">Tapodoro è attivo</string>
     <string name="notif_focus_resumes">La concentrazione riprende alle %1$s.</string>
-    <string name="notif_focus_ends">La concentrazione finisce alle %1$s.</string>
+    <string name="notif_less_than_a_minute">Meno di 1 minuto</string>
+    <string name="notif_chip_under_a_minute">&lt;1 min</string>
     <string name="notif_blocking_on">Il blocco delle app è attivo.</string>
     <string name="notif_back_in_a_minute">Si torna a concentrarsi tra 1 min.</string>
     <string name="notif_focus_starts_again">La concentrazione riprende alle %1$s.</string>

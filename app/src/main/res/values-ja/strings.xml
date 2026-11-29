@@ -345,7 +345,8 @@
     <string name="status_blocking_apps">アプリをブロック中</string>
     <string name="notif_active">Tapodoro が動作中です</string>
     <string name="notif_focus_resumes">%1$s に集中を再開します。</string>
-    <string name="notif_focus_ends">%1$s に集中が終わります。</string>
+    <string name="notif_less_than_a_minute">残り1分未満</string>
+    <string name="notif_chip_under_a_minute">1分未満</string>
     <string name="notif_blocking_on">アプリのブロックがオンです。</string>
     <string name="notif_back_in_a_minute">1分後に集中に戻ります。</string>
     <string name="notif_focus_starts_again">%1$s に集中を再開します。</string>
