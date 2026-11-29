@@ -95,6 +95,7 @@
             android:theme="@style/Theme.Tapodoro" />
         <activity
             android:name=".BlockingActivity"
+            android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/title_activity_blocking"
             android:launchMode="singleInstance"

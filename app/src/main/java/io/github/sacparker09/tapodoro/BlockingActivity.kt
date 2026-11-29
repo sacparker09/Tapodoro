@@ -95,7 +95,7 @@ class BlockingActivity : ComponentActivity() {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
             startActivity(intent)
-            finish()
+            finishAndRemoveTask()
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -109,12 +109,13 @@ class BlockingActivity : ComponentActivity() {
                     strictMode = strictMode,
                     unlockMinutes = unlockMinutes,
                     onGoHomeClick = goHome,
+                    onBlockingOver = { closeIfBlockingOver() },
                     onTakeBreakClick = {
                         val breakIntent = Intent(this, AppMonitoringService::class.java).apply {
                             action = AppMonitoringService.ACTION_START_BREAK
                         }
                         startService(breakIntent)
-                        finish()
+                        finishAndRemoveTask()
                     },
                     onScanToUnlockClick = {
                         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
@@ -132,7 +133,20 @@ class BlockingActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (closeIfBlockingOver()) return
         AppForeground.onBlockingResumed(blockedPackage)
+    }
+
+    /**
+     * Closes the block screen once focus time is over or a pause has begun, so the app
+     * underneath opens instead of staying stuck behind a stale block screen.
+     * Returns true if it closed.
+     */
+    private fun closeIfBlockingOver(): Boolean {
+        if (isFinishing) return true
+        if (isBlockingInEffect(this)) return false
+        finishAndRemoveTask()
+        return true
     }
 
     override fun onPause() {
@@ -141,12 +155,13 @@ class BlockingActivity : ComponentActivity() {
     }
 
     // The block screen is a gate, not a destination — close it whenever it leaves the
-    // screen so it doesn't linger in the back stack after an unlock or app switch.
+    // screen so it doesn't linger after an unlock or app switch. Its recent-apps card goes
+    // too: tapping a leftover card would reopen the block screen after focus time is over.
     // Skipped while the QR scanner is up, since that covers this activity too.
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations && !isFinishing && !awaitingScanResult) {
-            finish()
+            finishAndRemoveTask()
         }
     }
 
@@ -169,9 +184,13 @@ class BlockingActivity : ComponentActivity() {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(launch)
         }
-        finish()
+        finishAndRemoveTask()
     }
 }
+
+/** True while a session is blocking apps: running, not past its end, and not paused. */
+fun isBlockingInEffect(context: Context): Boolean =
+    isSessionActive(context) && !isSessionExpired(context) && breakEndAt(context) == 0L
 
 @Composable
 fun BlockingScreen(
@@ -179,6 +198,7 @@ fun BlockingScreen(
     strictMode: Boolean,
     unlockMinutes: Int,
     onGoHomeClick: () -> Unit,
+    onBlockingOver: () -> Unit,
     onTakeBreakClick: () -> Unit,
     onScanToUnlockClick: () -> Unit
 ) {
@@ -194,6 +214,7 @@ fun BlockingScreen(
         while (true) {
             now = System.currentTimeMillis()
             endAt = sessionEndAt(context)
+            if (!isBlockingInEffect(context)) onBlockingOver()
             kotlinx.coroutines.delay(1_000)
         }
     }
