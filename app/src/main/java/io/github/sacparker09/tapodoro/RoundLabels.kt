@@ -66,6 +66,21 @@ object RoundLabels {
         return label
     }
 
+    /**
+     * Moves the label at [from] to [to] (the main screen's chips follow this order). Each
+     * label's colour is saved first, so none changes because its position did.
+     */
+    fun move(context: Context, from: Int, to: Int) {
+        val labels = all(context)
+        if (from !in labels.indices || to !in labels.indices || from == to) return
+        saveColors(context, colors(context))
+        save(context, moved(labels, from, to))
+    }
+
+    /** [list] with the item at [from] moved to [to]. */
+    internal fun <T> moved(list: List<T>, from: Int, to: Int): List<T> =
+        list.toMutableList().apply { add(to, removeAt(from)) }
+
     fun remove(context: Context, label: String) {
         save(context, all(context).filterNot { it == label })
         if (selected(context) == label) select(context, null)

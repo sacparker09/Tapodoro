@@ -504,4 +504,8 @@
     <string name="battery_tip_text">I telefoni %1$s possono sospendere le app per risparmiare batteria, e questo può fermare il blocco durante un round. In Info app → Batteria, scegli Senza restrizioni.</string>
     <string name="battery_tip_open">Apri Info app</string>
     <string name="battery_tip_dismiss">Ho capito</string>
+    <!-- Reordering labels -->
+    <string name="settings_labels_reorder_help">Tieni premuta un\'etichetta e trascinala per cambiare l\'ordine.</string>
+    <string name="settings_label_move_up">Sposta su %1$s</string>
+    <string name="settings_label_move_down">Sposta giù %1$s</string>
 </resources>

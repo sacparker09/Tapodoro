@@ -41,6 +41,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
+import kotlin.math.roundToInt
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -192,6 +204,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var shiftRules by remember { mutableStateOf(WorkShift.rules(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
+    // Reordering labels by dragging
+    var draggingLabel by remember { mutableStateOf<String?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    var labelRowHeight by remember { mutableIntStateOf(1) }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var labelColors by remember { mutableStateOf(RoundLabels.colors(context)) }
     var renaming by remember { mutableStateOf<String?>(null) }
     var colorFor by remember { mutableStateOf<String?>(null) }
@@ -498,11 +515,81 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            savedLabels.forEach { label ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            // Hold a row and drag it to reorder; the rows it passes slide aside to show where
+            // it will land. Screen readers get Move up / Move down actions instead.
+            fun moveLabel(from: Int, to: Int) {
+                RoundLabels.move(context, from, to)
+                savedLabels = RoundLabels.all(context)
+                labelColors = RoundLabels.colors(context)
+            }
+            val moveUpTemplate = stringResource(R.string.settings_label_move_up)
+            val moveDownTemplate = stringResource(R.string.settings_label_move_down)
+            savedLabels.forEachIndexed { index, label ->
+            val isDragging = draggingLabel == label
+            val dragFrom = savedLabels.indexOf(draggingLabel)
+            val dragTo = if (dragFrom < 0) -1
+                else (dragFrom + (dragOffset / labelRowHeight).roundToInt()).coerceIn(0, savedLabels.lastIndex)
+            // Rows between the dragged row's start and its drop spot make room for it
+            val shift by animateFloatAsState(
+                targetValue = when {
+                    dragFrom < 0 || isDragging -> 0f
+                    dragFrom < dragTo && index in (dragFrom + 1)..dragTo -> -labelRowHeight.toFloat()
+                    dragFrom > dragTo && index in dragTo until dragFrom -> labelRowHeight.toFloat()
+                    else -> 0f
+                },
+                label = "labelShift"
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onSizeChanged { labelRowHeight = it.height.coerceAtLeast(1) }
+                    .zIndex(if (isDragging) 1f else 0f)
+                    .graphicsLayer {
+                        translationY = if (isDragging) dragOffset else shift
+                        shadowElevation = if (isDragging) 12f else 0f
+                    }
+                    .background(
+                        if (isDragging) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+                        MaterialTheme.shapes.small
+                    )
+                    .pointerInput(label, savedLabels) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                draggingLabel = label
+                                dragOffset = 0f
+                            },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                // Not past the first or last row
+                                dragOffset = (dragOffset + amount.y).coerceIn(
+                                    -index * labelRowHeight.toFloat(),
+                                    (savedLabels.lastIndex - index) * labelRowHeight.toFloat()
+                                )
+                            },
+                            onDragEnd = {
+                                val to = (index + (dragOffset / labelRowHeight).roundToInt()).coerceIn(0, savedLabels.lastIndex)
+                                draggingLabel = null
+                                dragOffset = 0f
+                                if (to != index) moveLabel(index, to)
+                            },
+                            onDragCancel = { draggingLabel = null; dragOffset = 0f }
+                        )
+                    }
+                    .semantics {
+                        customActions = listOfNotNull(
+                            if (index > 0) CustomAccessibilityAction(String.format(moveUpTemplate, label)) { moveLabel(index, index - 1); true } else null,
+                            if (index < savedLabels.lastIndex) CustomAccessibilityAction(String.format(moveDownTemplate, label)) { moveLabel(index, index + 1); true } else null
+                        )
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.DragHandle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 4.dp).size(20.dp)
+                )
                     // Swatch: tap to pick the label's colour
                     val slot = labelColors[label] ?: 0
                     val colourDescription = stringResource(
@@ -527,9 +614,16 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     }
                 }
             }
-            if (savedLabels.isNotEmpty()) {
+            if (savedLabels.size > 1) {
                 Text(
-                    text = stringResource(R.string.settings_labels_help),
+                    text = stringResource(R.string.settings_labels_reorder_help),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (savedLabels.isNotEmpty()) {
+            Text(
+            text = stringResource(R.string.settings_labels_help),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -504,4 +504,8 @@
     <string name="battery_tip_text">Los teléfonos %1$s pueden dormir apps para ahorrar batería, y eso puede detener el bloqueo durante una ronda. En Información de la app → Batería, elige Sin restricciones.</string>
     <string name="battery_tip_open">Abrir información de la app</string>
     <string name="battery_tip_dismiss">Entendido</string>
+    <!-- Reordering labels -->
+    <string name="settings_labels_reorder_help">Mantén pulsada una etiqueta y arrástrala para cambiar el orden.</string>
+    <string name="settings_label_move_up">Subir %1$s</string>
+    <string name="settings_label_move_down">Bajar %1$s</string>
 </resources>

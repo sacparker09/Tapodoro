@@ -7,6 +7,14 @@ import java.util.Calendar
 class LabelsAndGoalTest {
 
     @Test
+    fun movingALabelShiftsTheOthers() {
+        val labels = listOf("Work", "Study", "Homework", "Chores")
+        assertEquals(listOf("Homework", "Work", "Study", "Chores"), RoundLabels.moved(labels, 2, 0))
+        assertEquals(listOf("Study", "Homework", "Work", "Chores"), RoundLabels.moved(labels, 0, 2))
+        assertEquals(listOf("Work", "Study", "Chores", "Homework"), RoundLabels.moved(labels, 3, 2))
+    }
+
+    @Test
     fun labelsGetTheFirstFreeColours() {
         assertEquals(
             mapOf("Work" to 0, "Study" to 1, "Homework" to 2),

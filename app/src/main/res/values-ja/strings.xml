@@ -482,4 +482,8 @@
     <string name="battery_tip_text">%1$s のスマートフォンは、電池を節約するためにアプリをスリープさせることがあり、ラウンド中のブロックが止まる場合があります。アプリ情報 → バッテリー で「制限なし」を選んでください。</string>
     <string name="battery_tip_open">アプリ情報を開く</string>
     <string name="battery_tip_dismiss">OK</string>
+    <!-- Reordering labels -->
+    <string name="settings_labels_reorder_help">ラベルを長押ししてドラッグすると、順番を変更できます。</string>
+    <string name="settings_label_move_up">%1$s を上に移動</string>
+    <string name="settings_label_move_down">%1$s を下に移動</string>
 </resources>

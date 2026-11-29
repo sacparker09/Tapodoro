@@ -501,5 +501,9 @@
     <string name="battery_tip_text">%1$s phones can put apps to sleep to save battery, which can stop blocking during a round. In App info → Battery, choose Unrestricted.</string>
     <string name="battery_tip_open">Open App info</string>
     <string name="battery_tip_dismiss">Got it</string>
+    <!-- Reordering labels -->
+    <string name="settings_labels_reorder_help">Hold a label and drag it to change the order.</string>
+    <string name="settings_label_move_up">Move %1$s up</string>
+    <string name="settings_label_move_down">Move %1$s down</string>
 </resources>
 
