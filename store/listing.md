@@ -4,6 +4,10 @@ Everything to paste into Play Console, plus the answers for its forms. Keep the 
 "Pomodoro" out of the listing (title, descriptions and screenshots): it's Francesco
 Cirillo's registered trademark.
 
+Translations of the store text: `listing-es.md` (Spanish), `listing-it.md` (Italian) and
+`listing-ja.md` (Japanese), for Store listing → Manage translations. The app itself is in all
+four languages; the screenshots are English only.
+
 ## Store listing
 
 **App name** (30 max)
@@ -30,12 +34,14 @@ FOCUS ROUNDS AND BREAKS
 • A long break after every few rounds, with a nudge a minute before each break ends
 • Label rounds (Work, Study, Homework, Chores, or your own) to see where the time goes
 • Watch the sugo pot fill with every round, and get a plate of pasta when the long break is served
+• Work shift breaks (optional): rests and meal breaks at the times your job sets, from presets such as California, the UK or Germany, or your own
 
 BLOCKING WITH FRICTION
-• Choose which apps to block; calls, the camera and your chosen apps stay available
+• Choose which apps to block; calls, alarms, the camera and your chosen apps stay available
 • A full-screen cover keeps blocked apps out of reach during a round
 • Strict mode: stopping a round means opening Tapodoro and scanning your tag
 • A limited number of short pauses per round, and an emergency hold-to-stop button
+• Do Not Disturb during rounds (optional), back on for breaks
 
 NFC TAGS AND QR CODES
 • Tap an NFC tag to start a round; the tag can carry its own focus length, breaks and label
@@ -44,12 +50,17 @@ NFC TAGS AND QR CODES
 
 SEE YOUR PROGRESS
 • Today's rounds, focus time and streak on the main screen
-• Reports: focus time per day, time per label, and which blocked apps you tried to open
+• Reports: focus time per day or month (up to a year), time per label, and which blocked apps you tried to open
+• Export your history as a CSV file
 
 PRIVATE BY DESIGN
 • No account, no ads, no tracking
 • Tapodoro has no internet access: everything stays on your phone
 • Free and open source (Apache 2.0)
+
+IN YOUR LANGUAGE
+• English, Español, Italiano and 日本語
+• Works with TalkBack and other screen readers
 
 Permissions: Tapodoro needs usage access (to see which app is open during a round) and display over other apps (to show the block screen). The camera is used only to scan Tapodoro QR codes.
 
@@ -80,6 +91,9 @@ Tapodoro 2.0
 • Round labels, Reports and a daily streak
 • Distraction log: which blocked apps you tried to open
 • Blocked apps stay blocked even behind permission pop-ups
+• Work shift breaks, Do Not Disturb during rounds
+• 12-month reports and CSV export
+• Spanish, Italian and Japanese
 ```
 
 ## App content (Policy → App content)

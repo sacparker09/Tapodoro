@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese, polite です/ます style. Focus is 集中, a round ラウンド, a break 休憩; the separate
+     pause during a focus is 一時停止. A round label is ラベル and an NFC tag NFCタグ. -->
+<resources>
+    <string name="title_activity_blocking">ブロック中のアプリ</string>
+    <string name="title_activity_app_selection">アプリを選択</string>
+    <string name="shortcut_start_session_short_label">集中を開始</string>
+    <string name="shortcut_start_session_long_label">新しい集中ラウンドを開始</string>
+    <string name="title_activity_qr_code">QRコードを作成</string>
+    <string name="widget_description">ソースの鍋、カウントダウン、開始ボタン</string>
+    <string name="widget_start">開始</string>
+    <string name="widget_pot_description">ソースの鍋</string>
+    <string name="title_activity_shortcut_handler">集中を開始</string>
+    <string name="title_activity_settings">設定</string>
+    <string name="shortcut_start_session_disabled">Tapodoro のショートカットは現在使用できません。</string>
+    <string name="fork_notice">Tapodoro は Chris Johnson 氏の TapBlok（github.com/cajdata/TapBlok）をもとに、Apache License 2.0 に基づいて使用・改変しています。</string>
+    <string name="trademark_notice">Tapodoro は独立したアプリであり、Francesco Cirillo 氏とは提携・関連・承認の関係にありません。Pomodoro Technique® および Pomodoro® は Francesco Cirillo 氏の登録商標です。</string>
+    <string name="app_selection_select_apps_to_block">ブロックするアプリを選択</string>
+    <string name="app_selection_select_all">すべて選択</string>
+    <string name="app_selection_unselect_all">すべて解除</string>
+    <string name="app_selection_search_apps">アプリを検索</string>
+    <string name="blocking_blocked">ブロック中</string>
+    <string name="blocking_unlocks_in">ロック解除まで</string>
+    <string name="blocking_go_home">ホームに戻る</string>
+    <string name="blocking_scan_qr_to_unlock">QRをスキャンして解除</string>
+    <string name="blocking_this_qr_code_isn_t">このQRコードはこのスマートフォンに追加されていません。</string>
+    <string name="blocking_that_qr_code_is_from">そのQRコードは古いバージョンのものです。設定 → QRコードを作成 から新しく作成してください。</string>
+    <string name="blocking_that_isn_t_a_tapodoro">Tapodoro のQRコードではありません。</string>
+    <string name="lock_screen_countdown_blocking">ブロック中</string>
+    <string name="lock_screen_countdown_focusing">集中中</string>
+    <string name="lock_screen_countdown_unlock">ロック解除</string>
+    <string name="lock_screen_countdown_unlocking_doesn_t_end_the">ロックを解除しても集中は終わりません。</string>
+    <string name="main_add_this_qr_code">このQRコードを追加しますか？</string>
+    <string name="main_add_and_start">追加して開始</string>
+    <string name="main_cancel">キャンセル</string>
+    <string name="main_focus_rounds_with_real_world">現実の「ひと手間」で続ける集中ラウンド</string>
+    <string name="main_nfc_tags_can_t_open">NFCタグで Tapodoro を開けません</string>
+    <string name="main_open_settings">設定を開く</string>
+    <string name="main_allow_alarms_reminders">アラームとリマインダーを許可</string>
+    <string name="main_focus_length">集中時間</string>
+    <string name="main_label">ラベル</string>
+    <string name="main_none">なし</string>
+    <string name="main_add">＋ 追加</string>
+    <string name="main_names_the_round_and_adds">ラウンドに名前を付け、その時間をレポートに集計します。</string>
+    <string name="main_permissions_required">権限が必要です</string>
+    <string name="main_tapodoro_needs_a_few_permissions">アプリを監視・ブロックするために、いくつかの権限が必要です。</string>
+    <string name="main_grant_usage_access">使用状況へのアクセスを許可</string>
+    <string name="main_grant_overlay_permission">他のアプリの上に表示を許可</string>
+    <string name="main_today">今日</string>
+    <string name="main_new_label">新しいラベル</string>
+    <string name="main_e_g_reading">例：読書</string>
+    <string name="main_add_2">追加</string>
+    <string name="main_reports">レポート</string>
+    <string name="main_scan_qr_code">QRコードをスキャン</string>
+    <string name="main_blocked_apps_nfc_tags_qr">ブロックするアプリ、NFCタグ、QRコード、集中サイクル</string>
+    <string name="main_focus_stopped">集中を停止しました。</string>
+    <string name="main_this_qr_code_isn_t">このQRコードはこのスマートフォンに追加されていません。セッション中はコードを追加できません。</string>
+    <string name="main_code_added_focus_started">コードを追加し、集中を開始しました。</string>
+    <string name="nfc_handler_focus_started">集中を開始しました。</string>
+    <string name="nfc_handler_strict_mode_open_tapodoro_then">厳格モード：Tapodoro を開いてから、もう一度スキャンすると停止します。</string>
+    <string name="nfc_read_use_these_settings_on_this">この設定をこのスマートフォンで使う</string>
+    <string name="nfc_read_hold_another_tag_to_read">別のタグをかざすと読み取ります。</string>
+    <string name="nfc_read_nfc_is_not_available_on">このデバイスでは NFC を使用できません。</string>
+    <string name="nfc_read_saved_as_this_phone_s">このスマートフォンの設定として保存しました。</string>
+    <string name="nfc_write_ready_to_write">書き込みの準備ができました</string>
+    <string name="nfc_write_hold_your_nfc_tag_against">NFCタグをスマートフォンの背面にかざしてください。Tapodoro が入ったどのスマートフォンでも使えます。</string>
+    <string name="nfc_write_tag_settings_optional">タグの設定（任意）</string>
+    <string name="nfc_write_phone_s">端末の設定</string>
+    <string name="onboarding_back">戻る</string>
+    <string name="onboarding_get_started">はじめる</string>
+    <string name="onboarding_continue">続ける</string>
+    <string name="onboarding_finish">完了</string>
+    <string name="onboarding_welcome_to_tapodoro">Tapodoro へようこそ</string>
+    <string name="onboarding_two_permissions">2つの権限</string>
+    <string name="onboarding_tapodoro_needs_these_to_block">アプリをブロックするために必要です。データはすべてこのスマートフォンに保存され、アプリはインターネットに接続しません。</string>
+    <string name="onboarding_allow">許可</string>
+    <string name="onboarding_apps_to_block">ブロックするアプリ</string>
+    <string name="onboarding_your_key_optional">あなたの鍵（任意）</string>
+    <string name="onboarding_write_an_nfc_tag">NFCタグに書き込む</string>
+    <string name="onboarding_any_ntag213_215_or_216">NTAG213・215・216 のシールならどれでも使えます。1枚のタグで家中のスマートフォンに使えます。</string>
+    <string name="onboarding_create_a_qr_code">QRコードを作成</string>
+    <string name="onboarding_print_it_or_save_it">印刷するか、別のデバイスに保存してください。</string>
+    <string name="onboarding_usage_access">使用状況へのアクセス</string>
+    <string name="onboarding_display_over_other_apps">他のアプリの上に重ねて表示</string>
+    <string name="onboarding_lets_tapodoro_show_the_block">ブロック中のアプリの上にブロック画面を表示できるようにします。</string>
+    <string name="onboarding_notifications_recommended">通知（推奨）</string>
+    <string name="onboarding_shows_the_countdown_while_you">集中中はカウントダウンを表示し、休憩の終わりが近づくとお知らせします。</string>
+    <string name="overlay_apps_allowed_apps">許可するアプリ</string>
+    <string name="qr_code_share_or_print">共有または印刷</string>
+    <string name="qr_code_code_settings_optional">コードの設定（任意）</string>
+    <string name="qr_code_couldn_t_make_the_picture">画像を作成できませんでした。</string>
+    <string name="qr_read_read_qr_code">QRコードを読み取る</string>
+    <string name="qr_read_opening_the_camera">カメラを起動しています…</string>
+    <string name="qr_read_scan_another">別のコードをスキャン</string>
+    <string name="qr_read_add_this_code_to_this">このコードをこのスマートフォンに追加</string>
+    <string name="qr_read_use_its_settings_as_this">その設定をこのスマートフォンで使う</string>
+    <string name="qr_read_codes_and_settings_can_t">セッション中はコードや設定を追加できません。</string>
+    <string name="qr_read_reading_a_qr_code_needs">QRコードを読み取るにはカメラが必要です。</string>
+    <string name="qr_read_code_added_scan_it_to">コードを追加しました。スキャンすると集中を開始します。</string>
+    <string name="session_end_enjoy_the_break">休憩を楽しみましょう</string>
+    <string name="session_end_start_the_next_round_now">次のラウンドを今すぐ開始</string>
+    <string name="session_end_change_break_length">休憩時間を変更</string>
+    <string name="session_end_counts_from_now">今から数えます。</string>
+    <string name="session_end_end_the_cycle">サイクルを終了</string>
+    <string name="session_end_focus_time_is_over">集中時間が終わりました</string>
+    <string name="session_end_your_blocked_apps_are_available">ブロックしていたアプリが再び使えます。</string>
+    <string name="session_end_take_a_break_then_focus">休憩してから、もう一度集中</string>
+    <string name="session_end_don_t_restart">再開しない</string>
+    <string name="settings_settings_are_locked_while_a">セッション中は設定を変更できません。</string>
+    <string name="settings_this_phone_s_code">このスマートフォンのコード</string>
+    <string name="settings_made_with_create_qr_code">「QRコードを作成」で作成</string>
+    <string name="settings_make_new">新しく作成</string>
+    <string name="settings_added_from_another_phone">別のスマートフォンから追加</string>
+    <string name="settings_remove">削除</string>
+    <string name="settings_to_share_codes_in_the">家族でコードを共有するには、「QRコードを読み取る」で別のスマートフォンのコードを追加します。</string>
+    <string name="settings_make_a_new_code">新しいコードを作成しますか？</string>
+    <string name="settings_no_labels_add_them_from">ラベルがありません。メイン画面から追加してください。</string>
+    <string name="settings_rounds_to_aim_for_each">毎週の目標ラウンド数。進み具合は「今日」カードとレポートに表示されます。</string>
+    <string name="settings_off">オフ</string>
+    <string name="settings_temporary_unlock_duration">一時的なロック解除の時間</string>
+    <string name="settings_for_maximum_friction_combine_with">最大限に「ひと手間」をかけるには、一時停止をゼロにし、緊急停止をオフにしてください。</string>
+    <string name="settings_a_hold_to_stop_button">タグをなくしたときのために、セッション中は長押しで停止するボタンが常に表示されます。</string>
+    <string name="settings_hold_duration">押し続ける時間</string>
+    <string name="settings_pauses_allowed_per_focus">1ラウンドで使える一時停止の回数</string>
+    <string name="settings_pause_length">一時停止の時間</string>
+    <string name="settings_allowed_apps">許可するアプリ</string>
+    <string name="settings_with_no_allowed_apps_only">許可するアプリがない場合、セッション中に使えるのは Tapodoro、通話、アラーム、カメラだけです。</string>
+    <string name="settings_days">曜日</string>
+    <string name="settings_select_at_least_one_day">スケジュールを使うには、1つ以上の曜日を選択してください。</string>
+    <string name="settings_privacy_everything_stays_on_this">プライバシー：データはすべてこのスマートフォンに保存されます。Tapodoro はインターネットに接続せず、データを収集しません。</string>
+    <string name="settings_privacy_policy">プライバシー ポリシー</string>
+    <string name="settings_rename_label">ラベル名を変更</string>
+    <string name="settings_name">名前</string>
+    <string name="settings_rename">名前を変更</string>
+    <string name="settings_done">完了</string>
+    <string name="settings_apps_tags_and_qr_code">アプリ、タグ、QRコード</string>
+    <string name="settings_manage_blocked_apps">ブロックするアプリを管理</string>
+    <string name="settings_write_nfc_tag">NFCタグに書き込む</string>
+    <string name="settings_read_nfc_tag">NFCタグを読み取る</string>
+    <string name="settings_add_a_code_from_another">家族の別のスマートフォンのコードを追加</string>
+    <string name="settings_qr_codes_this_phone_accepts">このスマートフォンで使えるQRコード</string>
+    <string name="settings_focus_cycle">集中サイクル</string>
+    <string name="settings_focus_cycle_2">集中サイクル</string>
+    <string name="settings_nudge_before_a_break_ends">休憩の終わりをお知らせ</string>
+    <string name="settings_two_short_buzzes_a_minute">次のラウンドが始まる1分前に、短く2回振動します。</string>
+    <string name="settings_short_break">短い休憩</string>
+    <string name="settings_long_break">長い休憩</string>
+    <string name="settings_long_break_after_every">長い休憩の間隔</string>
+    <string name="settings_round_labels">ラウンドのラベル</string>
+    <string name="settings_weekly_goal">週間目標</string>
+    <string name="settings_strict_mode">厳格モード</string>
+    <string name="settings_strict_mode_2">厳格モード</string>
+    <string name="settings_emergency_override">緊急停止</string>
+    <string name="settings_pauses_during_focus">集中中の一時停止</string>
+    <string name="settings_lock_screen">ロック画面</string>
+    <string name="settings_cover_the_screen_during_a">セッション中は画面を覆う</string>
+    <string name="settings_scheduled_blocking">スケジュールでブロック</string>
+    <string name="settings_start_sessions_on_a_schedule">スケジュールでセッションを開始</string>
+    <string name="settings_blocking_begins_automatically_no_tag">タグなしで自動的にブロックを開始します</string>
+    <string name="settings_start_time">開始時刻</string>
+    <string name="settings_auto_stop">自動停止</string>
+    <string name="settings_end_the_session_automatically">セッションを自動で終了</string>
+    <string name="settings_stop_time">終了時刻</string>
+    <string name="settings_automation">自動化</string>
+    <string name="settings_allow_automation_apps">自動化アプリを許可</string>
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_new_code_made_print_it">新しいコードを作成しました。「QRコードを作成」から印刷してください。</string>
+    <string name="settings_another_label_already_has_that">同じ名前のラベルがすでにあります。</string>
+    <string name="shortcut_handler_a_focus_is_already_running">すでに集中中です。</string>
+    <!-- Shared -->
+    <string name="common_back">戻る</string>
+    <string name="common_none">なし</string>
+    <string name="common_remove_named">%1$s を削除</string>
+    <string name="common_rename_named">%1$s の名前を変更</string>
+    <string name="duration_minutes">%1$d 分</string>
+    <string name="duration_minutes_short">%1$d分</string>
+    <string name="duration_seconds_short">%1$d秒</string>
+    <plurals name="rounds_count">
+        <item quantity="other">%d ラウンド</item>
+    </plurals>
+    <string name="colour_blue">青</string>
+    <string name="colour_orange">オレンジ</string>
+    <string name="colour_aqua">アクア</string>
+    <string name="colour_yellow">黄</string>
+    <string name="colour_pink">ピンク</string>
+    <string name="colour_green">緑</string>
+    <string name="colour_violet">紫</string>
+    <string name="colour_red">赤</string>
+
+    <!-- Settings -->
+    <string name="settings_new_code_warning">このスマートフォンで印刷・共有したコードは、ここでは使えなくなります。コードを追加したスマートフォンでは、削除するまで引き続き使えます。</string>
+    <string name="settings_focus_cycle_caption">集中が終わると自動で休憩が始まり、続けて次の集中が始まります。%1$d ラウンドごとに長い休憩になります。</string>
+    <string name="settings_label_colour_description">%1$s の色：%2$s。変更</string>
+    <string name="settings_labels_help">ラウンドを始める前にメイン画面でラベルを選びます。ステータスと通知にラウンド名として表示され、集中時間が「今日」カードとレポートに集計されます。名前を変更しても履歴は残ります。</string>
+    <string name="settings_strict_mode_caption">セッションは Tapodoro を開いた状態でスキャンしないと停止できません。ブロック画面でスキャンすると、そのアプリだけが一時的に解除されます。</string>
+    <string name="settings_cover_caption">全画面のカウントダウンが、許可するアプリ、Tapodoro、通話、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
+    <string name="settings_none_chosen">未選択</string>
+    <string name="settings_automation_caption">Tasker、MacroDroid、Samsung のルーティンなどのアプリから、io.github.sacparker09.tapodoro.SCHEDULE_START または SCHEDULE_STOP を送信してセッションを開始・停止できます</string>
+    <string name="settings_colour_for">%1$s の色</string>
+    <string name="settings_choose_colour">%1$s を選択</string>
+    <string name="settings_colour_current">%1$s（現在の色）</string>
+    <!-- Joining and units -->
+    <string name="duration_hours_minutes">%1$d 時間 %2$d 分</string>
+    <string name="duration_hours">%1$d 時間</string>
+    <plurals name="days_count">
+        <item quantity="other">%d 日</item>
+    </plurals>
+    <string name="round_n_of_m">ラウンド %1$d / %2$d</string>
+    <string name="break_plain">休憩</string>
+    <string name="break_long">長い休憩</string>
+    <string name="break_short">短い休憩</string>
+
+    <!-- Main screen -->
+    <string name="main_focus_started_minutes">集中を開始しました：%1$d 分</string>
+    <string name="main_add_code_explanation">別のスマートフォンの Tapodoro コードです。追加すると、このスマートフォンでもスキャンで集中を開始・停止できます。</string>
+    <string name="main_pill_paused">一時停止 %1$s</string>
+    <string name="main_pill_break">休憩 %1$s</string>
+    <string name="status_paused">一時停止中</string>
+    <string name="status_focusing">集中中</string>
+    <string name="status_ready">集中の準備ができました</string>
+    <string name="status_focus_starts_again">%1$s に集中を再開</string>
+    <string name="status_next">次：%1$s</string>
+    <string name="status_left_after_pause">一時停止後の残りの集中時間：%1$d 分</string>
+    <string name="status_ends_at">%1$s に終了 · 残り %2$d 分</string>
+    <plurals name="status_blocked_attempts">
+        <item quantity="other">ブロックした操作 %d 回</item>
+    </plurals>
+    <string name="status_attempts_this_focus">このラウンドで %1$s</string>
+    <string name="status_in_progress">集中しています</string>
+    <string name="status_pick_round">時間を選んでラウンドを開始</string>
+    <string name="status_pick_focus">時間を選んで集中を開始</string>
+    <string name="main_nfc_launch_blocked">Tapodoro の「NFC 経由で起動」を許可するまで、アプリの外でタグをスキャンしても動作しません。</string>
+    <string name="main_alarms_explanation">休憩の終了やスケジュールしたセッションの開始を時間どおりにするために必要です。許可しないと、Android が数分遅らせることがあります。</string>
+    <string name="main_add_a_label">ラベルを追加</string>
+    <string name="main_start_next_round_now">次のラウンドを今すぐ開始</string>
+    <string name="main_start_focus">集中を開始</string>
+    <string name="main_end_the_cycle">サイクルを終了</string>
+    <string name="main_emergency_override">緊急停止</string>
+    <string name="main_hold_to_end_cycle">%1$s 押し続けてサイクルを終了</string>
+    <string name="main_hold_to_force_stop">%1$s 押し続けて強制停止</string>
+    <string name="today_no_rounds_yet">まだラウンドはありません</string>
+    <string name="today_focused">集中 %1$s</string>
+    <plurals name="today_blocked">
+        <item quantity="other">ブロック %d 回</item>
+    </plurals>
+    <plurals name="today_days_in_a_row">
+        <item quantity="other">日連続</item>
+    </plurals>
+    <string name="goal_reached">週間目標を達成しました！</string>
+    <string name="goal_this_week">今週</string>
+    <string name="goal_progress">%1$d / %2$d ラウンド</string>
+
+    <!-- Tag and code settings -->
+    <string name="tag_focus_length">集中時間</string>
+    <string name="tag_short_break">短い休憩</string>
+    <string name="tag_long_break">長い休憩</string>
+    <string name="tag_long_break_every">長い休憩の間隔</string>
+    <string name="tag_label">ラベル</string>
+    <string name="tag_phones_setting">端末の設定</string>
+
+    <!-- Distraction log -->
+    <string name="distraction_none_this_round">このラウンドでは、ブロック中のアプリは開かれませんでした。</string>
+    <plurals name="distraction_blocked_this_round">
+        <item quantity="other">このラウンドで %1$d 回ブロック：%2$s</item>
+    </plurals>
+
+    <!-- Read NFC Tag -->
+    <string name="nfc_read_ready">読み取りの準備ができました</string>
+    <string name="nfc_read_not_tapodoro">Tapodoro のタグではありません</string>
+    <string name="nfc_read_tapodoro_tag">Tapodoro のタグ</string>
+    <string name="nfc_read_hold_tag">NFCタグをスマートフォンの背面にかざしてください。</string>
+    <string name="nfc_read_not_tapodoro_help">このタグでは Tapodoro は起動しません。使うには「NFCタグに書き込む」で書き込んでください。</string>
+    <string name="nfc_read_works_phone_settings">Tapodoro が入ったどのスマートフォンでも、それぞれの設定で使えます。</string>
+    <string name="nfc_read_works_tag_settings">Tapodoro が入ったどのスマートフォンでも使えます。開始するサイクルにはタグの設定が使われます。</string>
+    <string name="nfc_read_apply_help">タグで始めたラウンドだけでなく、すべてのラウンドでこのスマートフォンの設定として使います。</string>
+
+    <!-- Read and create QR codes -->
+    <string name="qr_read_prompt">Tapodoro のQRコードにかざしてください</string>
+    <string name="qr_read_not_tapodoro">Tapodoro のコードではありません</string>
+    <string name="qr_read_not_tapodoro_help">このQRコードでは Tapodoro は起動しません。設定 → QRコードを作成 から作成してください。</string>
+    <string name="qr_read_own">このスマートフォンのコード</string>
+    <string name="qr_read_joined">このスマートフォンに追加済み</string>
+    <string name="qr_read_other">別のスマートフォンの Tapodoro コード</string>
+    <string name="qr_read_other_help">追加すると、このスマートフォンでも使えるようになり、スキャンで集中を開始・停止できます。</string>
+    <string name="qr_read_accepted_help">「QRコードをスキャン」で読み取ると、このスマートフォンで集中を開始・停止します。</string>
+    <string name="qr_create_help">「QRコードをスキャン」で読み取ると集中を開始・停止します。家族の別のスマートフォンでも、設定 → QRコードを読み取る から追加すれば使えます。</string>
+    <string name="qr_create_settings_help">このコードを追加したスマートフォンで、コードが開始するサイクルに使われます。「端末の設定」にすると、その設定は各スマートフォンに任せます。</string>
+    <string name="qr_share_text">Tapodoro のQRコードです。使うには：Tapodoro → 設定 → QRコードを読み取る</string>
+    <string name="qr_share_title">QRコードを共有</string>
+    <string name="qr_image_description">Tapodoro のQRコード</string>
+
+    <!-- Reports -->
+    <string name="reports_last_days">過去 %1$d 日間</string>
+    <string name="reports_focus_time">集中時間</string>
+    <string name="reports_rounds">ラウンド</string>
+    <string name="reports_daily_average">1日の平均</string>
+    <string name="reports_streak">連続日数</string>
+    <string name="reports_nothing_yet">まだありません</string>
+    <string name="reports_nothing_yet_help">集中ラウンドを終えると、ここに表示されます。1日ごと、ラベルごとの時間や、開こうとしたブロック中のアプリがわかります。</string>
+    <string name="reports_weekly_goal">週間目標</string>
+    <string name="reports_weekly_goal_help">設定 → 週間目標 で変更できます。</string>
+    <string name="reports_per_day">1日あたりの集中時間</string>
+    <string name="reports_per_day_help">日付をタップすると詳細を表示します。</string>
+    <string name="reports_no_rounds">ラウンドなし</string>
+    <string name="reports_chart_description">過去 %1$d 日間の1日あたりの集中時間。最も長い日：%2$s、%3$s。</string>
+    <string name="reports_no_label">ラベルなし</string>
+    <string name="reports_by_label">ラベル別</string>
+    <string name="reports_by_label_help">ラウンドを始める前にラベル（仕事、宿題など）を選ぶと、その集中時間がここに集計されます。</string>
+    <string name="reports_distractions">気が散った回数</string>
+    <string name="reports_distractions_none">終えたラウンド中に、ブロック中のアプリは開かれませんでした。よく集中できています。</string>
+    <string name="reports_distractions_count">終えたラウンド中にブロック中のアプリを開こうとした回数：%1$d</string>
+
+    <!-- Widget and pot -->
+    <string name="sugo_description_partial">ソース：%2$d ラウンド中 %1$d ラウンドが鍋に</string>
+    <string name="sugo_description_full">ソースのできあがり：%1$d ラウンドすべて完了</string>
+    <string name="widget_no_rounds_today">今日はまだラウンドがありません</string>
+    <string name="widget_today">今日：%1$s · %2$s</string>
+
+    <!-- First-run setup -->
+    <string name="onboarding_step">ステップ %1$d / %2$d</string>
+    <string name="onboarding_skip_for_now">今はスキップ</string>
+    <string name="onboarding_welcome_text">ラウンドごとに集中します。ラウンド中は気が散るアプリをブロックし、終わったら休憩です。</string>
+    <string name="onboarding_bullet_rounds">集中ラウンド、短い休憩、その繰り返し。4 ラウンドごとに長い休憩があります。</string>
+    <string name="onboarding_bullet_sugo">ラウンドを終えるたびに、鍋にソースが加わります。</string>
+    <string name="onboarding_bullet_key">途中でやめるにはひと手間かかります。部屋の反対側に置いた NFCタグや QRコードが必要です。</string>
+    <string name="onboarding_usage_why">ラウンド中にどのアプリが開いているかを確認し、ブロック中のアプリを覆えるようにします。一覧から Tapodoro を探してオンにしてください。</string>
+    <string name="onboarding_allowed">許可済み</string>
+    <string name="onboarding_apps_text">気が散るアプリを選びましょう：SNS、動画、ゲーム、ブラウザなど。通話、アラーム、カメラ、Tapodoro 自体はブロックされません。</string>
+    <string name="onboarding_choose_apps">ブロックするアプリを選ぶ</string>
+    <string name="onboarding_change_apps">ブロックするアプリを変更</string>
+    <string name="onboarding_no_apps_yet">まだアプリが選ばれていません。あとで設定からも選べます。</string>
+    <plurals name="onboarding_apps_blocked">
+        <item quantity="other">ラウンド中は %d 個のアプリをブロックします。</item>
+    </plurals>
+    <string name="onboarding_key_text">ラウンドは時間が終わるまで続きます。タップで開始・停止できるように鍵を作り、立ち上がらないと届かない場所に置きましょう。別の部屋、引き出し、冷蔵庫の扉など。</string>
+    <string name="onboarding_no_key">まだ鍵がない場合は、メイン画面からラウンドを開始できます。そこの緊急停止ボタンを押し続ければ、いつでもラウンドを止められます。</string>
+    <!-- Spoken countdowns (screen readers) -->
+    <plurals name="spoken_minutes">
+        <item quantity="other">%d 分</item>
+    </plurals>
+    <plurals name="spoken_seconds">
+        <item quantity="other">%d 秒</item>
+    </plurals>
+    <string name="spoken_left">残り %1$s</string>
+
+    <!-- Status, notifications, tile, cover -->
+    <string name="status_ends_at_time">%1$s に終了</string>
+    <string name="status_blocking_apps">アプリをブロック中</string>
+    <string name="notif_active">Tapodoro が動作中です</string>
+    <string name="notif_focus_resumes">%1$s に集中を再開します。</string>
+    <string name="notif_focus_ends">%1$s に集中が終わります。</string>
+    <string name="notif_blocking_on">アプリのブロックがオンです。</string>
+    <string name="notif_back_in_a_minute">1分後に集中に戻ります。</string>
+    <string name="notif_focus_starts_again">%1$s に集中を再開します。</string>
+    <string name="notif_strict_title">厳格モードがオンです</string>
+    <string name="notif_strict_text">Tapodoro を開いてから、もう一度タグをスキャンするとセッションを停止します。</string>
+    <string name="channel_name">集中のステータス</string>
+    <string name="channel_description">集中のカウントダウン、休憩、ブロックの状態</string>
+    <string name="tile_start_focus">集中を開始</string>
+    <string name="tile_time_left">残り %1$s</string>
+    <string name="tile_tap_to_open">タップして開く</string>
+    <string name="cover_until_stopped">集中を停止するまで</string>
+    <string name="cover_minimize">30秒間最小化</string>
+    <string name="cover_no_allowed_apps">許可するアプリが選ばれていません。Tapodoro の設定で選んでください。</string>
+    <string name="cover_open_tapodoro">Tapodoro を開く</string>
+    <string name="cover_focusing">集中中</string>
+
+    <!-- Round end and length picker -->
+    <string name="end_break_spoken">休憩、%1$s</string>
+    <string name="end_focus_over">集中時間が終わりました</string>
+    <string name="end_apps_available">ブロックしていたアプリが再び使えます。</string>
+    <string name="end_dinner_served">休憩のできあがり！</string>
+    <string name="end_round_complete">ラウンド完了！</string>
+    <string name="end_long_break_text">%1$d ラウンドすべて完了：パスタ、ソース、バジルがそろいました。長い休憩をどうぞ。よく頑張りました。</string>
+    <string name="end_short_break_text">%2$d ラウンド中 %1$d ラウンドが鍋に。数分間、離れて休みましょう。</string>
+    <string name="end_then_new_focus">そのあと、%1$d 分の集中が同じ3回の振動とともに始まります。</string>
+    <string name="toast_focus_starts_again">%1$s に集中を再開します。</string>
+    <string name="toast_focus_until">%1$s まで集中します。</string>
+    <string name="length_picker_text">集中を開始しました。%1$d 秒以内に選んでください… 選ばなければ %2$d 分のままです。</string>
+    <string name="length_keep">%1$d 分のまま</string>
+    <string name="plate_description">休憩のできあがり：ソースをかけたパスタの皿</string>
+
+    <!-- Block screen -->
+    <string name="blocking_an_app">アプリ</string>
+    <string name="blocking_at_time">%1$s に解除</string>
+    <plurals name="blocking_strict_unlock">
+        <item quantity="other">NFCタグをかざすかQRコードをスキャンすると、%1$s を %2$d 分間解除できます。</item>
+    </plurals>
+    <string name="blocking_unlock">NFCタグをかざすかQRコードをスキャンすると解除できます。</string>
+    <string name="blocking_pause_for">%1$d 分間一時停止（残り %2$d 回）</string>
+    <plurals name="toast_unlocked_for">
+        <item quantity="other">%d 分間解除しました。</item>
+    </plurals>
+    <string name="app_icon_description">%1$s のアイコン</string>
+
+    <!-- QR codes, allowed apps, NFC writing -->
+    <string name="qr_code_named">%1$s のコード</string>
+    <string name="qr_household_code">家族のコード %1$s</string>
+    <string name="overlay_apps_help">ロック画面から開けるアプリを最大 %1$d 個選べます（%2$d/%1$d 個選択中）。ブロックするアプリは表示されません。</string>
+    <string name="overlay_locked">セッション中は変更できません。</string>
+    <string name="nfc_write_unsupported">この種類のタグには対応していません。NTAG213/215/216 のタグを使ってください。</string>
+    <string name="nfc_write_read_only">このタグは読み取り専用です！</string>
+    <string name="nfc_write_too_small">タグの容量が足りません！</string>
+    <string name="nfc_write_success">タグに書き込みました！</string>
+    <string name="nfc_write_failed">タグに書き込めませんでした。スマートフォンにかざしたまま動かさず、もう一度お試しください。</string>
+    <string name="nfc_write_format_failed">タグをフォーマットできませんでした。スマートフォンにかざしたまま動かさず、もう一度お試しください。</string>
+    <string name="nfc_write_settings_help">タグに保存され、どのスマートフォンでもタグが開始するサイクルに使われます。「端末の設定」にすると、その設定は各スマートフォンに任せます。</string>
+    <string name="cover_active">動作中</string>
+    <!-- Do Not Disturb during rounds -->
+    <string name="settings_notifications">通知</string>
+    <string name="settings_dnd_label">ラウンド中はサイレント モード</string>
+    <string name="settings_dnd_caption">ラウンド中は通知を鳴らさず、休憩中は通常どおり受け取ります。アラームや優先する連絡先からの着信は届きます。サイレント モードがすでにオンの場合は、そのままにします。</string>
+    <string name="settings_dnd_access_needed">Tapodoro にサイレント モードへのアクセスを許可してください。許可するとすぐに使えます。</string>
+    <string-array name="starter_labels">
+        <item>仕事</item>
+        <item>勉強</item>
+        <item>宿題</item>
+        <item>家事</item>
+    </string-array>
+    <!-- Reports: year view and export -->
+    <string name="reports_last_months">過去 %1$d か月</string>
+    <string name="reports_per_month">1か月あたりの集中時間</string>
+    <string name="reports_per_month_help">月をタップすると詳細を表示します。</string>
+    <string name="reports_chart_description_months">過去 %1$d か月の1か月あたりの集中時間。最も長い月：%2$s、%3$s。</string>
+    <string name="reports_export">履歴を CSV でエクスポート</string>
+    <string name="reports_export_done">履歴をエクスポートしました。</string>
+    <string name="reports_export_failed">ファイルを保存できませんでした。</string>
+    <string name="reports_export_nothing">エクスポートするデータがまだありません。まず集中ラウンドを1回終えてください。</string>
+    <string name="csv_date">日付</string>
+    <string name="csv_rounds">ラウンド</string>
+    <string name="csv_focus_minutes">集中時間（分）</string>
+    <string name="csv_blocked">ブロック中のアプリを開こうとした回数</string>
+    <string name="csv_label_minutes">%1$s（分）</string>
+    <!-- Emergency hold, for screen readers and Voice Access -->
+    <string name="main_hold_a11y_force_stop">緊急停止。%1$s押し続けると強制停止します。</string>
+    <string name="main_hold_a11y_end_cycle">サイクルを終了。%1$s押し続けると終了します。</string>
+    <string name="main_hold_a11y_start">%1$s の待機を開始</string>
+    <string name="main_hold_a11y_cancel">キャンセル</string>
+    <string name="main_hold_a11y_holding">待機中です。もう一度ダブルタップするとキャンセルします。</string>
+    <string name="blocking_unlocks_at_spoken">ロック解除まで %1$s、%2$s に解除</string>
+    <!-- Work shift breaks -->
+    <string name="settings_shift_breaks">勤務中の休憩</string>
+    <string name="settings_shift_breaks_caption">メイン画面に「勤務を開始」を追加します。勤務中は、下の休憩が予定の時間になると、ラウンド間の通常の休憩の代わりになります。</string>
+    <string name="shift_start">勤務を開始</string>
+    <string name="shift_end">勤務を終了</string>
+    <string name="shift_title">勤務シフト</string>
+    <string name="shift_next_rest">%1$s ごろに小休憩</string>
+    <string name="shift_next_meal">%1$s までに食事休憩</string>
+    <string name="shift_take_meal_now">今すぐ食事休憩をとる</string>
+    <string name="shift_take_rest_now">今すぐ小休憩をとる</string>
+    <string name="shift_caption">小休憩と食事休憩は、時間になるとラウンド間の休憩の代わりになります。</string>
+    <string name="break_rest">小休憩</string>
+    <string name="break_meal">食事休憩</string>
+    <string name="shift_rest_title">小休憩の時間です</string>
+    <string name="shift_meal_title">食事休憩の時間です</string>
+    <string name="shift_break_text">%1$d 分間、仕事から離れましょう。休憩が終わると次のラウンドが始まります。</string>
+    <!-- Work shift rules -->
+    <string name="settings_work_shift">勤務シフト</string>
+    <string name="shift_rules">休憩のルール</string>
+    <string name="shift_rules_caption">プリセットは一般的なルールの目安で、法的な助言ではありません。ご自身の仕事に当てはまるルールを確認してください。休憩を与えるのは雇用主です。</string>
+    <string name="shift_preset_california">カリフォルニア</string>
+    <string name="shift_preset_washington">ワシントン</string>
+    <string name="shift_preset_oregon">オレゴン</string>
+    <string name="shift_preset_uk">イギリス</string>
+    <string name="shift_preset_germany">ドイツ</string>
+    <string name="shift_preset_spain">スペイン</string>
+    <string name="shift_preset_custom">カスタム</string>
+    <string name="shift_rest_length">小休憩</string>
+    <string name="shift_rest_every">小休憩の間隔</string>
+    <string name="shift_every_hours">%1$d 時間</string>
+    <string name="shift_meal1_length">食事休憩または主な休憩</string>
+    <string name="shift_meal2_length">2回目の主な休憩</string>
+    <string name="shift_meal_start_by">開始の期限</string>
+    <string name="shift_by_hour">%1$d 時間目</string>
+</resources>

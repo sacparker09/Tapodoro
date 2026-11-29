@@ -1,0 +1,497 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian. A break is a "pausa"; the separate pause during a focus is a "sospensione", so
+     the two never share a name. A round stays "round" ("turno" is the work shift). -->
+<resources>
+    <string name="title_activity_blocking">App bloccata</string>
+    <string name="title_activity_app_selection">Scegli le app</string>
+    <string name="shortcut_start_session_short_label">Concentrati</string>
+    <string name="shortcut_start_session_long_label">Inizia un nuovo round di concentrazione</string>
+    <string name="title_activity_qr_code">Crea codice QR</string>
+    <string name="widget_description">La pentola di sugo, il conto alla rovescia e un pulsante per iniziare</string>
+    <string name="widget_start">Inizia</string>
+    <string name="widget_pot_description">Pentola di sugo</string>
+    <string name="title_activity_shortcut_handler">Concentrati</string>
+    <string name="title_activity_settings">Impostazioni</string>
+    <string name="shortcut_start_session_disabled">La scorciatoia di Tapodoro non è disponibile al momento.</string>
+    <string name="fork_notice">Tapodoro si basa su TapBlok di Chris Johnson (github.com/cajdata/TapBlok), usato e modificato secondo la licenza Apache 2.0.</string>
+    <string name="trademark_notice">Tapodoro è un\'app indipendente e non è affiliata, associata né approvata da Francesco Cirillo. Pomodoro Technique® e Pomodoro® sono marchi registrati di Francesco Cirillo.</string>
+    <string name="app_selection_select_apps_to_block">Scegli le app da bloccare</string>
+    <string name="app_selection_select_all">Seleziona tutte</string>
+    <string name="app_selection_unselect_all">Deseleziona tutte</string>
+    <string name="app_selection_search_apps">Cerca app</string>
+    <string name="blocking_blocked">BLOCCATA</string>
+    <string name="blocking_unlocks_in">Si sblocca tra</string>
+    <string name="blocking_go_home">Vai alla schermata Home</string>
+    <string name="blocking_scan_qr_to_unlock">Scansiona il QR per sbloccare</string>
+    <string name="blocking_this_qr_code_isn_t">Questo codice QR non è stato aggiunto a questo telefono.</string>
+    <string name="blocking_that_qr_code_is_from">Quel codice QR viene da una versione precedente dell\'app. Creane uno nuovo da Impostazioni → Crea codice QR.</string>
+    <string name="blocking_that_isn_t_a_tapodoro">Non è un codice QR di Tapodoro.</string>
+    <string name="lock_screen_countdown_blocking">BLOCCO ATTIVO</string>
+    <string name="lock_screen_countdown_focusing">Concentrazione</string>
+    <string name="lock_screen_countdown_unlock">Sblocca</string>
+    <string name="lock_screen_countdown_unlocking_doesn_t_end_the">Sbloccare il telefono non termina la concentrazione.</string>
+    <string name="main_add_this_qr_code">Aggiungere questo codice QR?</string>
+    <string name="main_add_and_start">Aggiungi e inizia</string>
+    <string name="main_cancel">Annulla</string>
+    <string name="main_focus_rounds_with_real_world">Round di concentrazione con un attrito nel mondo reale</string>
+    <string name="main_nfc_tags_can_t_open">I tag NFC non possono aprire Tapodoro</string>
+    <string name="main_open_settings">Apri le impostazioni</string>
+    <string name="main_allow_alarms_reminders">Consenti sveglie e promemoria</string>
+    <string name="main_focus_length">Durata della concentrazione</string>
+    <string name="main_label">Etichetta</string>
+    <string name="main_none">Nessuna</string>
+    <string name="main_add">+ Aggiungi</string>
+    <string name="main_names_the_round_and_adds">Dà un nome al round e ne somma il tempo nei Resoconti.</string>
+    <string name="main_permissions_required">Servono dei permessi</string>
+    <string name="main_tapodoro_needs_a_few_permissions">Tapodoro ha bisogno di alcuni permessi per controllare e bloccare le app.</string>
+    <string name="main_grant_usage_access">Concedi l\'accesso ai dati di utilizzo</string>
+    <string name="main_grant_overlay_permission">Consenti la visualizzazione sopra altre app</string>
+    <string name="main_today">Oggi</string>
+    <string name="main_new_label">Nuova etichetta</string>
+    <string name="main_e_g_reading">es. Lettura</string>
+    <string name="main_add_2">Aggiungi</string>
+    <string name="main_reports">Resoconti</string>
+    <string name="main_scan_qr_code">Scansiona codice QR</string>
+    <string name="main_blocked_apps_nfc_tags_qr">App bloccate, tag NFC, codice QR, ciclo di concentrazione</string>
+    <string name="main_focus_stopped">Concentrazione interrotta.</string>
+    <string name="main_this_qr_code_isn_t">Questo codice QR non è stato aggiunto a questo telefono. Non si possono aggiungere codici durante una sessione.</string>
+    <string name="main_code_added_focus_started">Codice aggiunto. Concentrazione iniziata.</string>
+    <string name="nfc_handler_focus_started">Concentrazione iniziata.</string>
+    <string name="nfc_handler_strict_mode_open_tapodoro_then">Modalità rigida: apri Tapodoro, poi scansiona di nuovo per fermarla.</string>
+    <string name="nfc_read_use_these_settings_on_this">Usa queste impostazioni su questo telefono</string>
+    <string name="nfc_read_hold_another_tag_to_read">Avvicina un altro tag per leggerlo.</string>
+    <string name="nfc_read_nfc_is_not_available_on">Questo dispositivo non ha l\'NFC.</string>
+    <string name="nfc_read_saved_as_this_phone_s">Salvate come impostazioni di questo telefono.</string>
+    <string name="nfc_write_ready_to_write">Pronto per la scrittura</string>
+    <string name="nfc_write_hold_your_nfc_tag_against">Avvicina il tag NFC al retro del telefono. Potrà usarlo qualsiasi telefono con Tapodoro.</string>
+    <string name="nfc_write_tag_settings_optional">Impostazioni del tag (facoltative)</string>
+    <string name="nfc_write_phone_s">Del telefono</string>
+    <string name="onboarding_back">Indietro</string>
+    <string name="onboarding_get_started">Inizia</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_finish">Fine</string>
+    <string name="onboarding_welcome_to_tapodoro">Ti diamo il benvenuto in Tapodoro</string>
+    <string name="onboarding_two_permissions">Due permessi</string>
+    <string name="onboarding_tapodoro_needs_these_to_block">Tapodoro ne ha bisogno per bloccare le app. Tutto resta su questo telefono: l\'app non ha accesso a internet.</string>
+    <string name="onboarding_allow">Consenti</string>
+    <string name="onboarding_apps_to_block">App da bloccare</string>
+    <string name="onboarding_your_key_optional">La tua chiave (facoltativa)</string>
+    <string name="onboarding_write_an_nfc_tag">Scrivi un tag NFC</string>
+    <string name="onboarding_any_ntag213_215_or_216">Va bene qualsiasi adesivo NTAG213, 215 o 216. Un solo tag funziona su tutti i telefoni di casa.</string>
+    <string name="onboarding_create_a_qr_code">Crea un codice QR</string>
+    <string name="onboarding_print_it_or_save_it">Stampalo o salvalo su un altro dispositivo.</string>
+    <string name="onboarding_usage_access">Accesso ai dati di utilizzo</string>
+    <string name="onboarding_display_over_other_apps">Mostra sopra altre app</string>
+    <string name="onboarding_lets_tapodoro_show_the_block">Permette a Tapodoro di mostrare la schermata di blocco sopra un\'app bloccata.</string>
+    <string name="onboarding_notifications_recommended">Notifiche (consigliate)</string>
+    <string name="onboarding_shows_the_countdown_while_you">Mostra il conto alla rovescia mentre ti concentri e ti avvisa quando una pausa sta per finire.</string>
+    <string name="overlay_apps_allowed_apps">App consentite</string>
+    <string name="qr_code_share_or_print">Condividi o stampa</string>
+    <string name="qr_code_code_settings_optional">Impostazioni del codice (facoltative)</string>
+    <string name="qr_code_couldn_t_make_the_picture">Impossibile creare l\'immagine.</string>
+    <string name="qr_read_read_qr_code">Leggi codice QR</string>
+    <string name="qr_read_opening_the_camera">Apertura della fotocamera…</string>
+    <string name="qr_read_scan_another">Scansionane un altro</string>
+    <string name="qr_read_add_this_code_to_this">Aggiungi questo codice a questo telefono</string>
+    <string name="qr_read_use_its_settings_as_this">Usa le sue impostazioni su questo telefono</string>
+    <string name="qr_read_codes_and_settings_can_t">Codici e impostazioni non si possono aggiungere durante una sessione.</string>
+    <string name="qr_read_reading_a_qr_code_needs">Per leggere un codice QR serve la fotocamera.</string>
+    <string name="qr_read_code_added_scan_it_to">Codice aggiunto. Scansionalo per iniziare a concentrarti.</string>
+    <string name="session_end_enjoy_the_break">Goditi la pausa</string>
+    <string name="session_end_start_the_next_round_now">Inizia subito il prossimo round</string>
+    <string name="session_end_change_break_length">Cambia la durata della pausa</string>
+    <string name="session_end_counts_from_now">Conta da adesso.</string>
+    <string name="session_end_end_the_cycle">Termina il ciclo</string>
+    <string name="session_end_focus_time_is_over">Il tempo di concentrazione è finito</string>
+    <string name="session_end_your_blocked_apps_are_available">Le app bloccate sono di nuovo disponibili.</string>
+    <string name="session_end_take_a_break_then_focus">Fai una pausa, poi concentrati di nuovo</string>
+    <string name="session_end_don_t_restart">Non ricominciare</string>
+    <string name="settings_settings_are_locked_while_a">Le impostazioni sono bloccate durante una sessione.</string>
+    <string name="settings_this_phone_s_code">Codice di questo telefono</string>
+    <string name="settings_made_with_create_qr_code">Creato con Crea codice QR</string>
+    <string name="settings_make_new">Creane uno nuovo</string>
+    <string name="settings_added_from_another_phone">Aggiunto da un altro telefono</string>
+    <string name="settings_remove">Rimuovi</string>
+    <string name="settings_to_share_codes_in_the">Per condividere i codici in casa, aggiungi il codice di un altro telefono con Leggi codice QR.</string>
+    <string name="settings_make_a_new_code">Creare un nuovo codice?</string>
+    <string name="settings_no_labels_add_them_from">Nessuna etichetta. Aggiungile dalla schermata principale.</string>
+    <string name="settings_rounds_to_aim_for_each">I round da fare ogni settimana. I progressi compaiono nella scheda Oggi e nei Resoconti.</string>
+    <string name="settings_off">No</string>
+    <string name="settings_temporary_unlock_duration">Durata dello sblocco temporaneo</string>
+    <string name="settings_for_maximum_friction_combine_with">Per il massimo attrito, combinala con zero sospensioni e senza arresto di emergenza.</string>
+    <string name="settings_a_hold_to_stop_button">Durante una sessione è sempre presente un pulsante da tenere premuto per fermarla, nel caso perdessi il tag.</string>
+    <string name="settings_hold_duration">Quanto tenere premuto</string>
+    <string name="settings_pauses_allowed_per_focus">Sospensioni consentite per round</string>
+    <string name="settings_pause_length">Durata della sospensione</string>
+    <string name="settings_allowed_apps">App consentite</string>
+    <string name="settings_with_no_allowed_apps_only">Senza app consentite, durante una sessione si possono usare solo Tapodoro, le chiamate, le sveglie e la fotocamera.</string>
+    <string name="settings_days">Giorni</string>
+    <string name="settings_select_at_least_one_day">Scegli almeno un giorno perché la programmazione funzioni.</string>
+    <string name="settings_privacy_everything_stays_on_this">Privacy: tutto resta su questo telefono. Tapodoro non ha accesso a internet e non raccoglie dati.</string>
+    <string name="settings_privacy_policy">Informativa sulla privacy</string>
+    <string name="settings_rename_label">Rinomina l\'etichetta</string>
+    <string name="settings_name">Nome</string>
+    <string name="settings_rename">Rinomina</string>
+    <string name="settings_done">Fatto</string>
+    <string name="settings_apps_tags_and_qr_code">App, tag e codice QR</string>
+    <string name="settings_manage_blocked_apps">Gestisci le app bloccate</string>
+    <string name="settings_write_nfc_tag">Scrivi tag NFC</string>
+    <string name="settings_read_nfc_tag">Leggi tag NFC</string>
+    <string name="settings_add_a_code_from_another">Aggiungi il codice di un altro telefono di casa</string>
+    <string name="settings_qr_codes_this_phone_accepts">Codici QR accettati da questo telefono</string>
+    <string name="settings_focus_cycle">Ciclo di concentrazione</string>
+    <string name="settings_focus_cycle_2">Ciclo di concentrazione</string>
+    <string name="settings_nudge_before_a_break_ends">Avvisa prima della fine della pausa</string>
+    <string name="settings_two_short_buzzes_a_minute">Due brevi vibrazioni un minuto prima che inizi il prossimo round.</string>
+    <string name="settings_short_break">Pausa breve</string>
+    <string name="settings_long_break">Pausa lunga</string>
+    <string name="settings_long_break_after_every">Pausa lunga ogni</string>
+    <string name="settings_round_labels">Etichette dei round</string>
+    <string name="settings_weekly_goal">Obiettivo settimanale</string>
+    <string name="settings_strict_mode">Modalità rigida</string>
+    <string name="settings_strict_mode_2">Modalità rigida</string>
+    <string name="settings_emergency_override">Arresto di emergenza</string>
+    <string name="settings_pauses_during_focus">Sospensioni durante la concentrazione</string>
+    <string name="settings_lock_screen">Schermata di blocco</string>
+    <string name="settings_cover_the_screen_during_a">Copri lo schermo durante una sessione</string>
+    <string name="settings_scheduled_blocking">Blocco programmato</string>
+    <string name="settings_start_sessions_on_a_schedule">Avvia le sessioni secondo un orario</string>
+    <string name="settings_blocking_begins_automatically_no_tag">Il blocco inizia da solo, senza bisogno del tag</string>
+    <string name="settings_start_time">Ora di inizio</string>
+    <string name="settings_auto_stop">Arresto automatico</string>
+    <string name="settings_end_the_session_automatically">Termina la sessione automaticamente</string>
+    <string name="settings_stop_time">Ora di fine</string>
+    <string name="settings_automation">Automazione</string>
+    <string name="settings_allow_automation_apps">Consenti le app di automazione</string>
+    <string name="settings_about">Informazioni</string>
+    <string name="settings_new_code_made_print_it">Nuovo codice creato. Stampalo da Crea codice QR.</string>
+    <string name="settings_another_label_already_has_that">C\'è già un\'altra etichetta con quel nome.</string>
+    <string name="shortcut_handler_a_focus_is_already_running">C\'è già una concentrazione in corso.</string>
+    <!-- Shared -->
+    <string name="common_back">Indietro</string>
+    <string name="common_none">Nessuna</string>
+    <string name="common_remove_named">Rimuovi %1$s</string>
+    <string name="common_rename_named">Rinomina %1$s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_minutes_short">%1$d min</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <plurals name="rounds_count">
+        <item quantity="one">%d round</item>
+        <item quantity="many">%d round</item>
+        <item quantity="other">%d round</item>
+    </plurals>
+    <string name="colour_blue">Blu</string>
+    <string name="colour_orange">Arancione</string>
+    <string name="colour_aqua">Acquamarina</string>
+    <string name="colour_yellow">Giallo</string>
+    <string name="colour_pink">Rosa</string>
+    <string name="colour_green">Verde</string>
+    <string name="colour_violet">Viola</string>
+    <string name="colour_red">Rosso</string>
+
+    <!-- Settings -->
+    <string name="settings_new_code_warning">I codici stampati o condivisi da questo telefono smetteranno di funzionare qui. I telefoni che li hanno aggiunti continueranno ad accettarli finché non li rimuovono.</string>
+    <string name="settings_focus_cycle_caption">Quando finisce una concentrazione parte da sola una pausa, poi la concentrazione successiva. Ogni %1$d round la pausa è lunga.</string>
+    <string name="settings_label_colour_description">Colore di %1$s: %2$s. Cambia</string>
+    <string name="settings_labels_help">Scegli un\'etichetta nella schermata principale prima di un round. Dà il nome al round nello stato e nella notifica, e il suo tempo si somma nella scheda Oggi e nei Resoconti. Rinominarla ne conserva la cronologia.</string>
+    <string name="settings_strict_mode_caption">Una sessione si può fermare solo scansionando con Tapodoro aperto. Scansionare su una schermata di blocco sblocca solo quell\'app, per un po\'.</string>
+    <string name="settings_cover_caption">Un conto alla rovescia a schermo intero copre tutto tranne le app consentite, Tapodoro, le chiamate, le sveglie e la fotocamera. Il pulsante – lo toglie per 30 secondi.</string>
+    <string name="settings_none_chosen">Nessuna scelta</string>
+    <string name="settings_automation_caption">Tasker, MacroDroid, Routine di Samsung e app simili possono avviare o fermare le sessioni inviando io.github.sacparker09.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
+    <string name="settings_colour_for">Colore di %1$s</string>
+    <string name="settings_choose_colour">Scegli %1$s</string>
+    <string name="settings_colour_current">%1$s, attuale</string>
+    <!-- Joining and units -->
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <plurals name="days_count">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="round_n_of_m">Round %1$d di %2$d</string>
+    <string name="break_plain">Pausa</string>
+    <string name="break_long">Pausa lunga</string>
+    <string name="break_short">Pausa breve</string>
+
+    <!-- Main screen -->
+    <string name="main_focus_started_minutes">Concentrazione iniziata: %1$d min.</string>
+    <string name="main_add_code_explanation">È il codice Tapodoro di un altro telefono. Una volta aggiunto, scansionarlo avvia o ferma una concentrazione anche su questo telefono.</string>
+    <string name="main_pill_paused">Sospesa %1$s</string>
+    <string name="main_pill_break">Pausa %1$s</string>
+    <string name="status_paused">Sospesa</string>
+    <string name="status_focusing">Concentrazione</string>
+    <string name="status_ready">Tutto pronto per concentrarti</string>
+    <string name="status_focus_starts_again">La concentrazione riprende alle %1$s</string>
+    <string name="status_next">Prossimo: %1$s</string>
+    <string name="status_left_after_pause">%1$d min di concentrazione restanti dopo la sospensione</string>
+    <string name="status_ends_at">Finisce alle %1$s · mancano %2$d min</string>
+    <plurals name="status_blocked_attempts">
+        <item quantity="one">%d tentativo bloccato</item>
+        <item quantity="many">%d tentativi bloccati</item>
+        <item quantity="other">%d tentativi bloccati</item>
+    </plurals>
+    <string name="status_attempts_this_focus">%1$s in questo round</string>
+    <string name="status_in_progress">Concentrazione in corso</string>
+    <string name="status_pick_round">Scegli una durata e inizia un round</string>
+    <string name="status_pick_focus">Scegli una durata e inizia a concentrarti</string>
+    <string name="main_nfc_launch_blocked">La scansione del tag fuori da Tapodoro non funzionerà finché non consenti «Avvio tramite NFC» per Tapodoro.</string>
+    <string name="main_alarms_explanation">Così le pause finiscono e le sessioni programmate iniziano in orario. Senza questo permesso, Android può ritardarle di qualche minuto.</string>
+    <string name="main_add_a_label">Aggiungi un\'etichetta</string>
+    <string name="main_start_next_round_now">Inizia subito il prossimo round</string>
+    <string name="main_start_focus">Inizia</string>
+    <string name="main_end_the_cycle">Termina il ciclo</string>
+    <string name="main_emergency_override">Arresto di emergenza</string>
+    <string name="main_hold_to_end_cycle">TIENI PREMUTO %1$s PER TERMINARE IL CICLO</string>
+    <string name="main_hold_to_force_stop">TIENI PREMUTO %1$s PER FORZARE L\'ARRESTO</string>
+    <string name="today_no_rounds_yet">Ancora nessun round</string>
+    <string name="today_focused">%1$s di concentrazione</string>
+    <plurals name="today_blocked">
+        <item quantity="one">%d bloccata</item>
+        <item quantity="many">%d bloccate</item>
+        <item quantity="other">%d bloccate</item>
+    </plurals>
+    <plurals name="today_days_in_a_row">
+        <item quantity="one">giorno di fila</item>
+        <item quantity="many">giorni di fila</item>
+        <item quantity="other">giorni di fila</item>
+    </plurals>
+    <string name="goal_reached">Obiettivo settimanale raggiunto!</string>
+    <string name="goal_this_week">Questa settimana</string>
+    <string name="goal_progress">%1$d di %2$d round</string>
+
+    <!-- Tag and code settings -->
+    <string name="tag_focus_length">Durata della concentrazione</string>
+    <string name="tag_short_break">Pausa breve</string>
+    <string name="tag_long_break">Pausa lunga</string>
+    <string name="tag_long_break_every">Pausa lunga ogni</string>
+    <string name="tag_label">Etichetta</string>
+    <string name="tag_phones_setting">Impostazione del telefono</string>
+
+    <!-- Distraction log -->
+    <string name="distraction_none_this_round">Nessuna app bloccata aperta in questo round.</string>
+    <plurals name="distraction_blocked_this_round">
+        <item quantity="one">Bloccata una volta in questo round: %2$s</item>
+        <item quantity="many">Bloccate %1$d volte in questo round: %2$s</item>
+        <item quantity="other">Bloccate %1$d volte in questo round: %2$s</item>
+    </plurals>
+
+    <!-- Read NFC Tag -->
+    <string name="nfc_read_ready">Pronto per la lettura</string>
+    <string name="nfc_read_not_tapodoro">Non è un tag di Tapodoro</string>
+    <string name="nfc_read_tapodoro_tag">Tag di Tapodoro</string>
+    <string name="nfc_read_hold_tag">Avvicina un tag NFC al retro del telefono.</string>
+    <string name="nfc_read_not_tapodoro_help">Questo tag non avvierà Tapodoro. Scrivilo da «Scrivi tag NFC» per usarlo.</string>
+    <string name="nfc_read_works_phone_settings">Funziona su qualsiasi telefono con Tapodoro, con le impostazioni di ciascun telefono.</string>
+    <string name="nfc_read_works_tag_settings">Funziona su qualsiasi telefono con Tapodoro. Le sue impostazioni regolano i cicli che avvia.</string>
+    <string name="nfc_read_apply_help">Le rende le impostazioni di questo telefono per tutti i round, non solo per quelli avviati dal tag.</string>
+
+    <!-- Read and create QR codes -->
+    <string name="qr_read_prompt">Inquadra un codice QR di Tapodoro</string>
+    <string name="qr_read_not_tapodoro">Non è un codice di Tapodoro</string>
+    <string name="qr_read_not_tapodoro_help">Questo codice QR non avvierà Tapodoro. Creane uno da Impostazioni → Crea codice QR.</string>
+    <string name="qr_read_own">Codice di questo telefono</string>
+    <string name="qr_read_joined">Aggiunto a questo telefono</string>
+    <string name="qr_read_other">Codice Tapodoro di un altro telefono</string>
+    <string name="qr_read_other_help">Aggiungilo e anche questo telefono lo accetterà: scansionarlo avvierà o fermerà una concentrazione qui.</string>
+    <string name="qr_read_accepted_help">Scansionarlo con Scansiona codice QR avvia o ferma una concentrazione su questo telefono.</string>
+    <string name="qr_create_help">Scansionalo con Scansiona codice QR per avviare o fermare una concentrazione. Gli altri telefoni di casa possono aggiungerlo da Impostazioni → Leggi codice QR, e funzionerà anche lì.</string>
+    <string name="qr_create_settings_help">Usate per il ciclo che il codice avvia, su qualsiasi telefono che lo ha aggiunto. «Del telefono» lascia quell\'impostazione a ciascun telefono.</string>
+    <string name="qr_share_text">Codice QR di Tapodoro. Per usarlo sul tuo telefono: Tapodoro → Impostazioni → Leggi codice QR.</string>
+    <string name="qr_share_title">Condividi codice QR</string>
+    <string name="qr_image_description">Codice QR di Tapodoro</string>
+
+    <!-- Reports -->
+    <string name="reports_last_days">Ultimi %1$d giorni</string>
+    <string name="reports_focus_time">Tempo di concentrazione</string>
+    <string name="reports_rounds">Round</string>
+    <string name="reports_daily_average">Media giornaliera</string>
+    <string name="reports_streak">Serie</string>
+    <string name="reports_nothing_yet">Ancora niente</string>
+    <string name="reports_nothing_yet_help">Completa un round di concentrazione e comparirà qui: il tempo per giorno, per etichetta e quali app bloccate hai provato ad aprire.</string>
+    <string name="reports_weekly_goal">Obiettivo settimanale</string>
+    <string name="reports_weekly_goal_help">Cambialo in Impostazioni → Obiettivo settimanale.</string>
+    <string name="reports_per_day">Tempo di concentrazione al giorno</string>
+    <string name="reports_per_day_help">Tocca un giorno per vederlo.</string>
+    <string name="reports_no_rounds">Nessun round</string>
+    <string name="reports_chart_description">Tempo di concentrazione al giorno negli ultimi %1$d giorni. Il massimo: %2$s, %3$s.</string>
+    <string name="reports_no_label">Senza etichetta</string>
+    <string name="reports_by_label">Per etichetta</string>
+    <string name="reports_by_label_help">Scegli un\'etichetta prima che inizi un round (Lavoro, Compiti…) e il suo tempo di concentrazione si sommerà qui.</string>
+    <string name="reports_distractions">Distrazioni</string>
+    <string name="reports_distractions_none">Nessuna app bloccata aperta nei round completati. Ottima concentrazione!</string>
+    <string name="reports_distractions_count">App bloccate aperte nei round completati: %1$d.</string>
+
+    <!-- Widget and pot -->
+    <string name="sugo_description_partial">Sugo: %1$d round su %2$d nella pentola</string>
+    <string name="sugo_description_full">Il sugo è pronto: tutti i %1$d round completati</string>
+    <string name="widget_no_rounds_today">Ancora nessun round oggi</string>
+    <string name="widget_today">Oggi: %1$s · %2$s</string>
+
+    <!-- First-run setup -->
+    <string name="onboarding_step">Passo %1$d di %2$d</string>
+    <string name="onboarding_skip_for_now">Salta per ora</string>
+    <string name="onboarding_welcome_text">Concentrati a round. Mentre un round è in corso, le app che ti distraggono restano bloccate. Quando finisce, ti spetta una pausa.</string>
+    <string name="onboarding_bullet_rounds">Round di concentrazione, pausa breve, e si ricomincia. Una pausa lunga ogni 4 round.</string>
+    <string name="onboarding_bullet_sugo">Ogni round completato aggiunge sugo alla pentola.</string>
+    <string name="onboarding_bullet_key">Fermarsi prima costa fatica: serve un tag NFC o un codice QR che tieni dall\'altra parte della stanza.</string>
+    <string name="onboarding_usage_why">Permette a Tapodoro di vedere quale app è aperta durante un round, per poter coprire un\'app bloccata. Trova Tapodoro nell\'elenco e attivalo.</string>
+    <string name="onboarding_allowed">Consentito</string>
+    <string name="onboarding_apps_text">Scegli le app che ti distraggono: social, video, giochi, il browser. Le chiamate, le sveglie, la fotocamera e Tapodoro stesso non vengono mai bloccati.</string>
+    <string name="onboarding_choose_apps">Scegli le app da bloccare</string>
+    <string name="onboarding_change_apps">Cambia le app bloccate</string>
+    <string name="onboarding_no_apps_yet">Nessuna app scelta per ora. Puoi farlo anche più tardi nelle Impostazioni.</string>
+    <plurals name="onboarding_apps_blocked">
+        <item quantity="one">%d app verrà bloccata durante i round.</item>
+        <item quantity="many">%d app verranno bloccate durante i round.</item>
+        <item quantity="other">%d app verranno bloccate durante i round.</item>
+    </plurals>
+    <string name="onboarding_key_text">Un round dura finché non scade il tempo. Per avviarlo o fermarlo con un tocco, crea una chiave e tienila in un posto per cui devi alzarti: un\'altra stanza, un cassetto, lo sportello del frigo.</string>
+    <string name="onboarding_no_key">Non hai ancora una chiave? Puoi avviare i round dalla schermata principale, e lì il pulsante di emergenza ferma sempre un round.</string>
+    <!-- Spoken countdowns (screen readers) -->
+    <plurals name="spoken_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minuti</item>
+        <item quantity="other">%d minuti</item>
+    </plurals>
+    <plurals name="spoken_seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="many">%d secondi</item>
+        <item quantity="other">%d secondi</item>
+    </plurals>
+    <string name="spoken_left">mancano %1$s</string>
+
+    <!-- Status, notifications, tile, cover -->
+    <string name="status_ends_at_time">Finisce alle %1$s</string>
+    <string name="status_blocking_apps">Blocco delle app</string>
+    <string name="notif_active">Tapodoro è attivo</string>
+    <string name="notif_focus_resumes">La concentrazione riprende alle %1$s.</string>
+    <string name="notif_focus_ends">La concentrazione finisce alle %1$s.</string>
+    <string name="notif_blocking_on">Il blocco delle app è attivo.</string>
+    <string name="notif_back_in_a_minute">Si torna a concentrarsi tra 1 min.</string>
+    <string name="notif_focus_starts_again">La concentrazione riprende alle %1$s.</string>
+    <string name="notif_strict_title">La modalità rigida è attiva</string>
+    <string name="notif_strict_text">Apri Tapodoro, poi scansiona di nuovo il tag per fermare la sessione.</string>
+    <string name="channel_name">Stato della concentrazione</string>
+    <string name="channel_description">Conto alla rovescia, pause e stato del blocco</string>
+    <string name="tile_start_focus">Concentrati</string>
+    <string name="tile_time_left">mancano %1$s</string>
+    <string name="tile_tap_to_open">Tocca per aprire</string>
+    <string name="cover_until_stopped">Finché la concentrazione non viene fermata</string>
+    <string name="cover_minimize">Riduci per 30 secondi</string>
+    <string name="cover_no_allowed_apps">Nessuna app consentita. Scegline qualcuna nelle impostazioni di Tapodoro.</string>
+    <string name="cover_open_tapodoro">Apri Tapodoro</string>
+    <string name="cover_focusing">CONCENTRAZIONE</string>
+
+    <!-- Round end and length picker -->
+    <string name="end_break_spoken">Pausa, %1$s</string>
+    <string name="end_focus_over">Il tempo di concentrazione è finito</string>
+    <string name="end_apps_available">Le app bloccate sono di nuovo disponibili.</string>
+    <string name="end_dinner_served">La pausa è servita!</string>
+    <string name="end_round_complete">Round completato!</string>
+    <string name="end_long_break_text">Tutti i %1$d round sono fatti: pasta, sugo e basilico. Fai una pausa lunga, te la sei meritata.</string>
+    <string name="end_short_break_text">%1$d su %2$d nella pentola. Allontanati per qualche minuto.</string>
+    <string name="end_then_new_focus">Poi inizia una nuova concentrazione di %1$d minuti, con le stesse tre vibrazioni.</string>
+    <string name="toast_focus_starts_again">La concentrazione riprende alle %1$s.</string>
+    <string name="toast_focus_until">Concentrazione fino alle %1$s.</string>
+    <string name="length_picker_text">La concentrazione è iniziata. Scegli entro %1$d… o resta a %2$d minuti.</string>
+    <string name="length_keep">Tieni %1$d min</string>
+    <string name="plate_description">La pausa è servita: un piatto di pasta al sugo</string>
+
+    <!-- Block screen -->
+    <string name="blocking_an_app">Un\'app</string>
+    <string name="blocking_at_time">alle %1$s</string>
+    <plurals name="blocking_strict_unlock">
+        <item quantity="one">Avvicina il tag NFC o scansiona il codice QR per sbloccare %1$s per %2$d minuto.</item>
+        <item quantity="many">Avvicina il tag NFC o scansiona il codice QR per sbloccare %1$s per %2$d minuti.</item>
+        <item quantity="other">Avvicina il tag NFC o scansiona il codice QR per sbloccare %1$s per %2$d minuti.</item>
+    </plurals>
+    <string name="blocking_unlock">Avvicina il tag NFC o scansiona il codice QR per sbloccare.</string>
+    <string name="blocking_pause_for">Sospendi per %1$d min (ne restano %2$d)</string>
+    <plurals name="toast_unlocked_for">
+        <item quantity="one">Sbloccata per %d minuto.</item>
+        <item quantity="many">Sbloccata per %d minuti.</item>
+        <item quantity="other">Sbloccata per %d minuti.</item>
+    </plurals>
+    <string name="app_icon_description">Icona di %1$s</string>
+
+    <!-- QR codes, allowed apps, NFC writing -->
+    <string name="qr_code_named">Codice %1$s</string>
+    <string name="qr_household_code">Codice di casa %1$s</string>
+    <string name="overlay_apps_help">Scegli fino a %1$d app da aprire dalla schermata di blocco (%2$d/%1$d scelte). Le app bloccate non compaiono.</string>
+    <string name="overlay_locked">Bloccato durante una sessione.</string>
+    <string name="nfc_write_unsupported">Questo tipo di tag non è supportato. Usa un tag NTAG213/215/216.</string>
+    <string name="nfc_write_read_only">Il tag è di sola lettura!</string>
+    <string name="nfc_write_too_small">Il tag è troppo piccolo!</string>
+    <string name="nfc_write_success">Tag scritto correttamente!</string>
+    <string name="nfc_write_failed">Impossibile scrivere il tag. Tienilo fermo contro il telefono e riprova.</string>
+    <string name="nfc_write_format_failed">Impossibile formattare il tag. Tienilo fermo contro il telefono e riprova.</string>
+    <string name="nfc_write_settings_help">Salvate sul tag e usate per il ciclo che avvia, su qualsiasi telefono. «Del telefono» lascia quell\'impostazione a ciascun telefono.</string>
+    <string name="cover_active">Attivo</string>
+    <!-- Do Not Disturb during rounds -->
+    <string name="settings_notifications">Notifiche</string>
+    <string name="settings_dnd_label">Non disturbare durante i round</string>
+    <string name="settings_dnd_caption">Silenzia le notifiche durante un round e le lascia passare nelle pause. Le sveglie e i contatti prioritari arrivano comunque. Se Non disturbare è già attivo, resta com\'è.</string>
+    <string name="settings_dnd_access_needed">Consenti a Tapodoro l\'accesso a Non disturbare. Funzionerà appena lo consenti.</string>
+    <string-array name="starter_labels">
+        <item>Lavoro</item>
+        <item>Studio</item>
+        <item>Compiti</item>
+        <item>Faccende</item>
+    </string-array>
+    <!-- Reports: year view and export -->
+    <string name="reports_last_months">Ultimi %1$d mesi</string>
+    <string name="reports_per_month">Tempo di concentrazione al mese</string>
+    <string name="reports_per_month_help">Tocca un mese per vederlo.</string>
+    <string name="reports_chart_description_months">Tempo di concentrazione al mese negli ultimi %1$d mesi. Il massimo: %2$s, %3$s.</string>
+    <string name="reports_export">Esporta la cronologia in CSV</string>
+    <string name="reports_export_done">Cronologia esportata.</string>
+    <string name="reports_export_failed">Impossibile salvare il file.</string>
+    <string name="reports_export_nothing">Ancora niente da esportare. Completa prima un round di concentrazione.</string>
+    <string name="csv_date">Data</string>
+    <string name="csv_rounds">Round</string>
+    <string name="csv_focus_minutes">Minuti di concentrazione</string>
+    <string name="csv_blocked">App bloccate aperte</string>
+    <string name="csv_label_minutes">%1$s (min)</string>
+    <!-- Emergency hold, for screen readers and Voice Access -->
+    <string name="main_hold_a11y_force_stop">Arresto di emergenza. Tieni premuto per %1$s per forzare l\'arresto.</string>
+    <string name="main_hold_a11y_end_cycle">Termina il ciclo. Tieni premuto per %1$s per terminarlo.</string>
+    <string name="main_hold_a11y_start">avviare l\'attesa di %1$s</string>
+    <string name="main_hold_a11y_cancel">annullare</string>
+    <string name="main_hold_a11y_holding">In attesa. Tocca due volte di nuovo per annullare.</string>
+    <string name="blocking_unlocks_at_spoken">Si sblocca tra %1$s, alle %2$s</string>
+    <!-- Work shift breaks -->
+    <string name="settings_shift_breaks">Pause del turno di lavoro</string>
+    <string name="settings_shift_breaks_caption">Aggiunge «Inizia il turno» alla schermata principale. Durante un turno, le pause qui sotto prendono il posto della solita pausa tra i round quando sono dovute.</string>
+    <string name="shift_start">Inizia il turno di lavoro</string>
+    <string name="shift_end">Termina il turno</string>
+    <string name="shift_title">Turno di lavoro</string>
+    <string name="shift_next_rest">Pausa di riposo verso le %1$s</string>
+    <string name="shift_next_meal">Pausa pasto entro le %1$s</string>
+    <string name="shift_take_meal_now">Fai subito la pausa pasto</string>
+    <string name="shift_take_rest_now">Fai subito la pausa di riposo</string>
+    <string name="shift_caption">Le pause di riposo e del pasto prendono il posto della pausa tra i round quando sono dovute.</string>
+    <string name="break_rest">Pausa di riposo</string>
+    <string name="break_meal">Pausa pasto</string>
+    <string name="shift_rest_title">È ora di una pausa di riposo</string>
+    <string name="shift_meal_title">È ora della pausa pasto</string>
+    <string name="shift_break_text">Allontanati dal lavoro per %1$d minuti. Il prossimo round inizia quando la pausa è finita.</string>
+    <!-- Work shift rules -->
+    <string name="settings_work_shift">Turno di lavoro</string>
+    <string name="shift_rules">Regole delle pause</string>
+    <string name="shift_rules_caption">Le impostazioni predefinite sono regole comuni da cui partire, non consulenza legale: verifica cosa vale per il tuo lavoro. Le pause te le concede il datore di lavoro.</string>
+    <string name="shift_preset_california">California</string>
+    <string name="shift_preset_washington">Washington</string>
+    <string name="shift_preset_oregon">Oregon</string>
+    <string name="shift_preset_uk">Regno Unito</string>
+    <string name="shift_preset_germany">Germania</string>
+    <string name="shift_preset_spain">Spagna</string>
+    <string name="shift_preset_custom">Personalizzate</string>
+    <string name="shift_rest_length">Pausa di riposo</string>
+    <string name="shift_rest_every">Pausa di riposo ogni</string>
+    <string name="shift_every_hours">%1$d h</string>
+    <string name="shift_meal1_length">Pausa pasto o principale</string>
+    <string name="shift_meal2_length">Seconda pausa principale</string>
+    <string name="shift_meal_start_by">Inizia entro</string>
+    <string name="shift_by_hour">L\'ora %1$d</string>
+</resources>
