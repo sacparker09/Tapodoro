@@ -69,9 +69,9 @@ Tapodoro is an independent app and is not affiliated with, associated with, or e
 
 **Category:** Productivity
 **Tags:** Productivity, Time management, Focus (pick the closest offered)
-**Website:** https://sacparker09.github.io/Tapodoro/
+**Website:** optional (leave blank, or https://www.sparkinn.com)
 **Email:** your developer contact email (shown publicly on the listing)
-**Privacy policy:** https://sacparker09.github.io/Tapodoro/privacy.html
+**Privacy policy:** https://www.sparkinn.com/privacy
 
 ## Graphics
 
@@ -99,7 +99,7 @@ Tapodoro 2.0
 
 ## App content (Policy → App content)
 
-**Privacy policy:** https://sacparker09.github.io/Tapodoro/privacy.html (GitHub Pages must be on)
+**Privacy policy:** https://www.sparkinn.com/privacy
 
 **Ads:** No, the app doesn't contain ads.
 
@@ -161,7 +161,7 @@ description: the full description above explains it.
 2. **Upload key:** create it once (see below) and back it up somewhere safe. Enrol in Play
    App Signing when creating the app (the default).
 3. **Build:** `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`.
-4. **GitHub Pages:** turn on (Settings → Pages → `main` / `docs`) so the privacy policy URL works.
+4. **Privacy policy:** check https://www.sparkinn.com/privacy opens (it is live).
 5. **Create the app** in Play Console: name, default language English (US), App, Free.
 6. Fill in **App content** and **Store listing** from this file; upload graphics.
 7. **Closed testing** track: upload the AAB, add 12+ testers (email list or Google Group),

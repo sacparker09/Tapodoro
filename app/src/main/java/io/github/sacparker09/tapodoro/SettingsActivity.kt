@@ -952,7 +952,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     // A browser may be missing or blocked during a session; the policy is also on the website
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sacparker09.github.io/Tapodoro/privacy.html"))
+                            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.sparkinn.com/privacy"))
                         )
                     }
                 },
