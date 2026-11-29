@@ -25,6 +25,8 @@
     <uses-permission android:name="android.permission.NFC" />
     <!-- Three pulses when a timed session ends -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Optional Do Not Disturb during rounds; the user grants it in Android's settings -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Android 16+ Live Updates: session countdown on the status bar chip, lock screen and AOD -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 

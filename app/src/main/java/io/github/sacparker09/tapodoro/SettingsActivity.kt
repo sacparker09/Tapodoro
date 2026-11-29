@@ -91,6 +91,8 @@ object AppSettings {
     const val KEY_DEFAULT_FOCUS = "default_focus_minutes"
     // Rounds per week to aim for; 0 = no goal
     const val KEY_WEEKLY_GOAL = "weekly_goal_rounds"
+    // Do Not Disturb while a focus round runs (see FocusDnd)
+    const val KEY_DND_DURING_ROUNDS = "dnd_during_rounds"
     val WEEKLY_GOAL_OPTIONS = listOf(5, 10, 15, 20, 30)
 
     fun weeklyGoal(context: Context): Int = prefs(context).getInt(KEY_WEEKLY_GOAL, 0)
@@ -200,6 +202,14 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var daysMask by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_DAYS, AppSettings.DEFAULT_DAYS_MASK)) }
     var overlayEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERLAY_ENABLED, true)) }
     var overlayAppCount by remember { mutableStateOf(prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size) }
+    // On only once Android has given access; the choice itself is saved straight away, so it
+    // takes effect even if the user doesn't come back here after allowing access
+    var dndEnabled by remember { mutableStateOf(FocusDnd.isEnabled(context) && FocusDnd.hasAccess(context)) }
+    fun setDnd(on: Boolean) {
+        dndEnabled = on
+        prefs.edit { putBoolean(AppSettings.KEY_DND_DURING_ROUNDS, on) }
+        FocusDnd.sync(context)
+    }
     var joinedCodes by remember { mutableStateOf(QrCodes.joined(context)) }
     var confirmNewCode by remember { mutableStateOf(false) }
 
@@ -626,6 +636,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        SettingsSection(title = stringResource(R.string.settings_notifications)) {
+            SettingsSwitchRow(
+                label = stringResource(R.string.settings_dnd_label),
+                caption = stringResource(R.string.settings_dnd_caption),
+                checked = dndEnabled,
+                enabled = editable,
+                onCheckedChange = { on ->
+                    if (on && !FocusDnd.hasAccess(context)) {
+                        prefs.edit { putBoolean(AppSettings.KEY_DND_DURING_ROUNDS, true) }
+                        Toast.makeText(context, R.string.settings_dnd_access_needed, Toast.LENGTH_LONG).show()
+                        runCatching {
+                            context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    } else {
+                        setDnd(on)
+                    }
+                }
+            )
+        }
+
         SettingsSection(title = stringResource(R.string.settings_scheduled_blocking)) {
             SettingsSwitchRow(
                 label = stringResource(R.string.settings_start_sessions_on_a_schedule),
@@ -755,6 +785,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 isServiceActive = isServiceRunning(context, AppMonitoringService::class.java)
                 overlayAppCount = prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size
+                // Access may have been given (or withdrawn) in Android's settings meanwhile
+                dndEnabled = FocusDnd.isEnabled(context) && FocusDnd.hasAccess(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

@@ -423,5 +423,10 @@
     <string name="nfc_write_format_failed">Failed to format tag. Hold it still against the phone and try again.</string>
     <string name="nfc_write_settings_help">Saved on the tag and used for the cycle it starts, on any phone. \"Phone\'s\" leaves that setting to each phone.</string>
     <string name="cover_active">Active</string>
+    <!-- Do Not Disturb during rounds -->
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_dnd_label">Do Not Disturb during rounds</string>
+    <string name="settings_dnd_caption">Silences notifications while a round runs and lets them back in for breaks. Alarms and your priority contacts still come through. If Do Not Disturb is already on, it\'s left as it is.</string>
+    <string name="settings_dnd_access_needed">Allow Do Not Disturb access for Tapodoro. It starts working as soon as it\'s allowed.</string>
 </resources>
 

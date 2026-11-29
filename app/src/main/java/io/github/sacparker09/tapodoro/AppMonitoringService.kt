@@ -35,6 +35,8 @@ class AppMonitoringService : Service() {
     private var currentForegroundApp: String? = null
     // While locked, and just after unlocking, nothing is launched over the lock screen
     private var lockedOrJustUnlockedUntil = 0L
+    // Signalled when the screen turns on, to cut the screen-off wait short
+    private val wake = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
     // Strict mode: apps granted a timed unlock, package -> expiry epoch millis
     private val temporarilyUnlockedApps = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private lateinit var overlay: SessionCover
@@ -51,6 +53,7 @@ class AppMonitoringService : Service() {
         const val EXTRA_UNLOCK_PACKAGE = "io.github.sacparker09.tapodoro.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
         private const val UNLOCK_SETTLE_MS = 1_500L
+        private const val SCREEN_OFF_POLL_MS = 15_000L
         private const val DREAM_ACTIVITY = "android.service.dreams.DreamActivity"
         // Shared with cancelPendingServiceRestart so a stop can cancel a pending restart
         const val RESTART_REQUEST_CODE = 1
@@ -67,6 +70,8 @@ class AppMonitoringService : Service() {
         registerReceiver(screenOffReceiver, android.content.IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_DREAMING_STARTED)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
         })
         isRunning = true
     }
@@ -74,6 +79,11 @@ class AppMonitoringService : Service() {
     // Puts the countdown over Android's lock screen so it's there when the phone is woken
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // Waking up: end the slow screen-off wait so blocking is checked right away
+            if (intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_PRESENT) {
+                wake.trySend(Unit)
+                return
+            }
             if (intent.action != Intent.ACTION_SCREEN_OFF && intent.action != Intent.ACTION_DREAMING_STARTED) return
             if (!isSessionActive(context)) return
             val show = Intent(context, LockScreenCountdownActivity::class.java)
@@ -182,6 +192,16 @@ class AppMonitoringService : Service() {
                     notifiedEndAt = endAt
                     notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
                 }
+
+                // Screen off: nothing can be opened, so check far less often to save battery.
+                // Waking the screen ends the wait early; a timed round's end is still caught on time
+                if (!isScreenOn()) {
+                    deviceUnlockedAndSettled() // marks the phone as locked for the unlock grace period
+                    val untilEnd = sessionEndAt(localContext).let { if (it > 0) it - System.currentTimeMillis() else Long.MAX_VALUE }
+                    kotlinx.coroutines.withTimeoutOrNull(untilEnd.coerceIn(1_000L, SCREEN_OFF_POLL_MS)) { wake.receive() }
+                    continue
+                }
+                wake.tryReceive() // drop a wake signal left over from before
 
                 // Tracked even during breaks so the cover knows what's in front
                 val foregroundApp = getForegroundApp()
@@ -375,6 +395,9 @@ class AppMonitoringService : Service() {
     // Usage events are the reliable way to track the foreground app. queryUsageStats over a
     // short window misses apps that were already in the foreground before the session began
     // (no new stats update = invisible), which let blocked apps slip through.
+    private fun isScreenOn(): Boolean =
+        getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+
     private fun deviceUnlockedAndSettled(): Boolean {
         val keyguard = getSystemService(android.app.KeyguardManager::class.java)
         val power = getSystemService(android.os.PowerManager::class.java)

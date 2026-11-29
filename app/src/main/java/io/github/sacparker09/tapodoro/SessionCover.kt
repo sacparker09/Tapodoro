@@ -75,6 +75,7 @@ class SessionCover(private val context: Context) {
         // Usage events lag a launch by up to a second; don't re-cover in that window
         private const val LAUNCH_GRACE_MS = 3_000L
         private const val TICK_MS = 1_000L
+        private const val SCREEN_OFF_TICK_MS = 15_000L
 
         // Brand palette from the launcher icon (see ui/theme/Color.kt)
         private const val COLOR_BG = 0xFF0E1A2B.toInt()
@@ -102,7 +103,9 @@ class SessionCover(private val context: Context) {
             if (!active) return
             refresh()
             updateCountdown()
-            handler.postDelayed(this, TICK_MS)
+            // Nobody sees the cover with the screen off; tick slowly then to save battery
+            val screenOn = context.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+            handler.postDelayed(this, if (screenOn) TICK_MS else SCREEN_OFF_TICK_MS)
         }
     }
 
@@ -136,6 +139,7 @@ class SessionCover(private val context: Context) {
             foreground = packageName
             liftAll = lift
             refresh()
+            updateCountdown() // may be stale after the slow screen-off ticks
         }
     }
 

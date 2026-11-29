@@ -20,6 +20,7 @@ class TapodoroBackupAgent : BackupAgent() {
         /** State of a round, break or cycle in progress: dropped after a restore. */
         internal val SESSION_KEYS = setOf(
             AppSettings.KEY_MONITORING_ACTIVE,
+            FocusDnd.KEY_PREVIOUS_FILTER,
             AppSettings.KEY_SESSION_STARTED_AT,
             AppSettings.KEY_SESSION_END_AT,
             AppSettings.KEY_RESTART_AT,

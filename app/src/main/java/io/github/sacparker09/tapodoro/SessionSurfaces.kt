@@ -50,6 +50,9 @@ object SessionSurfaces {
         }.onFailure { Log.w("SessionSurfaces", "Tile refresh failed", it) }
         runCatching { TapodoroWidget.updateAll(app) }
             .onFailure { Log.w("SessionSurfaces", "Widget refresh failed", it) }
+        // Do Not Disturb follows the same changes: on for rounds, off for breaks and the end
+        runCatching { FocusDnd.sync(app) }
+            .onFailure { Log.w("SessionSurfaces", "Do Not Disturb sync failed", it) }
     }
 
     /** Starts a round the same way the home-screen shortcut does (with the length picker). */
