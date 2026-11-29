@@ -188,6 +188,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var breakMinutes by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)) }
     var cycleEnabled by remember { mutableStateOf(FocusCycle.isEnabled(context)) }
     var shiftBreaks by remember { mutableStateOf(WorkShift.isEnabled(context)) }
+    var shiftPreset by remember { mutableStateOf(WorkShift.preset(context)) }
+    var shiftRules by remember { mutableStateOf(WorkShift.rules(context)) }
     var breakNudge by remember { mutableStateOf(FocusRestart.isNudgeEnabled(context)) }
     var savedLabels by remember { mutableStateOf(RoundLabels.all(context)) }
     var labelColors by remember { mutableStateOf(RoundLabels.colors(context)) }
@@ -350,17 +352,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             )
             SettingsSwitchRow(
-                label = stringResource(R.string.settings_shift_breaks),
-                caption = stringResource(R.string.settings_shift_breaks_caption),
-                checked = shiftBreaks,
-                enabled = editable,
-                onCheckedChange = {
-                    shiftBreaks = it
-                    prefs.edit { putBoolean(WorkShift.KEY_ENABLED, it) }
-                    if (!it) WorkShift.end(context)
-                }
-            )
-            SettingsSwitchRow(
             label = stringResource(R.string.settings_nudge_before_a_break_ends),
                 caption = stringResource(R.string.settings_two_short_buzzes_a_minute),
                 checked = breakNudge,
@@ -402,6 +393,100 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     longBreakEvery = it
                     prefs.edit { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
                 }
+            }
+        }
+
+        // Rests and main breaks for a working day, set to match the user's job
+        SettingsSection(title = stringResource(R.string.settings_work_shift)) {
+            SettingsSwitchRow(
+                label = stringResource(R.string.settings_shift_breaks),
+                caption = stringResource(R.string.settings_shift_breaks_caption),
+                checked = shiftBreaks,
+                enabled = editable,
+                onCheckedChange = {
+                    shiftBreaks = it
+                    prefs.edit { putBoolean(WorkShift.KEY_ENABLED, it) }
+                    if (!it) WorkShift.end(context)
+                }
+            )
+            if (shiftBreaks) {
+                // A preset fills in every value below; changing one makes the rules Custom
+                Text(stringResource(R.string.shift_rules), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                ChipScrollRow(bleed = 16.dp) {
+                    WorkShift.Preset.entries.forEach { p ->
+                        TapodoroChip(
+                            selected = shiftPreset == p,
+                            enabled = editable,
+                            onClick = {
+                                WorkShift.setPreset(context, p)
+                                shiftPreset = p
+                                shiftRules = WorkShift.rules(context)
+                            },
+                            label = { Text(stringResource(p.nameRes)) }
+                        )
+                    }
+                }
+                fun change(update: (ShiftRules) -> ShiftRules) {
+                    WorkShift.setCustom(context, update)
+                    shiftPreset = WorkShift.Preset.CUSTOM
+                    shiftRules = WorkShift.rules(context)
+                }
+                fun lengthLabel(minutes: Int) = if (minutes == 0) context.getString(R.string.settings_off) else Texts.minutes(context, minutes)
+                val meal1 = shiftRules.meals.getOrNull(0)
+                val meal2 = shiftRules.meals.getOrNull(1)
+                SettingsChipRow(
+                    title = stringResource(R.string.shift_rest_length),
+                    options = WorkShift.REST_LENGTH_OPTIONS,
+                    selected = shiftRules.restMinutes,
+                    enabled = editable,
+                    label = ::lengthLabel
+                ) { v -> change { it.copy(restMinutes = v) } }
+                if (shiftRules.restMinutes > 0) {
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_rest_every),
+                        options = WorkShift.REST_EVERY_OPTIONS,
+                        selected = shiftRules.restEvery,
+                        enabled = editable,
+                        label = { context.getString(R.string.shift_every_hours, it / 60) }
+                    ) { v -> change { it.copy(restEvery = v) } }
+                }
+                SettingsChipRow(
+                    title = stringResource(R.string.shift_meal1_length),
+                    options = WorkShift.MEAL1_LENGTH_OPTIONS,
+                    selected = meal1?.minutes ?: 0,
+                    enabled = editable,
+                    label = ::lengthLabel
+                ) { v -> change { r -> r.copy(meals = listOfNotNull(MealRule(v, meal1?.startBy ?: WorkShift.MEAL1_BY_OPTIONS[1]).takeIf { v > 0 }, meal2)) } }
+                if (meal1 != null) {
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_meal_start_by),
+                        options = WorkShift.MEAL1_BY_OPTIONS,
+                        selected = meal1.startBy,
+                        enabled = editable,
+                        label = { context.getString(R.string.shift_by_hour, it / 60) }
+                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1.copy(startBy = v), meal2)) } }
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_meal2_length),
+                        options = WorkShift.MEAL2_LENGTH_OPTIONS,
+                        selected = meal2?.minutes ?: 0,
+                        enabled = editable,
+                        label = ::lengthLabel
+                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, MealRule(v, meal2?.startBy ?: WorkShift.MEAL2_BY_OPTIONS[2]).takeIf { v > 0 })) } }
+                    if (meal2 != null) {
+                        SettingsChipRow(
+                            title = stringResource(R.string.shift_meal_start_by),
+                            options = WorkShift.MEAL2_BY_OPTIONS,
+                            selected = meal2.startBy,
+                            enabled = editable,
+                            label = { context.getString(R.string.shift_by_hour, it / 60) }
+                        ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, meal2.copy(startBy = v))) } }
+                    }
+                }
+                Text(
+                    stringResource(R.string.shift_rules_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
 

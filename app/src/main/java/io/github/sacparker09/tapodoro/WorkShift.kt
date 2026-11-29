@@ -3,15 +3,17 @@ package io.github.sacparker09.tapodoro
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.edit
+import java.util.Locale
 
 /**
- * Optional work-shift breaks, in the California style: a paid 10-minute rest for every
- * 4 hours worked (taken near the middle of each 4-hour stretch) and a 30-minute meal break
- * that starts before the end of the 5th hour (a second one before the end of the 10th).
+ * Optional work-shift breaks, set up to match the user's job: short rests every so many
+ * hours (taken near the middle of each stretch) and up to two main breaks, such as a meal,
+ * that must start by a given hour. Presets give common rules (California, the UK, Germany…)
+ * as a starting point; any value can be changed.
  *
- * Tapodoro only reminds and arranges: when a round ends during a shift and a rest or meal
- * falls due, that break becomes the rest or meal. It isn't a compliance tool; providing the
- * breaks is the employer's job, and the rules have exemptions it doesn't know about.
+ * Tapodoro only reminds and arranges: when a round ends during a shift and a rest or main
+ * break falls due, that break becomes it. It isn't a compliance tool; providing the breaks is
+ * the employer's job, and real rules have exemptions it doesn't know about.
  */
 object WorkShift {
 
@@ -19,8 +21,87 @@ object WorkShift {
     const val KEY_STARTED_AT = "shift_started_at"
     const val KEY_RESTS = "shift_rests_taken"
     const val KEY_MEALS = "shift_meals_taken"
+    private const val KEY_PRESET = "shift_preset"
+    private const val KEY_REST_MINUTES = "shift_rest_minutes"
+    private const val KEY_REST_EVERY = "shift_rest_every"
+    private const val KEY_MEAL1_MINUTES = "shift_meal1_minutes"
+    private const val KEY_MEAL1_BY = "shift_meal1_by"
+    private const val KEY_MEAL2_MINUTES = "shift_meal2_minutes"
+    private const val KEY_MEAL2_BY = "shift_meal2_by"
 
-    enum class Kind(val minutes: Int) { REST(ShiftMath.REST_MINUTES), MEAL(ShiftMath.MEAL_MINUTES) }
+    enum class Kind { REST, MEAL }
+
+    // Choices offered in Settings (minutes)
+    val REST_LENGTH_OPTIONS = listOf(0, 10, 15)
+    val REST_EVERY_OPTIONS = listOf(120, 180, 240)
+    val MEAL1_LENGTH_OPTIONS = listOf(0, 15, 20, 30, 45, 60)
+    val MEAL1_BY_OPTIONS = listOf(240, 300, 360)
+    val MEAL2_LENGTH_OPTIONS = listOf(0, 15, 30)
+    val MEAL2_BY_OPTIONS = listOf(480, 540, 600)
+
+    /**
+     * Common rules as starting points, not legal advice: lengths and "start by" times only,
+     * without each place's exceptions. [nameRes] is shown in Settings.
+     */
+    enum class Preset(val nameRes: Int, val rules: ShiftRules?) {
+        CALIFORNIA(R.string.shift_preset_california, ShiftRules(10, 240, listOf(MealRule(30, 300), MealRule(30, 600)))),
+        WASHINGTON(R.string.shift_preset_washington, ShiftRules(10, 240, listOf(MealRule(30, 300)))),
+        OREGON(R.string.shift_preset_oregon, ShiftRules(10, 240, listOf(MealRule(30, 360)))),
+        UK(R.string.shift_preset_uk, ShiftRules(0, 240, listOf(MealRule(20, 360)))),
+        GERMANY(R.string.shift_preset_germany, ShiftRules(0, 240, listOf(MealRule(30, 360), MealRule(15, 540)))),
+        SPAIN(R.string.shift_preset_spain, ShiftRules(0, 240, listOf(MealRule(15, 360)))),
+        CUSTOM(R.string.shift_preset_custom, null)
+    }
+
+    /** The preset to start from, by the phone's region. */
+    fun regionalPreset(country: String = Locale.getDefault().country): Preset = when (country.uppercase()) {
+        "GB" -> Preset.UK
+        "DE", "AT" -> Preset.GERMANY
+        "ES" -> Preset.SPAIN
+        else -> Preset.CALIFORNIA
+    }
+
+    fun preset(context: Context): Preset =
+        AppSettings.prefs(context).getString(KEY_PRESET, null)
+            ?.let { name -> Preset.entries.firstOrNull { it.name == name } }
+            ?: regionalPreset()
+
+    /** The rules in force: the preset's, or the user's own values for Custom. */
+    fun rules(context: Context): ShiftRules {
+        val p = preset(context)
+        p.rules?.let { return it }
+        val prefs = AppSettings.prefs(context)
+        val base = regionalPreset().rules!!
+        fun int(key: String, default: Int) = prefs.getInt(key, default)
+        return ShiftRules(
+            restMinutes = int(KEY_REST_MINUTES, base.restMinutes),
+            restEvery = int(KEY_REST_EVERY, base.restEvery),
+            meals = listOf(
+                MealRule(int(KEY_MEAL1_MINUTES, base.meals.getOrNull(0)?.minutes ?: 0), int(KEY_MEAL1_BY, base.meals.getOrNull(0)?.startBy ?: 300)),
+                MealRule(int(KEY_MEAL2_MINUTES, base.meals.getOrNull(1)?.minutes ?: 0), int(KEY_MEAL2_BY, base.meals.getOrNull(1)?.startBy ?: 600))
+            ).filter { it.minutes > 0 }.sortedBy { it.startBy }
+        )
+    }
+
+    fun setPreset(context: Context, preset: Preset) {
+        AppSettings.prefs(context).edit { putString(KEY_PRESET, preset.name) }
+    }
+
+    /** Changes one value; the rules become Custom, starting from whatever was in force. */
+    fun setCustom(context: Context, change: (ShiftRules) -> ShiftRules) {
+        val r = change(rules(context))
+        val m1 = r.meals.getOrNull(0)
+        val m2 = r.meals.getOrNull(1)
+        AppSettings.prefs(context).edit {
+            putString(KEY_PRESET, Preset.CUSTOM.name)
+            putInt(KEY_REST_MINUTES, r.restMinutes)
+            putInt(KEY_REST_EVERY, r.restEvery)
+            putInt(KEY_MEAL1_MINUTES, m1?.minutes ?: 0)
+            putInt(KEY_MEAL1_BY, m1?.startBy ?: MEAL1_BY_OPTIONS[1])
+            putInt(KEY_MEAL2_MINUTES, m2?.minutes ?: 0)
+            putInt(KEY_MEAL2_BY, m2?.startBy ?: MEAL2_BY_OPTIONS[2])
+        }
+    }
 
     /** The Settings switch: shows the shift controls on the main screen. */
     fun isEnabled(context: Context): Boolean =
@@ -54,79 +135,92 @@ object WorkShift {
         }
     }
 
-    /** The rest or meal the break after the round that just ended should be, if any. */
+    /** The rest or main break the break after the round that just ended should be, if any. */
     fun dueAfterRound(context: Context, nextRoundMinutes: Int, normalBreakMinutes: Int): Kind? {
         if (!isActive(context)) return null
-        return ShiftMath.dueAfterRound(elapsedMinutes(context), rests(context), meals(context), nextRoundMinutes, normalBreakMinutes)
+        return ShiftMath.dueAfterRound(rules(context), elapsedMinutes(context), rests(context), meals(context), nextRoundMinutes, normalBreakMinutes)
     }
 
-    /** A rest or meal that would come too late if the running round were finished first. */
+    /** A rest or main break that would come too late if the running round were finished first. */
     fun dueDuringRound(context: Context, roundMinutesLeft: Int, now: Long = System.currentTimeMillis()): Kind? {
         if (!isActive(context)) return null
-        return ShiftMath.dueDuringRound(elapsedMinutes(context, now), rests(context), meals(context), roundMinutesLeft)
+        return ShiftMath.dueDuringRound(rules(context), elapsedMinutes(context, now), rests(context), meals(context), roundMinutesLeft)
     }
+
+    /** How long the next break of [kind] lasts. */
+    fun minutesOf(context: Context, kind: Kind): Int = rules(context).minutesOf(kind, meals(context))
 
     fun record(context: Context, kind: Kind) {
         val key = if (kind == Kind.MEAL) KEY_MEALS else KEY_RESTS
         AppSettings.prefs(context).edit { putInt(key, AppSettings.prefs(context).getInt(key, 0) + 1) }
     }
 
-    /** When the next rest is best taken and when the next meal must start by, as epoch millis (null when none is left). */
+    /** When the next rest is best taken, as epoch millis (null when the rules have none). */
     fun nextRestAround(context: Context): Long? =
-        ShiftMath.restMidpoint(rests(context)).takeIf { rests(context) < ShiftMath.MAX_RESTS }
-            ?.let { startedAt(context) + it * 60_000L }
+        rules(context).takeIf { it.restMinutes > 0 }
+            ?.let { startedAt(context) + it.restMidpoint(rests(context)) * 60_000L }
 
+    /** When the next main break must start by, as epoch millis (null when none is left). */
     fun nextMealBy(context: Context): Long? =
-        ShiftMath.MEAL_DEADLINES.getOrNull(meals(context))?.let { startedAt(context) + it * 60_000L }
+        rules(context).meals.getOrNull(meals(context))?.let { startedAt(context) + it.startBy * 60_000L }
 
     /**
-     * Ends the running round early and starts the due rest or meal. Allowed only while
+     * Ends the running round early and starts the due break. Allowed only while
      * [dueDuringRound] says so: these breaks shouldn't need the emergency override.
      */
     fun takeBreakNow(context: Context, kind: Kind) {
+        val minutes = minutesOf(context, kind)
         stopMonitoringSession(context)
         record(context, kind)
-        FocusRestart.schedule(context, kind.minutes, longBreak = false, shiftBreak = kind)
+        FocusRestart.schedule(context, minutes, longBreak = false, shiftBreak = kind)
         context.startActivity(
             Intent(context, SessionEndActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
     }
 }
 
+/** A main break of [minutes] that must start by [startBy] minutes into the shift. */
+data class MealRule(val minutes: Int, val startBy: Int)
+
+/** Rests of [restMinutes] (0 = none) every [restEvery] minutes, plus main breaks, soonest first. */
+data class ShiftRules(val restMinutes: Int, val restEvery: Int, val meals: List<MealRule>) {
+    /** Rests sit in the middle of each stretch: 2 h, 6 h, 10 h… for every 4 hours. */
+    fun restMidpoint(restsTaken: Int): Int = restEvery / 2 + restEvery * restsTaken
+
+    fun minutesOf(kind: WorkShift.Kind, mealsTaken: Int): Int =
+        if (kind == WorkShift.Kind.REST) restMinutes else meals.getOrNull(mealsTaken)?.minutes ?: 0
+}
+
 /** The shift-break timing, kept free of Android so it can be unit-tested. Minutes since the shift started. */
 object ShiftMath {
-    const val REST_MINUTES = 10
-    const val MEAL_MINUTES = 30
-    /** A rest for every 4 hours: ideally at 2 h, 6 h, 10 h, 14 h. */
-    private const val REST_PERIOD = 240
-    const val MAX_RESTS = 4
-    /** Meals must start by the end of the 5th and 10th hours… */
-    val MEAL_DEADLINES = listOf(300, 600)
-    /** …and aren't arranged before 3 h and 8 h, so they don't come absurdly early. */
-    private val MEAL_EARLIEST = listOf(180, 480)
-
-    fun restMidpoint(restsTaken: Int): Int = REST_PERIOD / 2 + REST_PERIOD * restsTaken
+    /** No rests are arranged past this point in a shift. */
+    private const val LAST_REST = 16 * 60
+    /** A main break isn't arranged more than this long before its "start by" time. */
+    private const val MEAL_WINDOW = 120
 
     /**
-     * After a round ends at [elapsed] minutes: a meal if waiting another round (and its break)
-     * would start it after its deadline; otherwise a rest once this is the round end nearest
-     * the middle of the current 4-hour stretch. A meal comes first when both are due; the
-     * rest then follows at the next round end.
+     * After a round ends at [elapsed] minutes: a main break if waiting another round (and its
+     * break) would start it after its "start by" time; otherwise a rest once this is the
+     * round end nearest the middle of the current stretch. A main break comes first when
+     * both are due; the rest then follows at the next round end.
      */
-    fun dueAfterRound(elapsed: Int, restsTaken: Int, mealsTaken: Int, nextRound: Int, normalBreak: Int): WorkShift.Kind? {
+    fun dueAfterRound(rules: ShiftRules, elapsed: Int, restsTaken: Int, mealsTaken: Int, nextRound: Int, normalBreak: Int): WorkShift.Kind? {
         val cycle = nextRound + normalBreak
-        val mealBy = MEAL_DEADLINES.getOrNull(mealsTaken)
-        if (mealBy != null && elapsed >= MEAL_EARLIEST[mealsTaken] && elapsed + cycle > mealBy) return WorkShift.Kind.MEAL
-        if (restsTaken < MAX_RESTS && elapsed + cycle / 2 >= restMidpoint(restsTaken)) return WorkShift.Kind.REST
+        val meal = rules.meals.getOrNull(mealsTaken)
+        if (meal != null && elapsed >= meal.startBy - MEAL_WINDOW && elapsed + cycle > meal.startBy) return WorkShift.Kind.MEAL
+        if (restDue(rules, restsTaken) && elapsed + cycle / 2 >= rules.restMidpoint(restsTaken)) return WorkShift.Kind.REST
         return null
     }
 
-    /** During a round: a meal or rest that finishing the round would push past its deadline. */
-    fun dueDuringRound(elapsed: Int, restsTaken: Int, mealsTaken: Int, roundLeft: Int): WorkShift.Kind? {
-        val mealBy = MEAL_DEADLINES.getOrNull(mealsTaken)
-        if (mealBy != null && elapsed >= MEAL_EARLIEST[mealsTaken] && elapsed + roundLeft > mealBy) return WorkShift.Kind.MEAL
-        // A rest belongs inside its own 4-hour stretch
-        if (restsTaken < MAX_RESTS && elapsed + roundLeft > REST_PERIOD * (restsTaken + 1)) return WorkShift.Kind.REST
+    /** During a round: a main break or rest that finishing the round would push past its time. */
+    fun dueDuringRound(rules: ShiftRules, elapsed: Int, restsTaken: Int, mealsTaken: Int, roundLeft: Int): WorkShift.Kind? {
+        val meal = rules.meals.getOrNull(mealsTaken)
+        if (meal != null && elapsed >= meal.startBy - MEAL_WINDOW && elapsed + roundLeft > meal.startBy) return WorkShift.Kind.MEAL
+        // A rest belongs inside its own stretch
+        if (restDue(rules, restsTaken) && elapsed + roundLeft > rules.restEvery * (restsTaken + 1)) return WorkShift.Kind.REST
         return null
     }
+
+    private fun restDue(rules: ShiftRules, restsTaken: Int) =
+        rules.restMinutes > 0 && rules.restMidpoint(restsTaken) <= LAST_REST
 }

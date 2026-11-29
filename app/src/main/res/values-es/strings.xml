@@ -387,7 +387,7 @@
     <string name="end_break_spoken">Descanso, %1$s</string>
     <string name="end_focus_over">Se acabó el tiempo de concentración</string>
     <string name="end_apps_available">Tus apps bloqueadas vuelven a estar disponibles.</string>
-    <string name="end_dinner_served">¡A la mesa!</string>
+    <string name="end_dinner_served">¡Descanso servido!</string>
     <string name="end_round_complete">¡Ronda completada!</string>
     <string name="end_long_break_text">Las %1$d rondas, hechas: pasta, sugo y albahaca. Tómate un descanso largo, te lo has ganado.</string>
     <string name="end_short_break_text">%1$d de %2$d en la olla. Aléjate unos minutos.</string>
@@ -396,7 +396,7 @@
     <string name="toast_focus_until">Concentración hasta las %1$s.</string>
     <string name="length_picker_text">La concentración ha empezado. Elige en %1$d… o se queda en %2$d minutos.</string>
     <string name="length_keep">Dejar %1$d min</string>
-    <string name="plate_description">¡A la mesa! Un plato de pasta con sugo</string>
+    <string name="plate_description">¡Descanso servido! Un plato de pasta con sugo</string>
 
     <!-- Block screen -->
     <string name="blocking_an_app">Una app</string>
@@ -462,7 +462,7 @@
     <string name="blocking_unlocks_at_spoken">Se desbloquea en %1$s, a las %2$s</string>
     <!-- Work shift breaks -->
     <string name="settings_shift_breaks">Descansos de la jornada laboral</string>
-    <string name="settings_shift_breaks_caption">Añade «Empezar jornada» a la pantalla principal. Durante la jornada, un descanso de 10 minutos más o menos cada 4 horas y un descanso para comer de 30 minutos antes de que acabe la 5.ª hora (y la 10.ª) sustituyen al descanso habitual. Es un recordatorio, no asesoramiento legal: tus descansos los da tu empresa.</string>
+    <string name="settings_shift_breaks_caption">Añade «Empezar jornada» a la pantalla principal. Durante la jornada, los descansos de abajo sustituyen al descanso habitual entre rondas cuando tocan.</string>
     <string name="shift_start">Empezar jornada</string>
     <string name="shift_end">Terminar jornada</string>
     <string name="shift_title">Jornada laboral</string>
@@ -476,4 +476,22 @@
     <string name="shift_rest_title">Hora de descansar</string>
     <string name="shift_meal_title">Hora de comer</string>
     <string name="shift_break_text">Aléjate del trabajo durante %1$d minutos. La siguiente ronda empieza cuando acabe el descanso.</string>
+    <!-- Work shift rules -->
+    <string name="settings_work_shift">Jornada laboral</string>
+    <string name="shift_rules">Normas de descanso</string>
+    <string name="shift_rules_caption">Los ajustes predefinidos son normas habituales para empezar, no asesoramiento legal: comprueba lo que se aplica a tu trabajo. Tus descansos los da tu empresa.</string>
+    <string name="shift_preset_california">California</string>
+    <string name="shift_preset_washington">Washington</string>
+    <string name="shift_preset_oregon">Oregón</string>
+    <string name="shift_preset_uk">Reino Unido</string>
+    <string name="shift_preset_germany">Alemania</string>
+    <string name="shift_preset_spain">España</string>
+    <string name="shift_preset_custom">Personalizado</string>
+    <string name="shift_rest_length">Descanso breve</string>
+    <string name="shift_rest_every">Descanso breve cada</string>
+    <string name="shift_every_hours">%1$d h</string>
+    <string name="shift_meal1_length">Comida o descanso principal</string>
+    <string name="shift_meal2_length">Segundo descanso principal</string>
+    <string name="shift_meal_start_by">Empieza antes de</string>
+    <string name="shift_by_hour">La hora %1$d</string>
 </resources>

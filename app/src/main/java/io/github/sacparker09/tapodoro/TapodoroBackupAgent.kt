@@ -22,6 +22,7 @@ class TapodoroBackupAgent : BackupAgent() {
             AppSettings.KEY_MONITORING_ACTIVE,
             FocusDnd.KEY_PREVIOUS_FILTER,
             FocusRestart.KEY_SHIFT_BREAK,
+            FocusRestart.KEY_SHIFT_BREAK_MINUTES,
             WorkShift.KEY_STARTED_AT,
             WorkShift.KEY_RESTS,
             WorkShift.KEY_MEALS,

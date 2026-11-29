@@ -33,8 +33,13 @@ object FocusRestart {
     fun isLongBreak(context: Context): Boolean =
         AppSettings.prefs(context).getBoolean(AppSettings.KEY_RESTART_LONG_BREAK, false)
 
-    // "rest" or "meal" while the pending break is a work-shift break (see WorkShift)
+    // "rest" or "meal" while the pending break is a work-shift break (see WorkShift), and its length
     const val KEY_SHIFT_BREAK = "restart_shift_break"
+    const val KEY_SHIFT_BREAK_MINUTES = "restart_shift_break_minutes"
+
+    /** How long the pending work-shift break is, in minutes. */
+    fun shiftBreakMinutes(context: Context): Int =
+        AppSettings.prefs(context).getInt(KEY_SHIFT_BREAK_MINUTES, 0)
 
     /** The work-shift rest or meal the pending break is, if it's one. */
     fun shiftBreak(context: Context): WorkShift.Kind? =
@@ -65,8 +70,9 @@ object FocusRestart {
         if (shift == null) {
             schedule(context, normal, longBreak)
         } else {
+            val minutes = maxOf(normal, WorkShift.minutesOf(context, shift))
             WorkShift.record(context, shift)
-            schedule(context, maxOf(normal, shift.minutes), longBreak, shiftBreak = shift)
+            schedule(context, minutes, longBreak, shiftBreak = shift)
         }
     }
 
@@ -81,7 +87,13 @@ object FocusRestart {
             .putLong(AppSettings.KEY_RESTART_AT, at)
             .putBoolean(AppSettings.KEY_RESTART_LONG_BREAK, longBreak)
             .apply {
-                if (shiftBreak != null) putString(KEY_SHIFT_BREAK, shiftBreak.name) else remove(KEY_SHIFT_BREAK)
+                if (shiftBreak != null) {
+                    putString(KEY_SHIFT_BREAK, shiftBreak.name)
+                    putInt(KEY_SHIFT_BREAK_MINUTES, breakMinutes)
+                } else {
+                    remove(KEY_SHIFT_BREAK)
+                    remove(KEY_SHIFT_BREAK_MINUTES)
+                }
             }
             .apply()
         setAlarm(context, at)
@@ -109,6 +121,7 @@ object FocusRestart {
             .remove(AppSettings.KEY_RESTART_AT)
             .remove(AppSettings.KEY_RESTART_LONG_BREAK)
             .remove(KEY_SHIFT_BREAK)
+            .remove(KEY_SHIFT_BREAK_MINUTES)
             .apply()
         alarmManager(context).cancel(alarmIntent(context))
         alarmManager(context).cancel(nudgeIntent(context))

@@ -29,7 +29,7 @@ FOCUS ROUNDS AND BREAKS
 • Focus for 15 to 60 minutes, then a short break starts on its own, then the next round
 • A long break after every few rounds, with a nudge a minute before each break ends
 • Label rounds (Work, Study, Homework, Chores, or your own) to see where the time goes
-• Watch the sugo pot fill with every round, and sit down to dinner at the long break
+• Watch the sugo pot fill with every round, and get a plate of pasta when the long break is served
 
 BLOCKING WITH FRICTION
 • Choose which apps to block; calls, the camera and your chosen apps stay available

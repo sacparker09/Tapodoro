@@ -239,7 +239,7 @@ private fun CycleBreakScreen(
         Spacer(Modifier.height(8.dp))
         Text(
             when {
-                shift != null -> stringResource(R.string.shift_break_text, shift.minutes)
+                shift != null -> stringResource(R.string.shift_break_text, FocusRestart.shiftBreakMinutes(context))
                 longBreak -> stringResource(R.string.end_long_break_text, every)
                 else -> stringResource(R.string.end_short_break_text, potLevel, every)
             },
