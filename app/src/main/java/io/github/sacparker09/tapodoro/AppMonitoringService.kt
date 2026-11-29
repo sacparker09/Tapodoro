@@ -62,15 +62,20 @@ class AppMonitoringService : Service() {
         db = AppDatabase.getDatabase(this)
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         overlay = SessionCover(this)
-        // Screen-off is only delivered to runtime-registered receivers
-        registerReceiver(screenOffReceiver, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF))
+        // Screen-off is only delivered to runtime-registered receivers. While charging, locking
+        // can start a screensaver instead of turning the screen off, so that counts too
+        registerReceiver(screenOffReceiver, android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_DREAMING_STARTED)
+        })
         isRunning = true
     }
 
     // Puts the countdown over Android's lock screen so it's there when the phone is woken
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action != Intent.ACTION_SCREEN_OFF || !isSessionActive(context)) return
+            if (intent.action != Intent.ACTION_SCREEN_OFF && intent.action != Intent.ACTION_DREAMING_STARTED) return
+            if (!isSessionActive(context)) return
             val show = Intent(context, LockScreenCountdownActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
             try {
@@ -191,7 +196,8 @@ class AppMonitoringService : Service() {
                 val settled = deviceUnlockedAndSettled()
                 if (!isBreakActive && settled) {
                 if (foregroundApp != null && foregroundApp in blockedApps &&
-                        foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp)
+                    foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp) &&
+                    foregroundApp !in NeverBlocked.alarmApps(localContext)
                     ) {
                         val blockIntent = Intent(localContext, BlockingActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

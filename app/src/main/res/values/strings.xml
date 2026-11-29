@@ -124,7 +124,7 @@
     <string name="settings_pauses_allowed_per_focus">Pauses allowed per focus</string>
     <string name="settings_pause_length">Pause length</string>
     <string name="settings_allowed_apps">Allowed apps</string>
-    <string name="settings_with_no_allowed_apps_only">With no allowed apps, only Tapodoro, calls and the camera can be used during a session.</string>
+    <string name="settings_with_no_allowed_apps_only">With no allowed apps, only Tapodoro, calls, alarms and the camera can be used during a session.</string>
     <string name="settings_days">Days</string>
     <string name="settings_select_at_least_one_day">Select at least one day for the schedule to run.</string>
     <string name="settings_privacy_everything_stays_on_this">Privacy: everything stays on this phone. Tapodoro has no internet access and collects no data.</string>
@@ -194,7 +194,7 @@
     <string name="settings_label_colour_description">Colour of %1$s: %2$s. Change</string>
     <string name="settings_labels_help">Pick a label on the main screen before a round. It names the round in the status and notification, and its focus time adds up on the Today card and in Reports. Renaming keeps its history.</string>
     <string name="settings_strict_mode_caption">A session can only be stopped by scanning with Tapodoro open. Scanning on a block screen unlocks just that app, temporarily.</string>
-    <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls and the camera. The – button lifts it for 30 seconds.</string>
+    <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls, alarms and the camera. The – button lifts it for 30 seconds.</string>
     <string name="settings_none_chosen">None chosen</string>
     <string name="settings_count_of_max">%1$d/%2$d</string>
     <string name="settings_automation_caption">Tasker, MacroDroid, Samsung Routines and similar apps can start or stop sessions by broadcasting io.github.sacparker09.tapodoro.SCHEDULE_START or SCHEDULE_STOP</string>
@@ -335,7 +335,7 @@
     <string name="onboarding_bullet_key">Stopping early takes effort: an NFC tag or QR code you keep across the room.</string>
     <string name="onboarding_usage_why">Lets Tapodoro see which app is open during a round, so a blocked app can be covered. Find Tapodoro in the list and turn it on.</string>
     <string name="onboarding_allowed">Allowed</string>
-    <string name="onboarding_apps_text">Pick the apps that pull you away: social media, video, games, the browser. Calls, the camera and Tapodoro itself are never blocked.</string>
+    <string name="onboarding_apps_text">Pick the apps that pull you away: social media, video, games, the browser. Calls, alarms, the camera and Tapodoro itself are never blocked.</string>
     <string name="onboarding_choose_apps">Choose apps to block</string>
     <string name="onboarding_change_apps">Change blocked apps</string>
     <string name="onboarding_no_apps_yet">No apps chosen yet. You can also do this later in Settings.</string>

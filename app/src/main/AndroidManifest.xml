@@ -115,13 +115,13 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- Countdown over Android's lock screen; own task so it never drags Tapodoro's main
-             screen in front, and closes itself once the phone is unlocked -->
+             screen in front, and closes itself once the phone is unlocked. Not noHistory: it waits
+             behind a charging screensaver, which would otherwise close it at once -->
         <activity
             android:name=".LockScreenCountdownActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
-            android:noHistory="true"
             android:showWhenLocked="true"
             android:taskAffinity=""
             android:theme="@style/Theme.Tapodoro"
@@ -227,6 +227,7 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

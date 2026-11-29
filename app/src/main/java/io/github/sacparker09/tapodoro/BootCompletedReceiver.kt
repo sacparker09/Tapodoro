@@ -8,7 +8,8 @@ import android.util.Log
 class BootCompletedReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+        // An app update stops the service just like a reboot does, so resume after both
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
             if (prefs.getBoolean("monitoring_active", false)) {
                 Log.d("BootCompletedReceiver", "Boot completed, resuming monitoring service.")

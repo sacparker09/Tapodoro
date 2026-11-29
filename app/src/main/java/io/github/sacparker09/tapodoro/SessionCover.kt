@@ -25,7 +25,7 @@ import androidx.core.widget.TextViewCompat
 /**
  * Full-screen lock screen shown over everything during a session: a countdown to the
  * session's end plus the user's allowed apps. It lifts while an allowed app (or Tapodoro,
- * a call, the camera) is in front, during breaks, and for 30 seconds after minimizing.
+ * a call, the camera, an alarm) is in front, during breaks, and for 30 seconds after minimizing.
  * All methods except [updateBlocked] and [onForeground] must run on the main thread.
  */
 class SessionCover(private val context: Context) {
@@ -155,7 +155,7 @@ class SessionCover(private val context: Context) {
         val now = SystemClock.elapsedRealtime()
         if (now < minimizedUntil || now - launchedAt < LAUNCH_GRACE_MS) return false
         val fg = foreground ?: return true
-        if (fg == context.packageName || fg in ALWAYS_ALLOWED) return false
+        if (fg == context.packageName || fg in ALWAYS_ALLOWED || fg in NeverBlocked.alarmApps(context)) return false
         return fg !in allowedApps()
     }
 

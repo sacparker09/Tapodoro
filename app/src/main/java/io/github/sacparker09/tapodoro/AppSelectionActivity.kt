@@ -101,7 +101,10 @@ class AppSelectionViewModel(private val blockedAppDao: BlockedAppDao, private va
 
             val baseAppList = allApps.mapNotNull { app ->
                 val packageName = app.activityInfo?.packageName ?: return@mapNotNull null
-                if (packageName == application.packageName || EXCLUDED_PACKAGES.contains(packageName)) {
+                // Clock apps ring alarms, so they're never blocked (see NeverBlocked)
+                if (packageName == application.packageName || EXCLUDED_PACKAGES.contains(packageName) ||
+                    packageName in NeverBlocked.CLOCK_APPS
+                ) {
                     return@mapNotNull null
                 }
                 try {
