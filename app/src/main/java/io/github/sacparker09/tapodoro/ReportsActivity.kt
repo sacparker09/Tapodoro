@@ -198,6 +198,7 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
 
         DayChartCard(report, labelColors)
         LabelCard(report, labelColors)
+        if (report.shiftMinutes > 0 || report.rests > 0 || report.meals > 0) ShiftCard(report)
         DistractionCard(report)
     }
 }
@@ -401,6 +402,23 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
                 if (report.minutes > report.byLabel.sumOf { it.second }) LegendItem(unlabeled, stringResource(R.string.reports_no_label))
             }
         }
+    }
+}
+
+/** Work shifts in the range: their time and the rests and main breaks taken (see WorkShift). */
+@Composable
+private fun ShiftCard(report: FocusStats.Report) {
+    val context = LocalContext.current
+    ReportCard(stringResource(R.string.reports_shifts)) {
+        Text(
+            stringResource(R.string.reports_shift_time, FocusStats.formatMinutes(context, report.shiftMinutes)),
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            stringResource(R.string.reports_shift_breaks, report.rests, report.meals),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

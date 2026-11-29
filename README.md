@@ -5,11 +5,11 @@
 <h1 align="center">Tapodoro</h1>
 
 <p align="center">
-  <strong>Block distracting apps — the physical way.</strong>
+  <strong>Focus rounds with real-world friction.</strong>
 </p>
 
 <p align="center">
-  Tapodoro makes you earn your screen time back. Start a focus session and your chosen apps are locked — the only way out is scanning an NFC tag or QR code you've placed somewhere inconvenient. No digital bypass. No "just this once."
+  Pick a focus length, start a round, and the apps that pull you away stay blocked until it ends. Want out early? Your NFC tag or printed QR code is across the room, and getting up for it is usually enough to change your mind. Every finished round adds sauce to the sugo pot; the long break is served as a plate of pasta.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
   </a>
 </p>
 
-<p align="center">Android 7.0+ &nbsp;·&nbsp; Apache 2.0 &nbsp;·&nbsp; Free, no subscription</p>
+<p align="center">Android 7.0+ &nbsp;·&nbsp; Apache 2.0 &nbsp;·&nbsp; Free, no account, no tracking &nbsp;·&nbsp; English · Español · Italiano · 日本語</p>
 
 ---
 
@@ -48,51 +48,72 @@
 
 ## ✨ Features
 
-- **🏷️ NFC Tag Support** — Write Tapodoro's token to any NDEF-compatible tag (NTAG213/215/216, under $1 each). Tap to toggle a session.
-- **📷 QR Code Support** — Generate a QR code in-app and print it. Hide it somewhere that requires real effort to reach. Every install gets its own unique code.
-- **🔐 Strict Mode** — Sessions can only be stopped by scanning with Tapodoro open. Scanning on a block screen grants a short timed unlock for that one app instead of ending the session.
-- **🔒 Block Any App** — Choose any launchable app on your device. Critical system apps (dialer, camera, settings, launcher) are permanently excluded so you can't lock yourself out.
-- **☕ Smart Breaks** — Take five-minute breaks without ending the session. Choose how many per session (0–5) in Settings.
-- **🔁 Boot Persistence** — If your device restarts mid-session, Tapodoro picks right back up.
-- **🚨 Emergency Override** — Lost your tag? A hold-to-stop last resort. Hold for 30 seconds, 1, 2 or 3 minutes. Always available, so nobody gets locked out.
-- **⏰ Scheduled Blocking** — Sessions start (and optionally stop) automatically on the days and times you choose.
-- **🤖 Automation Ready** — Opt-in broadcast actions let Tasker, MacroDroid, or Samsung Routines start and stop sessions.
-- **📊 Attempt Counter** — See how many times you tried to open a blocked app. Accountability you can't ignore.
-- **⚡ App Shortcut** — Long-press the Tapodoro icon to start a session instantly.
-- **🔓 Open Source** — Every line of code is on GitHub. No black boxes, ever.
-- **🆓 Completely Free** — No subscription, no in-app purchases, no tracking, no cloud.
+**Focus**
+- **🍅 Focus cycle** — Focus for 15–60 minutes, then a short break starts on its own, then the next round. A long break after every few rounds, with a nudge a minute before each break ends.
+- **🏷️ Round labels** — Work, Study, Homework, Chores or your own, each with a colour. Their time adds up on the Today card and in Reports.
+- **🎯 Weekly goal and streak** — Rounds this week against your goal, and how many days in a row you've focused.
+- **🧑‍💼 Work shift breaks** (optional) — Start a shift and rest and meal breaks take the place of the usual break when they're due: presets for California, Washington, Oregon, the UK, Germany and Spain, or your own rules. Reminders if you're not running rounds. A reminder, not legal advice.
+- **🔕 Do Not Disturb during rounds** (optional) — Priority-only while a round runs, back on for breaks. Never overrides Do Not Disturb you turned on yourself.
+
+**Blocking with friction**
+- **🔒 Block any app** — Calls, alarms, the camera and Tapodoro itself are never blocked, even if they're on the list.
+- **🛡️ Focus cover** — A full-screen countdown over everything except the few apps you allow.
+- **🔐 Strict mode** — A round can only be stopped by scanning with Tapodoro open. Scanning on a block screen unlocks just that app, briefly.
+- **☕ Pauses** — A limited number of short pauses per round (0–5).
+- **🚨 Emergency hold** — Lost your tag? Hold for 30 seconds to 3 minutes to stop. Works with TalkBack too.
+
+**Tags and codes**
+- **📡 NFC tags** — Tap to start or stop. A tag can carry its own focus length, breaks and label. One tag works on every phone in the house.
+- **📷 QR codes** — Make one, print it, and share it with the household: other phones add it once and then accept it too.
+
+**Progress**
+- **📊 Reports** — Focus time per day or month (up to a year), time per label, and which blocked apps you tried to open. Export everything as a CSV file.
+- **🧱 Quick Settings tile and home-screen widget** — Start a round or see the countdown without opening the app.
+
+**Everything else**
+- **⏰ Scheduled blocking** — Sessions start (and optionally stop) on the days and times you choose.
+- **🤖 Automation** — Opt-in broadcasts for Tasker, MacroDroid or Samsung Routines.
+- **🔁 Survives restarts** — A reboot or an app update mid-round picks right back up.
+- **♿ Accessible** — Every control works with TalkBack and Voice Access.
+- **🌍 Four languages** — English, Spanish, Italian and Japanese.
+- **🔓 Private and open** — No account, no ads, no internet access: everything stays on your phone. Free and open source.
 
 ---
 
 ## 🚀 Getting Started
 
-1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest) and install it.
-2. **Grant permissions** — Usage Access and Display Over Other Apps are required. Tapodoro will prompt you.
-3. **Pick your apps** — Open **Settings → Manage Blocked Apps** and select the apps you want to block.
-4. **Set up your unlock method** — Write an NFC tag in-app, or generate a QR code and print it.
-5. **Start a session** — Tap **Start Focus** and put the tag somewhere out of arm's reach.
+1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest).
+2. **First run** — Tapodoro walks you through the two permissions it needs (Usage access and Display over other apps), the apps to block, and making a key.
+3. **Make a key** — Write an NFC tag or create a QR code, and keep it somewhere you have to get up for.
+4. **Start a round** — Pick a length and a label and tap **Start Focus**.
+
+> **Samsung, Xiaomi, OnePlus and similar phones** can put apps to sleep to save battery, which can stop blocking mid-round. Tapodoro shows a one-time tip; in **App info → Battery**, choose **Unrestricted**.
 
 ### NFC Tags
 
-Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile adhesive sticker tags blend in wherever you put them, and a pack of 10 is a few dollars.
+Any NDEF-compatible NFC tag works (NTAG213, 215 or 216). Low-profile sticker tags blend in anywhere, and a pack of 10 is a few dollars.
 
-1. Open **Settings → Write NFC Tag**
+1. Open **Settings → Write NFC Tag**. Optionally give the tag its own focus length, breaks and label
 2. Hold your tag to the back of your phone
-3. Done — place the tag somewhere that adds friction (not next to your phone)
+3. Put the tag somewhere that adds friction (not next to your phone)
 
 ### QR Code
 
 1. Open **Settings → Create QR Code**. Like an NFC tag, the code can carry a focus length, break lengths and a label, or leave them to each phone
 2. Tap **Share or print**
-3. Put it somewhere that requires getting up — another room, your wallet, your desk drawer
+3. Put it somewhere that requires getting up — another room, a drawer, the fridge door
 
-**Sharing a code in the house:** each phone's codes carry a random household key, so a code can't be made up by someone else. To use the same printed code on another phone, open **Settings → Read QR Code** there and add it (not possible during a session). After that, scanning it starts or stops a focus on that phone too. **Settings → QR Codes This Phone Accepts** lists the codes a phone accepts; remove one, or make a new code for your phone if a printed one gets out.
+**Sharing a code in the house:** each phone's codes carry a random household key, so a code can't be made up by someone else. To use the same printed code on another phone, open **Settings → Read QR Code** there and add it (not possible during a session). **Settings → QR Codes This Phone Accepts** lists the codes a phone accepts; remove one, or make a new code for your phone if a printed one gets out.
 
-> **Upgrading from before v1.5.0?** Codes from those versions used one shared code that no longer works. Make a new one. Codes printed since then keep working on the phone that made them.
+> **Upgrading from before v1.5.0?** Codes from those versions used one shared code that no longer works. Make a new one.
 
 ### Strict Mode
 
-Enable **Settings → Strict Mode** and a running session can only be stopped by opening Tapodoro first, then scanning your tag or QR code. Scanning on a block screen doesn't end the session — it unlocks just that one app for a limited time (1–30 minutes, your choice). Combine with zero pauses and the longest (3-minute) emergency hold for maximum friction.
+Enable **Settings → Strict Mode** and a running session can only be stopped by opening Tapodoro first, then scanning your tag or QR code. Scanning on a block screen unlocks just that one app for a limited time (1–30 minutes). Combine with zero pauses and the longest emergency hold for maximum friction.
+
+### Work Shift Breaks
+
+Enable **Settings → Work Shift → Work shift breaks**, pick a preset or set your own rest and main breaks, then tap **Start work shift** on the main screen. When a round ends and a break is due, that break becomes the rest or meal; if finishing the current round would make one late, **Take your break now** appears. Shift time and breaks taken show up in Reports and the CSV export. The presets are common rules as a starting point, not legal advice: your employer provides your breaks.
 
 ### Scheduled Blocking
 
@@ -110,31 +131,38 @@ am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sa
 am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sacparker09.tapodoro.SCHEDULE_STOP
 ```
 
-In Tasker: **System → Send Intent** with Action `io.github.sacparker09.tapodoro.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `io.github.sacparker09.tapodoro`, Class `io.github.sacparker09.tapodoro.ScheduleReceiver`, Target `Broadcast Receiver`. This opens up location-based blocking, calendar-triggered sessions, and similar automations. External triggers are ignored unless the toggle is on.
+In Tasker: **System → Send Intent** with Action `io.github.sacparker09.tapodoro.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `io.github.sacparker09.tapodoro`, Class `io.github.sacparker09.tapodoro.ScheduleReceiver`, Target `Broadcast Receiver`. External triggers are ignored unless the toggle is on.
 
 ---
 
 ## 🏗️ Architecture
 
-Built entirely in Kotlin using modern Android development practices.
+Built entirely in Kotlin with Jetpack Compose.
 
 | Component | Purpose |
 |---|---|
-| `AppMonitoringService` | Foreground service — polls the foreground app every second, launches `BlockingActivity` on a match |
-| `BlockingActivity` | Full-screen overlay shown when a blocked app is detected |
-| `AppSelectionActivity` | Lets users pick which apps to block |
-| `NfcHandlerActivity` | Toggles the service when a Tapodoro NFC tag is scanned |
-| `NfcWriteActivity` | Writes Tapodoro's NDEF record to an NFC tag |
-| `QrCodeActivity` | Generates and displays the unlock QR code |
-| `BootCompletedReceiver` | Restarts the service after device reboot if a session was active |
+| `AppMonitoringService` | Foreground service during a round: checks the app in front every second (less often with the screen off) and blocks or covers it |
+| `SessionCover` | The full-screen focus cover over everything except allowed apps |
+| `BlockingActivity` | The block screen shown over a blocked app |
+| `SessionEndActivity` | The break screen between rounds |
+| `FocusCycle`, `FocusRestart` | Round counting, short and long breaks, and starting the next round |
+| `WorkShift`, `ShiftReminders` | Work-shift rest and meal breaks, and their reminders |
+| `FocusDnd` | Optional Do Not Disturb during rounds |
+| `FocusStats`, `ReportsActivity` | History kept on the phone, Reports and the CSV export |
+| `NfcTags`, `NfcWriteActivity`, `NfcReadActivity` | NFC tags and their settings |
+| `QrCodes`, `QrCodeActivity`, `QrReadActivity` | Household QR codes |
+| `FocusTileService`, `TapodoroWidget` | Quick Settings tile and home-screen widget |
+| `BootCompletedReceiver` | Picks a round, break or schedule back up after a reboot or app update |
 
 **Stack:** Jetpack Compose · Material 3 · Room · Kotlin Coroutines · ZXing · Coil
+
+**Tests:** unit tests (`./gradlew testDebugUnitTest`) and on-device tests that run the real app on an emulator (`./gradlew connectedDebugAndroidTest`). Both run on every push.
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome.
+Contributions are welcome, including translations: copy `app/src/main/res/values/strings.xml` to `values-xx/` and translate.
 
 1. Fork the repo
 2. Create a feature branch

@@ -19,6 +19,7 @@
     <string name="app_selection_select_all">すべて選択</string>
     <string name="app_selection_unselect_all">すべて解除</string>
     <string name="app_selection_search_apps">アプリを検索</string>
+    <string name="app_selection_always_available">常に使えるため表示されないアプリ：電話、メッセージ、カメラ、時計、設定</string>
     <string name="blocking_blocked">ブロック中</string>
     <string name="blocking_unlocks_in">ロック解除まで</string>
     <string name="blocking_go_home">ホームに戻る</string>
@@ -26,10 +27,6 @@
     <string name="blocking_this_qr_code_isn_t">このQRコードはこのスマートフォンに追加されていません。</string>
     <string name="blocking_that_qr_code_is_from">そのQRコードは古いバージョンのものです。設定 → QRコードを作成 から新しく作成してください。</string>
     <string name="blocking_that_isn_t_a_tapodoro">Tapodoro のQRコードではありません。</string>
-    <string name="lock_screen_countdown_blocking">ブロック中</string>
-    <string name="lock_screen_countdown_focusing">集中中</string>
-    <string name="lock_screen_countdown_unlock">ロック解除</string>
-    <string name="lock_screen_countdown_unlocking_doesn_t_end_the">ロックを解除しても集中は終わりません。</string>
     <string name="main_add_this_qr_code">このQRコードを追加しますか？</string>
     <string name="main_add_and_start">追加して開始</string>
     <string name="main_cancel">キャンセル</string>
@@ -193,7 +190,7 @@
     <string name="settings_label_colour_description">%1$s の色：%2$s。変更</string>
     <string name="settings_labels_help">ラウンドを始める前にメイン画面でラベルを選びます。ステータスと通知にラウンド名として表示され、集中時間が「今日」カードとレポートに集計されます。名前を変更しても履歴は残ります。</string>
     <string name="settings_strict_mode_caption">セッションは Tapodoro を開いた状態でスキャンしないと停止できません。ブロック画面でスキャンすると、そのアプリだけが一時的に解除されます。</string>
-    <string name="settings_cover_caption">全画面のカウントダウンが、許可するアプリ、Tapodoro、通話、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
+    <string name="settings_cover_caption">全画面のカウントダウンが、許可するアプリ、Tapodoro、通話、メッセージ、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
     <string name="settings_none_chosen">未選択</string>
     <string name="settings_automation_caption">Tasker、MacroDroid、Samsung のルーティンなどのアプリから、io.github.sacparker09.tapodoro.SCHEDULE_START または SCHEDULE_STOP を送信してセッションを開始・停止できます</string>
     <string name="settings_colour_for">%1$s の色</string>
@@ -472,4 +469,17 @@
     <string name="shift_meal2_length">2回目の主な休憩</string>
     <string name="shift_meal_start_by">開始の期限</string>
     <string name="shift_by_hour">%1$d 時間目</string>
+    <!-- Shift reminders and records -->
+    <string name="shift_reminder_text">仕事から離れましょう。ラウンド中の場合は、Tapodoro を開いて「今すぐ休憩をとる」をタップしてください。</string>
+    <string name="csv_shift_minutes">勤務時間（分）</string>
+    <string name="csv_rests">小休憩</string>
+    <string name="csv_meals">主な休憩</string>
+    <string name="reports_shifts">勤務シフト</string>
+    <string name="reports_shift_time">勤務時間：%1$s</string>
+    <string name="reports_shift_breaks">小休憩：%1$d 回 · 主な休憩：%2$d 回</string>
+    <!-- Battery tip for phones that put apps to sleep -->
+    <string name="battery_tip_title">Tapodoro を動かし続ける</string>
+    <string name="battery_tip_text">%1$s のスマートフォンは、電池を節約するためにアプリをスリープさせることがあり、ラウンド中のブロックが止まる場合があります。アプリ情報 → バッテリー で「制限なし」を選んでください。</string>
+    <string name="battery_tip_open">アプリ情報を開く</string>
+    <string name="battery_tip_dismiss">OK</string>
 </resources>

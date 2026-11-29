@@ -23,8 +23,12 @@ object FocusStats {
         val rounds: Int,
         val minutes: Int,
         val blocked: Int = 0,
-        val dateLabel: String = longLabel
-    )
+        val dateLabel: String = longLabel,
+        /** Work-shift time, and rests and main breaks taken (see WorkShift). */
+        val shiftMinutes: Int = 0,
+        val rests: Int = 0,
+        val meals: Int = 0
+        )
 
     /** Totals over the last few days, for the Reports page. */
     data class Report(
@@ -41,10 +45,18 @@ object FocusStats {
         val rounds get() = days.sumOf { it.rounds }
         val minutes get() = days.sumOf { it.minutes }
         val blocked get() = days.sumOf { it.blocked }
+        val shiftMinutes get() = days.sumOf { it.shiftMinutes }
+        val rests get() = days.sumOf { it.rests }
+        val meals get() = days.sumOf { it.meals }
         val activeDays get() = days.count { it.rounds > 0 }
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** A date format in the phone's own order and wording ("Saturday, Nov 28", "11月28日土曜日"). */
+    private fun localPattern(skeleton: String) = Locale.getDefault().let {
+        SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(it, skeleton), it)
+    }
 
     private fun dayKey(cal: Calendar): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
@@ -59,6 +71,23 @@ object FocusStats {
             if (label != null) putInt("l_${key}_$label", p.getInt("l_${key}_$label", 0) + minutes)
         }
         prune(context)
+    }
+
+    /** Adds a finished work shift's length to today ("s_" day entries). */
+    fun recordShift(context: Context, minutes: Int) {
+        if (minutes <= 0) return
+        add(context, "s_" + dayKey(Calendar.getInstance()), minutes)
+    }
+
+    /** Counts a work-shift rest ("t_") or main break ("e_") taken today. */
+    fun recordShiftBreak(context: Context, kind: WorkShift.Kind) {
+        val prefix = if (kind == WorkShift.Kind.REST) "t_" else "e_"
+        add(context, prefix + dayKey(Calendar.getInstance()), 1)
+    }
+
+    private fun add(context: Context, key: String, n: Int) {
+        val p = prefs(context)
+        p.edit { putInt(key, p.getInt(key, 0) + n) }
     }
 
     /** Moves a label's focus minutes to its new name, adding to any already there. */
@@ -150,7 +179,10 @@ object FocusStats {
                 rounds = t?.get("r") ?: 0,
                 minutes = t?.get("m") ?: 0,
                 blocked = t?.get("b") ?: 0,
-                dateLabel = SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(c.time)
+                dateLabel = localPattern("LLLLyyyy").format(c.time),
+                shiftMinutes = t?.get("s") ?: 0,
+                rests = t?.get("t") ?: 0,
+                meals = t?.get("e") ?: 0
             )
         }
         // From the first recorded day if that's later, so a new history isn't averaged over a whole year
@@ -190,7 +222,7 @@ object FocusStats {
             if (month !in monthKeys) return@forEach
             val kind = k.take(1)
             when (kind) {
-                "r", "m", "b" -> if (k.length == 12) months.getOrPut(month) { mutableMapOf() }.merge(kind, n, Int::plus)
+                "r", "m", "b", "s", "t", "e" -> if (k.length == 12) months.getOrPut(month) { mutableMapOf() }.merge(kind, n, Int::plus)
                 "l" -> if (k.length > 13 && k[12] == '_') {
                     labels.merge(k.substring(13), n, Int::plus)
                     monthLabels.getOrPut(month) { mutableMapOf() }.merge(k.substring(13), n, Int::plus)
@@ -207,8 +239,11 @@ object FocusStats {
         val rounds: String,
         val minutes: String,
         val blocked: String,
+        val shiftMinutes: String = "Shift minutes",
+        val rests: String = "Rest breaks",
+        val meals: String = "Main breaks",
         val labelMinutes: (String) -> String
-    )
+        )
 
     /** Every day kept, as CSV: one row per day with rounds, minutes, blocked openings and minutes per label. */
     fun exportCsv(context: Context): String = csvOf(
@@ -218,6 +253,9 @@ object FocusStats {
             rounds = context.getString(R.string.csv_rounds),
             minutes = context.getString(R.string.csv_focus_minutes),
             blocked = context.getString(R.string.csv_blocked),
+            shiftMinutes = context.getString(R.string.csv_shift_minutes),
+            rests = context.getString(R.string.csv_rests),
+            meals = context.getString(R.string.csv_meals),
             labelMinutes = { context.getString(R.string.csv_label_minutes, it) }
         )
     )
@@ -238,15 +276,19 @@ object FocusStats {
         }
         // Labels with the most time first, as in Reports
         val labels = labelTotals.entries.sortedByDescending { it.value }.map { it.key }
+        // Shift columns only for people who use work shifts
+        val shifts = all.keys.any { it.startsWith("s_") || it.startsWith("t_") || it.startsWith("e_") }
+        val shiftHeaders = if (shifts) listOf(headers.shiftMinutes, headers.rests, headers.meals) else emptyList()
         fun cell(text: String) =
             if (text.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + text.replace("\"", "\"\"") + "\"" else text
         fun int(key: String) = (all[key] as? Int) ?: 0
         return buildString {
-            append((listOf(headers.date, headers.rounds, headers.minutes, headers.blocked) + labels.map(headers.labelMinutes))
+            append((listOf(headers.date, headers.rounds, headers.minutes, headers.blocked) + shiftHeaders + labels.map(headers.labelMinutes))
                 .joinToString(",") { cell(it) })
             append("\r\n")
             dates.forEach { d ->
-                append((listOf(d, "${int("r_$d")}", "${int("m_$d")}", "${int("b_$d")}") + labels.map { "${int("l_${d}_$it")}" })
+                val shiftCells = if (shifts) listOf("${int("s_$d")}", "${int("t_$d")}", "${int("e_$d")}") else emptyList()
+                append((listOf(d, "${int("r_$d")}", "${int("m_$d")}", "${int("b_$d")}") + shiftCells + labels.map { "${int("l_${d}_$it")}" })
                     .joinToString(",") { cell(it) })
                 append("\r\n")
             }
@@ -278,7 +320,10 @@ object FocusStats {
             rounds = p.getInt("r_$key", 0),
             minutes = p.getInt("m_$key", 0),
             blocked = p.getInt("b_$key", 0),
-            dateLabel = SimpleDateFormat("EEEE, MMM d", Locale.getDefault()).format(cal.time)
+            dateLabel = localPattern("EEEEMMMd").format(cal.time),
+            shiftMinutes = p.getInt("s_$key", 0),
+            rests = p.getInt("t_$key", 0),
+            meals = p.getInt("e_$key", 0)
         )
     }
 

@@ -19,6 +19,7 @@
     <string name="app_selection_select_all">Seleziona tutte</string>
     <string name="app_selection_unselect_all">Deseleziona tutte</string>
     <string name="app_selection_search_apps">Cerca app</string>
+    <string name="app_selection_always_available">Sempre disponibili, quindi non elencate: Telefono, Messaggi, la fotocamera, Orologio e Impostazioni.</string>
     <string name="blocking_blocked">BLOCCATA</string>
     <string name="blocking_unlocks_in">Si sblocca tra</string>
     <string name="blocking_go_home">Vai alla schermata Home</string>
@@ -26,10 +27,6 @@
     <string name="blocking_this_qr_code_isn_t">Questo codice QR non è stato aggiunto a questo telefono.</string>
     <string name="blocking_that_qr_code_is_from">Quel codice QR viene da una versione precedente dell\'app. Creane uno nuovo da Impostazioni → Crea codice QR.</string>
     <string name="blocking_that_isn_t_a_tapodoro">Non è un codice QR di Tapodoro.</string>
-    <string name="lock_screen_countdown_blocking">BLOCCO ATTIVO</string>
-    <string name="lock_screen_countdown_focusing">Concentrazione</string>
-    <string name="lock_screen_countdown_unlock">Sblocca</string>
-    <string name="lock_screen_countdown_unlocking_doesn_t_end_the">Sbloccare il telefono non termina la concentrazione.</string>
     <string name="main_add_this_qr_code">Aggiungere questo codice QR?</string>
     <string name="main_add_and_start">Aggiungi e inizia</string>
     <string name="main_cancel">Annulla</string>
@@ -195,7 +192,7 @@
     <string name="settings_label_colour_description">Colore di %1$s: %2$s. Cambia</string>
     <string name="settings_labels_help">Scegli un\'etichetta nella schermata principale prima di un round. Dà il nome al round nello stato e nella notifica, e il suo tempo si somma nella scheda Oggi e nei Resoconti. Rinominarla ne conserva la cronologia.</string>
     <string name="settings_strict_mode_caption">Una sessione si può fermare solo scansionando con Tapodoro aperto. Scansionare su una schermata di blocco sblocca solo quell\'app, per un po\'.</string>
-    <string name="settings_cover_caption">Un conto alla rovescia a schermo intero copre tutto tranne le app consentite, Tapodoro, le chiamate, le sveglie e la fotocamera. Il pulsante – lo toglie per 30 secondi.</string>
+    <string name="settings_cover_caption">Un conto alla rovescia a schermo intero copre tutto tranne le app consentite, Tapodoro, le chiamate, i messaggi, le sveglie e la fotocamera. Il pulsante – lo toglie per 30 secondi.</string>
     <string name="settings_none_chosen">Nessuna scelta</string>
     <string name="settings_automation_caption">Tasker, MacroDroid, Routine di Samsung e app simili possono avviare o fermare le sessioni inviando io.github.sacparker09.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
     <string name="settings_colour_for">Colore di %1$s</string>
@@ -494,4 +491,17 @@
     <string name="shift_meal2_length">Seconda pausa principale</string>
     <string name="shift_meal_start_by">Inizia entro</string>
     <string name="shift_by_hour">L\'ora %1$d</string>
+    <!-- Shift reminders and records -->
+    <string name="shift_reminder_text">Allontanati dal lavoro. Se c\'è un round in corso, apri Tapodoro e tocca Fai subito la pausa.</string>
+    <string name="csv_shift_minutes">Minuti di turno</string>
+    <string name="csv_rests">Pause di riposo</string>
+    <string name="csv_meals">Pause principali</string>
+    <string name="reports_shifts">Turni di lavoro</string>
+    <string name="reports_shift_time">Tempo di turno: %1$s</string>
+    <string name="reports_shift_breaks">Pause di riposo: %1$d · Pause principali: %2$d</string>
+    <!-- Battery tip for phones that put apps to sleep -->
+    <string name="battery_tip_title">Mantieni attivo Tapodoro</string>
+    <string name="battery_tip_text">I telefoni %1$s possono sospendere le app per risparmiare batteria, e questo può fermare il blocco durante un round. In Info app → Batteria, scegli Senza restrizioni.</string>
+    <string name="battery_tip_open">Apri Info app</string>
+    <string name="battery_tip_dismiss">Ho capito</string>
 </resources>

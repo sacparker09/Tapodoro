@@ -34,6 +34,8 @@ fun WorkShiftCard(now: Long, roundRunning: Boolean, onChanged: () -> Unit) {
         }
         return
     }
+    // Re-arms the break reminder in case Android dropped the alarm (force stop, app data)
+    androidx.compose.runtime.LaunchedEffect(Unit) { ShiftReminders.schedule(context) }
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -64,9 +66,17 @@ fun WorkShiftCard(now: Long, roundRunning: Boolean, onChanged: () -> Unit) {
                     Text(stringResource(if (dueNow == WorkShift.Kind.MEAL) R.string.shift_take_meal_now else R.string.shift_take_rest_now))
                 }
             }
-            Text(stringResource(R.string.shift_caption), style = MaterialTheme.typography.bodySmall, color = muted)
-            TextButton(onClick = { WorkShift.end(context); onChanged() }, modifier = Modifier.align(Alignment.End)) {
-                Text(stringResource(R.string.shift_end))
+            // Caption and End shift share a row, so the card doesn't end in a tall empty band
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.shift_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { WorkShift.end(context); onChanged() }) {
+                    Text(stringResource(R.string.shift_end))
+                }
             }
         }
     }

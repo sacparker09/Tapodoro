@@ -112,6 +112,7 @@ fun MainScreen() {
     var blockedAppAttempts by remember { mutableStateOf(0) }
     var nfcLaunchBlocked by remember { mutableStateOf(isNfcLaunchBlocked(context)) }
     var exactAlarmsAllowed by remember { mutableStateOf(ExactAlarms.allowed(context)) }
+    var showBatteryTip by remember { mutableStateOf(BatteryTip.shouldShow(context)) }
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -266,6 +267,7 @@ fun MainScreen() {
                 breakEnd = breakEndAt(context)
                 nfcLaunchBlocked = isNfcLaunchBlocked(context)
                 exactAlarmsAllowed = ExactAlarms.allowed(context)
+                showBatteryTip = BatteryTip.shouldShow(context)
                 // Labels can be removed in Settings
                 labels = RoundLabels.all(context)
                 selectedLabel = RoundLabels.selected(context)
@@ -518,6 +520,9 @@ fun MainScreen() {
                         }
                     }
                 }
+
+                // Phones that put apps to sleep can stop blocking mid-round: a one-time tip
+                if (showBatteryTip) BatteryTipCard { showBatteryTip = false }
 
                 // Without exact alarms, breaks and scheduled sessions can end minutes late
                 if (!exactAlarmsAllowed) {

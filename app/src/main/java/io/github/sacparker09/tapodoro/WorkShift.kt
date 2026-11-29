@@ -85,6 +85,7 @@ object WorkShift {
 
     fun setPreset(context: Context, preset: Preset) {
         AppSettings.prefs(context).edit { putString(KEY_PRESET, preset.name) }
+        ShiftReminders.schedule(context)
     }
 
     /** Changes one value; the rules become Custom, starting from whatever was in force. */
@@ -100,8 +101,9 @@ object WorkShift {
             putInt(KEY_MEAL1_BY, m1?.startBy ?: MEAL1_BY_OPTIONS[1])
             putInt(KEY_MEAL2_MINUTES, m2?.minutes ?: 0)
             putInt(KEY_MEAL2_BY, m2?.startBy ?: MEAL2_BY_OPTIONS[2])
-        }
-    }
+            }
+            ShiftReminders.schedule(context)
+            }
 
     /** The Settings switch: shows the shift controls on the main screen. */
     fun isEnabled(context: Context): Boolean =
@@ -109,10 +111,19 @@ object WorkShift {
 
     fun startedAt(context: Context): Long = AppSettings.prefs(context).getLong(KEY_STARTED_AT, 0L)
 
-    fun isActive(context: Context): Boolean = isEnabled(context) && startedAt(context) > 0
+    /** A shift left running this long was forgotten: it no longer counts, and isn't recorded. */
+    private const val FORGOTTEN_AFTER_MS = 18 * 60 * 60_000L
+
+    fun isActive(context: Context): Boolean {
+        val started = startedAt(context)
+        return isEnabled(context) && started > 0 && System.currentTimeMillis() - started < FORGOTTEN_AFTER_MS
+    }
 
     private fun rests(context: Context) = AppSettings.prefs(context).getInt(KEY_RESTS, 0)
     private fun meals(context: Context) = AppSettings.prefs(context).getInt(KEY_MEALS, 0)
+
+    /** How many rests or main breaks this shift has had. */
+    fun taken(context: Context, kind: Kind): Int = if (kind == Kind.REST) rests(context) else meals(context)
 
     fun elapsedMinutes(context: Context, now: Long = System.currentTimeMillis()): Int =
         ((now - startedAt(context)) / 60_000L).toInt().coerceAtLeast(0)
@@ -124,16 +135,20 @@ object WorkShift {
             putInt(KEY_RESTS, 0)
             putInt(KEY_MEALS, 0)
             putBoolean(AppSettings.KEY_CYCLE_ENABLED, true)
-        }
-    }
+            }
+            ShiftReminders.schedule(context)
+            }
 
-    fun end(context: Context) {
-        AppSettings.prefs(context).edit {
-            remove(KEY_STARTED_AT)
-            remove(KEY_RESTS)
-            remove(KEY_MEALS)
-        }
-    }
+            /** Ends the shift, adding its length to today's shift time (a forgotten one isn't counted). */
+            fun end(context: Context) {
+                if (isActive(context)) FocusStats.recordShift(context, elapsedMinutes(context))
+                AppSettings.prefs(context).edit {
+                    remove(KEY_STARTED_AT)
+                    remove(KEY_RESTS)
+                    remove(KEY_MEALS)
+                }
+                ShiftReminders.schedule(context)
+            }
 
     /** The rest or main break the break after the round that just ended should be, if any. */
     fun dueAfterRound(context: Context, nextRoundMinutes: Int, normalBreakMinutes: Int): Kind? {
@@ -153,6 +168,8 @@ object WorkShift {
     fun record(context: Context, kind: Kind) {
         val key = if (kind == Kind.MEAL) KEY_MEALS else KEY_RESTS
         AppSettings.prefs(context).edit { putInt(key, AppSettings.prefs(context).getInt(key, 0) + 1) }
+        FocusStats.recordShiftBreak(context, kind)
+        ShiftReminders.schedule(context)
     }
 
     /** When the next rest is best taken, as epoch millis (null when the rules have none). */

@@ -6,7 +6,7 @@ Cirillo's registered trademark.
 
 Translations of the store text: `listing-es.md` (Spanish), `listing-it.md` (Italian) and
 `listing-ja.md` (Japanese), for Store listing → Manage translations. The app itself is in all
-four languages; the screenshots are English only.
+four languages, and so are the screenshots (see Graphics).
 
 ## Store listing
 
@@ -79,7 +79,8 @@ Tapodoro is an independent app and is not affiliated with, associated with, or e
 |---|---|---|
 | App icon | `docs/icon.png` | 512 × 512 PNG |
 | Feature graphic | `docs/feature_graphic.png` | 1024 × 500 |
-| Phone screenshots | `store/screenshots/01_start.png` … `07_reports.png` | 1080 × 1920 (Play allows at most 2:1) |
+| Phone screenshots (English) | `store/screenshots/01_start.png` … `08_shift.png` (8) | 1080 × 1920 (Play allows at most 2:1) |
+| Phone screenshots (es, it, ja) | `store/screenshots/es/`, `it/`, `ja/` (7 each; no NFC screen) | 1080 × 1920; add them under each translation |
 
 ## Release notes (2.0.0)
 

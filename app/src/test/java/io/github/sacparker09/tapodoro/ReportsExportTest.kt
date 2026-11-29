@@ -49,6 +49,21 @@ class ReportsExportTest {
     }
 
     @Test
+    fun csvAddsShiftColumnsOnlyWhenThereAreShifts() {
+        val withShift = stored + mapOf("s_2026-11-28" to 480, "t_2026-11-28" to 2, "e_2026-11-28" to 1)
+        val lines = FocusStats.csvOf(withShift, headers).split("\r\n").filter { it.isNotEmpty() }
+        assertEquals("Date,Rounds,Focus minutes,Blocked,Shift minutes,Rest breaks,Main breaks,Work (min),\"Say \"\"hi\"\", Bob (min)\"", lines[0])
+        assertEquals("2026-11-28,3,75,0,480,2,1,50,0", lines[3])
+        assertEquals("2026-10-30,2,50,0,0,0,0,50,0", lines[1])
+    }
+
+    @Test
+    fun monthTotalsIncludeShifts() {
+        val t = FocusStats.monthTotals(mapOf("s_2026-11-02" to 480, "s_2026-11-03" to 450, "t_2026-11-02" to 2, "e_2026-11-03" to 1), setOf("2026-11"))
+        assertEquals(mapOf("s" to 930, "t" to 2, "e" to 1), t.months["2026-11"])
+    }
+
+    @Test
     fun csvOfNoHistoryIsJustTheHeader() {
         assertEquals("Date,Rounds,Focus minutes,Blocked\r\n", FocusStats.csvOf(emptyMap<String, Any>(), headers))
     }

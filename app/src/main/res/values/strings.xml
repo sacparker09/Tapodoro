@@ -19,6 +19,7 @@
     <string name="app_selection_select_all">Select All</string>
     <string name="app_selection_unselect_all">Unselect All</string>
     <string name="app_selection_search_apps">Search apps</string>
+    <string name="app_selection_always_available">Always available, so not listed: Phone, Messages, the camera, Clock and Settings.</string>
     <string name="blocking_blocked">BLOCKED</string>
     <string name="blocking_unlocks_in">Unlocks in</string>
     <string name="blocking_go_home">Go Home</string>
@@ -26,10 +27,6 @@
     <string name="blocking_this_qr_code_isn_t">This QR code isn\'t added to this phone.</string>
     <string name="blocking_that_qr_code_is_from">That QR code is from an older version of the app. Make a new one from Settings → Create QR Code.</string>
     <string name="blocking_that_isn_t_a_tapodoro">That isn\'t a Tapodoro QR code.</string>
-    <string name="lock_screen_countdown_blocking">BLOCKING</string>
-    <string name="lock_screen_countdown_focusing">Focusing</string>
-    <string name="lock_screen_countdown_unlock">Unlock</string>
-    <string name="lock_screen_countdown_unlocking_doesn_t_end_the">Unlocking doesn\'t end the focus.</string>
     <string name="main_add_this_qr_code">Add this QR code?</string>
     <string name="main_add_and_start">Add and start</string>
     <string name="main_cancel">Cancel</string>
@@ -194,7 +191,7 @@
     <string name="settings_label_colour_description">Colour of %1$s: %2$s. Change</string>
     <string name="settings_labels_help">Pick a label on the main screen before a round. It names the round in the status and notification, and its focus time adds up on the Today card and in Reports. Renaming keeps its history.</string>
     <string name="settings_strict_mode_caption">A session can only be stopped by scanning with Tapodoro open. Scanning on a block screen unlocks just that app, temporarily.</string>
-    <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls, alarms and the camera. The – button lifts it for 30 seconds.</string>
+    <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls, messages, alarms and the camera. The – button lifts it for 30 seconds.</string>
     <string name="settings_none_chosen">None chosen</string>
     <string name="settings_count_of_max" translatable="false">%1$d/%2$d</string>
     <string name="settings_automation_caption">Tasker, MacroDroid, Samsung Routines and similar apps can start or stop sessions by broadcasting io.github.sacparker09.tapodoro.SCHEDULE_START or SCHEDULE_STOP</string>
@@ -491,5 +488,18 @@
     <string name="shift_meal2_length">Second main break</string>
     <string name="shift_meal_start_by">Starts by</string>
     <string name="shift_by_hour">Hour %1$d</string>
+    <!-- Shift reminders and records -->
+    <string name="shift_reminder_text">Step away from work. If a round is running, open Tapodoro and tap Take your break now.</string>
+    <string name="csv_shift_minutes">Shift minutes</string>
+    <string name="csv_rests">Rest breaks</string>
+    <string name="csv_meals">Main breaks</string>
+    <string name="reports_shifts">Work shifts</string>
+    <string name="reports_shift_time">Shift time: %1$s</string>
+    <string name="reports_shift_breaks">Rest breaks: %1$d · Main breaks: %2$d</string>
+    <!-- Battery tip for phones that put apps to sleep -->
+    <string name="battery_tip_title">Keep Tapodoro running</string>
+    <string name="battery_tip_text">%1$s phones can put apps to sleep to save battery, which can stop blocking during a round. In App info → Battery, choose Unrestricted.</string>
+    <string name="battery_tip_open">Open App info</string>
+    <string name="battery_tip_dismiss">Got it</string>
 </resources>
 

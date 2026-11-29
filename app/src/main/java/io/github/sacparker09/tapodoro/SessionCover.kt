@@ -40,6 +40,10 @@ class SessionCover(private val context: Context) {
             "com.android.server.telecom",
             "com.android.incallui",
             "com.samsung.android.incallui",
+            // Messages: texts can't be blocked (the picker leaves them out), so don't cover them either
+            "com.google.android.apps.messaging",
+            "com.samsung.android.messaging",
+            "com.android.messaging",
             // Emergency info and SOS
             "com.android.emergency",
             "com.google.android.apps.safetyhub",

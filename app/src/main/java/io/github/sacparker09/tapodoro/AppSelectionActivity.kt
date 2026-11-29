@@ -249,8 +249,15 @@ fun AppSelectionScreen(
             placeholder = { Text(stringResource(R.string.app_selection_search_apps)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true
-        )
-        LazyColumn {
+            )
+            // The picker leaves these out on purpose; say so, or they look missing
+            Text(
+                stringResource(R.string.app_selection_always_available),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+            LazyColumn {
             items(filteredApps, key = { it.packageName }) { app ->
                 AppListItem(
                     app = app,

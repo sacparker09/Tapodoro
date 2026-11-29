@@ -32,6 +32,7 @@ object ExactAlarms {
     fun rearm(context: Context) {
         ScheduleManager.reschedule(context)
         FocusRestart.restoreAfterBoot(context)
+        ShiftReminders.schedule(context)
     }
 }
 
