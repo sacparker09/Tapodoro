@@ -33,6 +33,8 @@ class AppMonitoringService : Service() {
     private var breakTimer: CountDownTimer? = null
     private var lastEventTimestamp = 0L
     private var currentForegroundApp: String? = null
+    // While locked, and just after unlocking, nothing is launched over the lock screen
+    private var lockedOrJustUnlockedUntil = 0L
     // Strict mode: apps granted a timed unlock, package -> expiry epoch millis
     private val temporarilyUnlockedApps = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private lateinit var overlay: SessionCover
@@ -48,6 +50,8 @@ class AppMonitoringService : Service() {
         const val ACTION_UNLOCK_APP = "io.github.sacparker09.tapodoro.ACTION_UNLOCK_APP"
         const val EXTRA_UNLOCK_PACKAGE = "io.github.sacparker09.tapodoro.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
+        private const val UNLOCK_SETTLE_MS = 1_500L
+        private const val DREAM_ACTIVITY = "android.service.dreams.DreamActivity"
         // Shared with cancelPendingServiceRestart so a stop can cancel a pending restart
         const val RESTART_REQUEST_CODE = 1
         @Volatile var isRunning = false
@@ -182,8 +186,11 @@ class AppMonitoringService : Service() {
                     lift = isBreakActive || (foregroundApp != null && isTemporarilyUnlocked(foregroundApp))
                 )
 
-                if (!isBreakActive) {
-                    if (foregroundApp != null && foregroundApp in blockedApps &&
+                // Launching the block screen while the phone is locked (or as the lock screen is going
+                // away) leaves Android's lock screen stuck on black, so wait until it's fully unlocked
+                val settled = deviceUnlockedAndSettled()
+                if (!isBreakActive && settled) {
+                if (foregroundApp != null && foregroundApp in blockedApps &&
                         foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp)
                     ) {
                         val blockIntent = Intent(localContext, BlockingActivity::class.java).apply {
@@ -362,6 +369,17 @@ class AppMonitoringService : Service() {
     // Usage events are the reliable way to track the foreground app. queryUsageStats over a
     // short window misses apps that were already in the foreground before the session began
     // (no new stats update = invisible), which let blocked apps slip through.
+    private fun deviceUnlockedAndSettled(): Boolean {
+        val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (keyguard?.isKeyguardLocked == true || power?.isInteractive == false) {
+            lockedOrJustUnlockedUntil = now + UNLOCK_SETTLE_MS
+            return false
+        }
+        return now >= lockedOrJustUnlockedUntil
+    }
+
     @Suppress("DEPRECATION") // MOVE_TO_FOREGROUND == ACTIVITY_RESUMED; the old name also covers pre-API-29 devices
     private fun getForegroundApp(): String? {
         val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -373,8 +391,10 @@ class AppMonitoringService : Service() {
             events.getNextEvent(event)
             // A system dialog (permission prompt, share sheet) belongs to the app behind
             // it, so a blocked app asking for a permission as it opens is still blocked
+            // A screensaver (the Clock's, while charging) isn't the app being opened
             if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND &&
-                event.packageName !in SessionCover.SYSTEM_DIALOGS
+                event.packageName !in SessionCover.SYSTEM_DIALOGS &&
+                event.className != DREAM_ACTIVITY
             ) {
                 currentForegroundApp = event.packageName
             }
