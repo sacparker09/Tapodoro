@@ -840,7 +840,7 @@ private fun FocusStatsCard(refresh: Long) {
                                else listOfNotNull(
                                    roundsText(today.rounds),
                                    stringResource(R.string.today_focused, FocusStats.formatMinutes(context, today.minutes)),
-                                   if (blocked > 0) stringResource(R.string.today_blocked, blocked) else null
+                                   if (blocked > 0) pluralStringResource(R.plurals.today_blocked, blocked, blocked) else null
                                ).joinToString(stringResource(R.string.list_separator)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

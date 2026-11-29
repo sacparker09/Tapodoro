@@ -12,6 +12,7 @@ object RoundLabels {
 
     const val MAX_LABELS = 8
     const val MAX_LENGTH = 20
+    // Upgrades from the first version (English only) merge their labels with these
     private val STARTERS = listOf("Work", "Study", "Homework", "Chores")
     // The first version's suggestions; swapped for the current ones once
     private val OLD_STARTERS = setOf("Work", "Study", "Writing")
@@ -20,7 +21,7 @@ object RoundLabels {
     /** Saved labels in the order they were added. Starts with a few suggestions. */
     fun all(context: Context): List<String> {
         val prefs = AppSettings.prefs(context)
-        val raw = prefs.getString(AppSettings.KEY_LABELS, null) ?: return STARTERS
+        val raw = prefs.getString(AppSettings.KEY_LABELS, null) ?: return starters(context)
         val saved = raw.split('\n').filter { it.isNotBlank() }
         if (prefs.getBoolean(KEY_STARTERS_V2, false)) return saved
         val merged = mergeStarters(saved)
@@ -30,6 +31,10 @@ object RoundLabels {
         }
         return merged
     }
+
+    /** The suggestions a new install starts with, in the phone's language (saved once changed). */
+    private fun starters(context: Context): List<String> =
+        context.resources.getStringArray(R.array.starter_labels).toList()
 
     /** Old suggestions give way to the new ones; labels the user added stay. */
     internal fun mergeStarters(saved: List<String>): List<String> =

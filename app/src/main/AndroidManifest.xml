@@ -33,6 +33,10 @@
     <uses-feature
         android:name="android.hardware.nfc"
         android:required="false" />
+    <!-- Only for scanning QR codes; devices without a camera can still use NFC or the main screen -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <application
         android:name=".App"

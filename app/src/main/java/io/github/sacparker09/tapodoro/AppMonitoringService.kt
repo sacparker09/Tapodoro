@@ -65,6 +65,11 @@ class AppMonitoringService : Service() {
         db = AppDatabase.getDatabase(this)
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         overlay = SessionCover(this)
+        // Foreground straight away: a session stopped right after starting (a quick double scan)
+        // can stop the service before onStartCommand runs, and Android kills the app if a
+        // service started with startForegroundService() ends without having gone foreground
+        notifiedEndAt = sessionEndAt(this)
+        startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
         // Screen-off is only delivered to runtime-registered receivers. While charging, locking
         // can start a screensaver instead of turning the screen off, so that counts too
         registerReceiver(screenOffReceiver, android.content.IntentFilter().apply {

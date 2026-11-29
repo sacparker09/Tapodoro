@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tapodoro</string>
+    <string name="app_name" translatable="false">Tapodoro</string>
     <string name="title_activity_blocking">App Blocked</string>
     <string name="title_activity_app_selection">Select Apps</string>
     <string name="shortcut_start_session_short_label">Start Focus</string>
@@ -8,7 +8,7 @@
     <string name="widget_description">The sugo pot, the countdown, and a Start button</string>
     <string name="widget_start">Start</string>
     <string name="widget_pot_description">Sugo pot</string>
-    <string name="tile_label">Tapodoro</string>
+    <string name="tile_label" translatable="false">Tapodoro</string>
     <string name="title_activity_shortcut_handler">Start Focus</string>
     <string name="title_activity_settings">Settings</string>
     <string name="shortcut_start_session_disabled">The Tapodoro focus shortcut is currently unavailable.</string>
@@ -196,17 +196,17 @@
     <string name="settings_strict_mode_caption">A session can only be stopped by scanning with Tapodoro open. Scanning on a block screen unlocks just that app, temporarily.</string>
     <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls, alarms and the camera. The – button lifts it for 30 seconds.</string>
     <string name="settings_none_chosen">None chosen</string>
-    <string name="settings_count_of_max">%1$d/%2$d</string>
+    <string name="settings_count_of_max" translatable="false">%1$d/%2$d</string>
     <string name="settings_automation_caption">Tasker, MacroDroid, Samsung Routines and similar apps can start or stop sessions by broadcasting io.github.sacparker09.tapodoro.SCHEDULE_START or SCHEDULE_STOP</string>
-    <string name="settings_version">Tapodoro %1$s</string>
+    <string name="settings_version" translatable="false">Tapodoro %1$s</string>
     <string name="settings_colour_for">Colour for %1$s</string>
     <string name="settings_choose_colour">Choose %1$s</string>
     <string name="settings_colour_current">%1$s, current</string>
     <!-- Joining and units -->
-    <string name="list_separator">" · "</string>
-    <string name="title_with_detail">%1$s · %2$s</string>
-    <string name="label_and_time">%1$s %2$s</string>
-    <string name="label_colon_value">%1$s: %2$s</string>
+    <string name="list_separator" translatable="false">" · "</string>
+    <string name="title_with_detail" translatable="false">%1$s · %2$s</string>
+    <string name="label_and_time" translatable="false">%1$s %2$s</string>
+    <string name="label_colon_value" translatable="false">%1$s: %2$s</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_hours">%1$d h</string>
     <plurals name="days_count">
@@ -249,7 +249,10 @@
     <string name="main_hold_to_force_stop">HOLD %1$s TO FORCE STOP</string>
     <string name="today_no_rounds_yet">No rounds yet</string>
     <string name="today_focused">%1$s focused</string>
-    <string name="today_blocked">%1$d blocked</string>
+    <plurals name="today_blocked">
+        <item quantity="one">%d blocked</item>
+        <item quantity="other">%d blocked</item>
+    </plurals>
     <plurals name="today_days_in_a_row">
         <item quantity="one">day in a row</item>
         <item quantity="other">days in a row</item>
@@ -268,7 +271,7 @@
 
     <!-- Distraction log -->
     <string name="distraction_none_this_round">No blocked apps opened this round.</string>
-    <string name="distraction_app_times">%1$s ×%2$d</string>
+    <string name="distraction_app_times" translatable="false">%1$s ×%2$d</string>
     <plurals name="distraction_blocked_this_round">
         <item quantity="one">Blocked once this round: %2$s</item>
         <item quantity="other">Blocked %1$d times this round: %2$s</item>
@@ -428,5 +431,12 @@
     <string name="settings_dnd_label">Do Not Disturb during rounds</string>
     <string name="settings_dnd_caption">Silences notifications while a round runs and lets them back in for breaks. Alarms and your priority contacts still come through. If Do Not Disturb is already on, it\'s left as it is.</string>
     <string name="settings_dnd_access_needed">Allow Do Not Disturb access for Tapodoro. It starts working as soon as it\'s allowed.</string>
+    <!-- Labels a new install suggests; saved as plain text once the list is changed -->
+    <string-array name="starter_labels">
+        <item>Work</item>
+        <item>Study</item>
+        <item>Homework</item>
+        <item>Chores</item>
+    </string-array>
 </resources>
 

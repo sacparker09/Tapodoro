@@ -225,7 +225,7 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
                 else listOfNotNull(
                     roundsText(day.rounds),
                     FocusStats.formatMinutes(context, day.minutes),
-                    if (day.blocked > 0) stringResource(R.string.today_blocked, day.blocked) else null
+                    if (day.blocked > 0) pluralStringResource(R.plurals.today_blocked, day.blocked, day.blocked) else null
                 ).joinToString(separator)) +
                 dayLabels.entries.sortedByDescending { it.value }.joinToString("") {
                     "\n" + context.getString(R.string.label_colon_value, it.key, FocusStats.formatMinutes(context, it.value))
