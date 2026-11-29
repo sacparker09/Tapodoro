@@ -134,17 +134,21 @@ fun formatCountdown(remainingMillis: Long): String {
 }
 
 /** Screen-reader text for a countdown: "24 minutes 5 seconds left" instead of "24 colon 05". */
-fun spokenCountdown(context: Context, remainingMillis: Long): String {
-    val totalSeconds = (remainingMillis.coerceAtLeast(0) + 999) / 1000
+fun spokenCountdown(context: Context, remainingMillis: Long): String =
+    context.getString(R.string.spoken_left, spokenTime(context, remainingMillis))
+
+/** "24 minutes 50 seconds", for screen readers */
+fun spokenTime(context: Context, millis: Long): String {
+    val totalSeconds = (millis.coerceAtLeast(0) + 999) / 1000
     val m = (totalSeconds / 60).toInt()
     val s = (totalSeconds % 60).toInt()
     val res = context.resources
     val minutes = res.getQuantityString(R.plurals.spoken_minutes, m, m)
     val seconds = res.getQuantityString(R.plurals.spoken_seconds, s, s)
     return when {
-        m > 0 && s > 0 -> context.getString(R.string.spoken_left, context.getString(R.string.label_and_time, minutes, seconds))
-        m > 0 -> context.getString(R.string.spoken_left, minutes)
-        else -> context.getString(R.string.spoken_left, seconds)
+        m > 0 && s > 0 -> context.getString(R.string.label_and_time, minutes, seconds)
+        m > 0 -> minutes
+        else -> seconds
     }
 }
 

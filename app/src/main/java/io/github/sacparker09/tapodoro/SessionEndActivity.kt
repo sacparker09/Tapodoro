@@ -1,6 +1,7 @@
 package io.github.sacparker09.tapodoro
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 
 import android.app.NotificationManager
 import android.os.Build
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -148,7 +150,8 @@ private fun MinuteGrid(options: List<Int>, selected: Int?, onPick: (Int) -> Unit
         ) {
             row.forEach { minutes ->
                 val isSelected = minutes == selected
-                val selectedDescription = stringResource(R.string.end_minutes_selected, minutes)
+                // "5 minutes" in full; the selected state is reported to screen readers separately
+                val spokenMinutes = pluralStringResource(R.plurals.spoken_minutes, minutes, minutes)
                 OutlinedButton(
                     onClick = { onPick(minutes) },
                     border = BorderStroke(if (isSelected) 3.dp else 1.dp, BrandOrangeLight),
@@ -164,7 +167,7 @@ private fun MinuteGrid(options: List<Int>, selected: Int?, onPick: (Int) -> Unit
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp)
-                        .semantics { if (isSelected) contentDescription = selectedDescription }
+                        .semantics { contentDescription = spokenMinutes; this.selected = isSelected }
                 ) {
                     Text(
                         minutesText(minutes),

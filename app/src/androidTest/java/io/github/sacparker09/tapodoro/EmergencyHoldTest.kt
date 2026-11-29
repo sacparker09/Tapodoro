@@ -57,11 +57,33 @@ class EmergencyHoldTest {
         assertTrue("a short hold stopped the round", AppMonitoringService.isRunning)
     }
 
+    @Test
+    fun screenReaderActivationStartsTheTimedHold() {
+        // What TalkBack's double-tap (or Voice Access) sends: an accessibility click, no touch
+        val prefix = TestDevice.context.getString(R.string.main_hold_a11y_force_stop).substringBefore("%").trim()
+        assertNotNull(device.wait(Until.findObject(By.descStartsWith(prefix)), 10_000))
+        fun find(n: android.view.accessibility.AccessibilityNodeInfo?): android.view.accessibility.AccessibilityNodeInfo? {
+            n ?: return null
+            if (n.isClickable && n.contentDescription?.startsWith(prefix) == true) return n
+            return (0 until n.childCount).firstNotNullOfOrNull { find(n.getChild(it)) }
+        }
+        val node = find(instrumentation.uiAutomation.rootInActiveWindow)
+        assertNotNull("hold button not clickable for screen readers", node)
+        assertTrue(node!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+
+        SystemClock.sleep(3_000)
+        assertTrue("stopped before the hold time", AppMonitoringService.isRunning)
+        assertTrue(
+            "round still running after the hold time",
+            TestDevice.waitUntil((AppSettings.DEFAULT_OVERRIDE_SECONDS + 5) * 1000L) { !AppMonitoringService.isRunning }
+        )
+    }
+
     /** Presses the hold button, circles the finger (well past its edges), then lifts. */
     private fun holdButton(holdMs: Long) {
-        // "HOLD 30s TO FORCE STOP" in whatever language the device uses
-        val prefix = TestDevice.context.getString(R.string.main_hold_to_force_stop).substringBefore("%").trim()
-        val button = device.wait(Until.findObject(By.textStartsWith(prefix)), 10_000)
+        // Found by what a screen reader says for it ("Emergency override. Hold for …"), in the device's language
+        val prefix = TestDevice.context.getString(R.string.main_hold_a11y_force_stop).substringBefore("%").trim()
+        val button = device.wait(Until.findObject(By.descStartsWith(prefix)), 10_000)
         assertNotNull("no hold button on the main screen", button)
         val bounds = button.visibleBounds
         val x0 = bounds.exactCenterX()

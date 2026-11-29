@@ -47,6 +47,7 @@ import io.github.sacparker09.tapodoro.ui.theme.CenteredScrollColumn
 import io.github.sacparker09.tapodoro.ui.theme.fixedTextSize
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 
@@ -228,7 +229,7 @@ fun BlockingScreen(
                 ) {
                     Image(
                         painter = rememberAsyncImagePainter(model = appIcon),
-                        contentDescription = stringResource(R.string.app_icon_description, appName),
+                        contentDescription = null, // the app's name is read just below
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -268,7 +269,9 @@ fun BlockingScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 Text(text = stringResource(R.string.blocking_unlocks_in),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The countdown below reads "Unlocks in 24 minutes 50 seconds, at 6:52 PM" as one item
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
                 Text(
                     text = formatCountdown(sessionTimeLeft(context, now)),
@@ -280,14 +283,19 @@ fun BlockingScreen(
                     ),
                     maxLines = 1,
                     modifier = Modifier.semantics {
-                        contentDescription = context.getString(R.string.blocking_unlocks_in_spoken, spokenCountdown(context, sessionTimeLeft(context, now)))
+                        contentDescription = context.getString(
+                            R.string.blocking_unlocks_at_spoken,
+                            spokenTime(context, sessionTimeLeft(context, now)),
+                            formatClockTime(context, endAt)
+                        )
                     }
-                )
-                Text(
-                    text = stringResource(R.string.blocking_at_time, formatClockTime(context, endAt)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                    )
+                    Text(
+                        text = stringResource(R.string.blocking_at_time, formatClockTime(context, endAt)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
             }
 
             Spacer(modifier = Modifier.height(12.dp))

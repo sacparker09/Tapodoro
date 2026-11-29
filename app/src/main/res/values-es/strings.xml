@@ -387,7 +387,6 @@
     <string name="end_break_spoken">Descanso, %1$s</string>
     <string name="end_focus_over">Se acabó el tiempo de concentración</string>
     <string name="end_apps_available">Tus apps bloqueadas vuelven a estar disponibles.</string>
-    <string name="end_minutes_selected">%1$d minutos, seleccionado</string>
     <string name="end_dinner_served">¡A la mesa!</string>
     <string name="end_round_complete">¡Ronda completada!</string>
     <string name="end_long_break_text">Las %1$d rondas, hechas: pasta, sugo y albahaca. Tómate un descanso largo, te lo has ganado.</string>
@@ -401,7 +400,6 @@
 
     <!-- Block screen -->
     <string name="blocking_an_app">Una app</string>
-    <string name="blocking_unlocks_in_spoken">Se desbloquea en %1$s</string>
     <string name="blocking_at_time">a las %1$s</string>
     <plurals name="blocking_strict_unlock">
         <item quantity="one">Acerca tu tag NFC o escanea tu código QR para desbloquear %1$s durante %2$d minuto.</item>
@@ -441,4 +439,25 @@
         <item>Deberes</item>
         <item>Tareas de casa</item>
     </string-array>
+    <!-- Reports: year view and export -->
+    <string name="reports_last_months">Últimos %1$d meses</string>
+    <string name="reports_per_month">Tiempo de concentración por mes</string>
+    <string name="reports_per_month_help">Toca un mes para verlo.</string>
+    <string name="reports_chart_description_months">Tiempo de concentración por mes en los últimos %1$d meses. El máximo: %2$s, %3$s.</string>
+    <string name="reports_export">Exportar historial como CSV</string>
+    <string name="reports_export_done">Historial exportado.</string>
+    <string name="reports_export_failed">No se pudo guardar el archivo.</string>
+    <string name="reports_export_nothing">Aún no hay nada que exportar. Termina primero una ronda de concentración.</string>
+    <string name="csv_date">Fecha</string>
+    <string name="csv_rounds">Rondas</string>
+    <string name="csv_focus_minutes">Minutos de concentración</string>
+    <string name="csv_blocked">Apps bloqueadas abiertas</string>
+    <string name="csv_label_minutes">%1$s (min)</string>
+    <!-- Emergency hold, for screen readers and Voice Access -->
+    <string name="main_hold_a11y_force_stop">Parada de emergencia. Mantén pulsado %1$s para forzar la parada.</string>
+    <string name="main_hold_a11y_end_cycle">Terminar el ciclo. Mantén pulsado %1$s para terminarlo.</string>
+    <string name="main_hold_a11y_start">empezar la espera de %1$s</string>
+    <string name="main_hold_a11y_cancel">cancelar</string>
+    <string name="main_hold_a11y_holding">Esperando. Toca dos veces otra vez para cancelar.</string>
+    <string name="blocking_unlocks_at_spoken">Se desbloquea en %1$s, a las %2$s</string>
 </resources>

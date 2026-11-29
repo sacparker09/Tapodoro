@@ -385,7 +385,6 @@
     <string name="end_break_spoken">Break, %1$s</string>
     <string name="end_focus_over">Focus time is over</string>
     <string name="end_apps_available">Your blocked apps are available again.</string>
-    <string name="end_minutes_selected">%1$d minutes, selected</string>
     <string name="end_dinner_served">Dinner is served!</string>
     <string name="end_round_complete">Round complete!</string>
     <string name="end_long_break_text">All %1$d rounds are in: pasta, sugo and basil. Take a long break, you\'ve earned it.</string>
@@ -399,7 +398,6 @@
 
     <!-- Block screen -->
     <string name="blocking_an_app">An app</string>
-    <string name="blocking_unlocks_in_spoken">Unlocks in %1$s</string>
     <string name="blocking_at_time">at %1$s</string>
     <plurals name="blocking_strict_unlock">
         <item quantity="one">Tap your NFC tag or scan your QR code to unlock %1$s for %2$d minute.</item>
@@ -438,5 +436,26 @@
         <item>Homework</item>
         <item>Chores</item>
     </string-array>
+    <!-- Reports: year view and export -->
+    <string name="reports_last_months">Last %1$d months</string>
+    <string name="reports_per_month">Focus time per month</string>
+    <string name="reports_per_month_help">Tap a month to see it.</string>
+    <string name="reports_chart_description_months">Focus time per month over the last %1$d months. Most: %2$s, %3$s.</string>
+    <string name="reports_export">Export history as CSV</string>
+    <string name="reports_export_done">History exported.</string>
+    <string name="reports_export_failed">Couldn\'t save the file.</string>
+    <string name="reports_export_nothing">Nothing to export yet. Finish a focus round first.</string>
+    <string name="csv_date">Date</string>
+    <string name="csv_rounds">Rounds</string>
+    <string name="csv_focus_minutes">Focus minutes</string>
+    <string name="csv_blocked">Blocked apps opened</string>
+    <string name="csv_label_minutes">%1$s (min)</string>
+    <!-- Emergency hold, for screen readers and Voice Access -->
+    <string name="main_hold_a11y_force_stop">Emergency override. Hold for %1$s to force stop.</string>
+    <string name="main_hold_a11y_end_cycle">End the cycle. Hold for %1$s to end it.</string>
+    <string name="main_hold_a11y_start">start the %1$s hold</string>
+    <string name="main_hold_a11y_cancel">cancel</string>
+    <string name="main_hold_a11y_holding">Holding. Double-tap again to cancel.</string>
+    <string name="blocking_unlocks_at_spoken">Unlocks in %1$s, at %2$s</string>
 </resources>
 

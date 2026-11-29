@@ -15,6 +15,11 @@ object Texts {
         if (seconds % 60 == 0) context.getString(R.string.duration_minutes_short, seconds / 60)
         else context.getString(R.string.duration_seconds_short, seconds)
 
+    /** "30 seconds" or "3 minutes", for screen readers */
+    fun spokenDuration(context: Context, seconds: Int): String =
+        if (seconds % 60 == 0) context.resources.getQuantityString(R.plurals.spoken_minutes, seconds / 60, seconds / 60)
+        else context.resources.getQuantityString(R.plurals.spoken_seconds, seconds, seconds)
+
     /** "25 min" */
     fun minutes(context: Context, minutes: Int): String =
         context.getString(R.string.duration_minutes, minutes)

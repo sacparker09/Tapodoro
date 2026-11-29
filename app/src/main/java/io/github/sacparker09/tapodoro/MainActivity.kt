@@ -50,6 +50,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -662,13 +667,34 @@ fun MainScreen() {
                         Text(
                             text = stringResource(if (breakPending) R.string.main_end_the_cycle else R.string.main_emergency_override),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            // Read as part of the hold button below
+                            modifier = Modifier.clearAndSetSemantics { }
                         )
+                        val holdSpoken = Texts.spokenDuration(context, overrideSeconds)
+                        val holdDescription = stringResource(
+                            if (breakPending) R.string.main_hold_a11y_end_cycle else R.string.main_hold_a11y_force_stop, holdSpoken
+                        )
+                        val holdStartLabel = stringResource(R.string.main_hold_a11y_start, holdSpoken)
+                        val holdCancelLabel = stringResource(R.string.main_hold_a11y_cancel)
+                        val holdingState = stringResource(R.string.main_hold_a11y_holding)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
                                 .clip(MaterialTheme.shapes.medium)
+                                // Screen readers (TalkBack's double-tap-and-hold doesn't reach a raw touch
+                                // handler) and Voice Access: activating starts the same timed hold, and
+                                // activating again cancels it. Touch still needs a finger held down throughout.
+                                .clearAndSetSemantics {
+                                    role = Role.Button
+                                    contentDescription = holdDescription
+                                    if (isHolding) stateDescription = holdingState
+                                    onClick(label = if (isHolding) holdCancelLabel else holdStartLabel) {
+                                        isHolding = !isHolding
+                                        true
+                                    }
+                                }
                                 .pointerInput(Unit) {
                                     // Held for as long as a finger stays down, wherever it slides: a tap
                                     // gesture would cancel on the slightest movement. Moves are consumed so
@@ -834,7 +860,7 @@ private fun FocusStatsCard(refresh: Long) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(R.string.main_today), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.main_today), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     Text(
                         text = if (today.rounds == 0) stringResource(R.string.today_no_rounds_yet)
                                else listOfNotNull(
@@ -869,7 +895,8 @@ private fun FocusStatsCard(refresh: Long) {
                     }
                 }
                 if (streak > 0) {
-                    Column(horizontalAlignment = Alignment.End) {
+                    // "7 days in a row" as one item for screen readers
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.semantics(mergeDescendants = true) { }) {
                         Text(
                             "$streak",
                             style = MaterialTheme.typography.headlineSmall,

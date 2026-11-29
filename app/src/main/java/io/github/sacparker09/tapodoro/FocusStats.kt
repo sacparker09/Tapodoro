@@ -13,7 +13,8 @@ import java.util.Locale
 object FocusStats {
 
     private const val PREFS = "focus_stats"
-    private const val KEEP_DAYS = 120
+    // A little over a year, for the 12-month report and export
+    private const val KEEP_DAYS = 400
 
     data class Day(
         val key: String,
@@ -31,8 +32,12 @@ object FocusStats {
         val byLabel: List<Pair<String, Int>>,
         val blockedByApp: List<Pair<String, Int>>,
         /** Focus minutes per label for each day, keyed by [Day.key]. */
-        val byDayAndLabel: Map<String, Map<String, Int>> = emptyMap()
-    ) {
+        val byDayAndLabel: Map<String, Map<String, Int>> = emptyMap(),
+        /** True when each entry in [days] is a month rather than a day. */
+        val monthly: Boolean = false,
+        /** Calendar days the report covers, for the daily average. */
+        val periodDays: Int = days.size
+        ) {
         val rounds get() = days.sumOf { it.rounds }
         val minutes get() = days.sumOf { it.minutes }
         val blocked get() = days.sumOf { it.blocked }
@@ -121,6 +126,131 @@ object FocusStats {
             blockedByApp = apps.toList().sortedByDescending { it.second },
             byDayAndLabel = dayLabels
         )
+    }
+
+    /**
+     * The last [count] months (oldest first, ending with this one) as report entries: each
+     * [Day] is a month, keyed "yyyy-MM", with totals added up from the days kept.
+     */
+    fun monthReport(context: Context, count: Int = 12): Report {
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            add(Calendar.MONTH, -(count - 1))
+        }
+        val start = cal.clone() as Calendar
+        val monthCals = List(count) { (cal.clone() as Calendar).also { cal.add(Calendar.MONTH, 1) } }
+        val keys = monthCals.map { SimpleDateFormat("yyyy-MM", Locale.US).format(it.time) }
+        val totals = monthTotals(prefs(context).all, keys.toSet())
+        val months = monthCals.mapIndexed { i, c ->
+            val t = totals.months[keys[i]]
+            Day(
+                key = keys[i],
+                label = SimpleDateFormat("LLLLL", Locale.getDefault()).format(c.time),
+                longLabel = SimpleDateFormat("LLLL", Locale.getDefault()).format(c.time),
+                rounds = t?.get("r") ?: 0,
+                minutes = t?.get("m") ?: 0,
+                blocked = t?.get("b") ?: 0,
+                dateLabel = SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(c.time)
+            )
+        }
+        // From the first recorded day if that's later, so a new history isn't averaged over a whole year
+        val firstKept = prefs(context).all.keys.filter { it.startsWith("r_") }.minOrNull()?.substring(2)
+        val from = firstKept?.let { runCatching { SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(it)?.time }.getOrNull() }
+            ?.coerceAtLeast(start.timeInMillis) ?: start.timeInMillis
+        val periodDays = ((System.currentTimeMillis() - from) / 86_400_000L).toInt() + 1
+        return Report(
+            days = months,
+            byLabel = totals.labels.toList().sortedByDescending { it.second },
+            blockedByApp = totals.apps.toList().sortedByDescending { it.second },
+            byDayAndLabel = totals.monthLabels,
+            monthly = true,
+            periodDays = periodDays
+        )
+    }
+
+    internal class MonthTotals(
+        /** "yyyy-MM" to "r"/"m"/"b" (rounds, minutes, blocked) totals */
+        val months: Map<String, Map<String, Int>>,
+        val labels: Map<String, Int>,
+        val apps: Map<String, Int>,
+        val monthLabels: Map<String, Map<String, Int>>
+    )
+
+    /** Adds the stored day entries up by month, for the months in [monthKeys]. */
+    internal fun monthTotals(all: Map<String, *>, monthKeys: Set<String>): MonthTotals {
+        val months = mutableMapOf<String, MutableMap<String, Int>>()
+        val labels = mutableMapOf<String, Int>()
+        val apps = mutableMapOf<String, Int>()
+        val monthLabels = mutableMapOf<String, MutableMap<String, Int>>()
+        all.forEach { (k, v) ->
+            val n = v as? Int ?: return@forEach
+            // "r_<yyyy-MM-dd>" and friends; "l_" and "a_" carry "_<name>" after the date
+            if (k.length < 12 || k[1] != '_') return@forEach
+            val month = k.substring(2, 9)
+            if (month !in monthKeys) return@forEach
+            val kind = k.take(1)
+            when (kind) {
+                "r", "m", "b" -> if (k.length == 12) months.getOrPut(month) { mutableMapOf() }.merge(kind, n, Int::plus)
+                "l" -> if (k.length > 13 && k[12] == '_') {
+                    labels.merge(k.substring(13), n, Int::plus)
+                    monthLabels.getOrPut(month) { mutableMapOf() }.merge(k.substring(13), n, Int::plus)
+                }
+                "a" -> if (k.length > 13 && k[12] == '_') apps.merge(k.substring(13), n, Int::plus)
+            }
+        }
+        return MonthTotals(months, labels, apps, monthLabels)
+    }
+
+    /** Column names for [csvOf], in the phone's language. */
+    internal class CsvHeaders(
+        val date: String,
+        val rounds: String,
+        val minutes: String,
+        val blocked: String,
+        val labelMinutes: (String) -> String
+    )
+
+    /** Every day kept, as CSV: one row per day with rounds, minutes, blocked openings and minutes per label. */
+    fun exportCsv(context: Context): String = csvOf(
+        prefs(context).all,
+        CsvHeaders(
+            date = context.getString(R.string.csv_date),
+            rounds = context.getString(R.string.csv_rounds),
+            minutes = context.getString(R.string.csv_focus_minutes),
+            blocked = context.getString(R.string.csv_blocked),
+            labelMinutes = { context.getString(R.string.csv_label_minutes, it) }
+        )
+    )
+
+    /** True when there's at least one finished round to export. */
+    fun hasHistory(context: Context): Boolean =
+        prefs(context).all.keys.any { it.startsWith("r_") }
+
+    internal fun csvOf(all: Map<String, *>, headers: CsvHeaders): String {
+        val dates = sortedSetOf<String>()
+        val labelTotals = mutableMapOf<String, Int>()
+        all.forEach { (k, v) ->
+            if (v !is Int || k.length < 12 || k[1] != '_') return@forEach
+            val date = k.substring(2, 12)
+            if (!Regex("""\d{4}-\d{2}-\d{2}""").matches(date)) return@forEach
+            dates += date
+            if (k.startsWith("l_") && k.length > 13) labelTotals.merge(k.substring(13), v, Int::plus)
+        }
+        // Labels with the most time first, as in Reports
+        val labels = labelTotals.entries.sortedByDescending { it.value }.map { it.key }
+        fun cell(text: String) =
+            if (text.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + text.replace("\"", "\"\"") + "\"" else text
+        fun int(key: String) = (all[key] as? Int) ?: 0
+        return buildString {
+            append((listOf(headers.date, headers.rounds, headers.minutes, headers.blocked) + labels.map(headers.labelMinutes))
+                .joinToString(",") { cell(it) })
+            append("\r\n")
+            dates.forEach { d ->
+                append((listOf(d, "${int("r_$d")}", "${int("m_$d")}", "${int("b_$d")}") + labels.map { "${int("l_${d}_$it")}" })
+                    .joinToString(",") { cell(it) })
+                append("\r\n")
+            }
+        }
     }
 
     /** Blocked apps opened during today's finished rounds. */

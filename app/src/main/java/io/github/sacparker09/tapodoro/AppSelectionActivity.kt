@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -283,7 +284,13 @@ fun AppListItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = isEnabled) { onCheckedChange(!app.isSelected) }
+            // One control per app: a screen reader reads the name and the checked state together
+            .toggleable(
+                value = app.isSelected,
+                enabled = isEnabled,
+                role = androidx.compose.ui.semantics.Role.Checkbox,
+                onValueChange = onCheckedChange
+            )
             .padding(vertical = 8.dp, horizontal = 8.dp)
     ) {
         Image(
@@ -292,7 +299,7 @@ fun AppListItem(
                     .data(appIcon)
                     .build()
             ),
-            contentDescription = stringResource(R.string.app_icon_description, app.appName),
+            contentDescription = null, // the name is read right after it
             modifier = Modifier.size(48.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
@@ -304,7 +311,7 @@ fun AppListItem(
         Spacer(modifier = Modifier.width(16.dp))
         Checkbox(
             checked = app.isSelected,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null, // the row handles taps
             enabled = isEnabled
         )
     }

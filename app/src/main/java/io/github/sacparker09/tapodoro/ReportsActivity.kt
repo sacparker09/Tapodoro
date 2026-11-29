@@ -10,12 +10,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,9 +48,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +71,29 @@ import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
  */
 class ReportsActivity : ComponentActivity() {
 
+    // Export: the user picks where the CSV goes; nothing leaves the phone otherwise
+    private val exportLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        val ok = runCatching {
+            contentResolver.openOutputStream(uri)?.use { it.write(FocusStats.exportCsv(this).toByteArray()) }
+                ?: error("no output stream")
+        }.isSuccess
+        android.widget.Toast.makeText(
+            this, if (ok) R.string.reports_export_done else R.string.reports_export_failed, android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun export() {
+        if (!FocusStats.hasHistory(this)) {
+            android.widget.Toast.makeText(this, R.string.reports_export_nothing, android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        exportLauncher.launch("tapodoro-history-$today.csv")
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +107,14 @@ class ReportsActivity : ComponentActivity() {
                                 IconButton(onClick = { finish() }) {
                                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                                 }
+                            },
+                            actions = {
+                                IconButton(onClick = ::export) {
+                                    Icon(
+                                        Icons.Filled.Download,
+                                        contentDescription = stringResource(R.string.reports_export)
+                                    )
+                                }
                             }
                         )
                     }
@@ -92,13 +126,17 @@ class ReportsActivity : ComponentActivity() {
     }
 }
 
-private val RANGES = listOf(7, 30)
+// Days, plus the year shown month by month
+private const val YEAR = 365
+private val RANGES = listOf(7, 30, YEAR)
 
 @Composable
 private fun ReportsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var range by rememberSaveable { mutableIntStateOf(7) }
-    val report = remember(range) { FocusStats.report(context, range) }
+    val report = remember(range) {
+        if (range == YEAR) FocusStats.monthReport(context, 12) else FocusStats.report(context, range)
+    }
     val streak = remember { FocusStats.streak(context) }
     val goal = remember { AppSettings.weeklyGoal(context) }
     // Every label in this range gets its colour, including ones since removed from the list
@@ -117,7 +155,12 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
                 TapodoroChip(
                     selected = range == days,
                     onClick = { range = days },
-                    label = { Text(stringResource(R.string.reports_last_days, days)) }
+                    label = {
+                        Text(
+                            if (days == YEAR) stringResource(R.string.reports_last_months, 12)
+                            else stringResource(R.string.reports_last_days, days)
+                        )
+                    }
                 )
             }
         }
@@ -130,7 +173,7 @@ private fun ReportsScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 stringResource(R.string.reports_daily_average),
-                FocusStats.formatMinutes(context, report.minutes / range),
+                FocusStats.formatMinutes(context, report.minutes / report.periodDays.coerceAtLeast(1)),
                 Modifier.weight(1f)
             )
             StatTile(
@@ -184,7 +227,7 @@ private fun ReportCard(title: String, caption: String? = null, content: @Composa
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 if (caption != null) {
                     Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -215,7 +258,10 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
     val anyLabels = report.byLabel.isNotEmpty()
 
     val context = LocalContext.current
-    ReportCard(stringResource(R.string.reports_per_day), stringResource(R.string.reports_per_day_help)) {
+    ReportCard(
+        stringResource(if (report.monthly) R.string.reports_per_month else R.string.reports_per_day),
+        stringResource(if (report.monthly) R.string.reports_per_month_help else R.string.reports_per_day_help)
+    ) {
         // The tapped day's numbers stand in for a tooltip
         val dayLabels = report.byDayAndLabel[day.key].orEmpty()
         val separator = stringResource(R.string.list_separator)
@@ -233,21 +279,24 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
             style = MaterialTheme.typography.bodyMedium
         )
         val chartDescription = stringResource(
-            R.string.reports_chart_description, days.size, best.dateLabel, FocusStats.formatMinutes(context, best.minutes)
+            if (report.monthly) R.string.reports_chart_description_months else R.string.reports_chart_description,
+            days.size, best.dateLabel, FocusStats.formatMinutes(context, best.minutes)
         )
+        // Each day's (or month's) numbers, for its slot over the chart
+        fun summary(d: FocusStats.Day): String {
+            val numbers = if (d.rounds == 0) context.getString(R.string.reports_no_rounds)
+            else listOfNotNull(
+                context.resources.getQuantityString(R.plurals.rounds_count, d.rounds, d.rounds),
+                FocusStats.formatMinutes(context, d.minutes),
+                if (d.blocked > 0) context.resources.getQuantityString(R.plurals.today_blocked, d.blocked, d.blocked) else null
+            ).joinToString(separator)
+            return context.getString(R.string.label_colon_value, d.dateLabel, numbers)
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(140.dp)) {
         Canvas(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-                .semantics {
-                    contentDescription = chartDescription
-                }
-                .pointerInput(days) {
-                    detectTapGestures { offset ->
-                        val slot = size.width / days.size.toFloat()
-                        selected = (offset.x / slot).toInt().coerceIn(0, days.lastIndex)
-                    }
-                }
+                .matchParentSize()
+                .semantics { contentDescription = chartDescription }
         ) {
             val slot = size.width / days.size
             val barWidth = (slot * if (days.size > 10) 0.7f else 0.5f).coerceAtLeast(2.dp.toPx())
@@ -299,15 +348,36 @@ private fun DayChartCard(report: FocusStats.Report, labelColors: Map<String, Int
                 }
             }
             drawLine(empty, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
-        }
-        // Day initials for a week; for a month, every seventh day counting back from today
+            }
+            // A slot per bar: tapping selects it, and a screen reader can step through them
+            // like a table, hearing each one's numbers (the bars themselves are only drawn)
+            Row(modifier = Modifier.matchParentSize()) {
+                days.forEachIndexed { i, d ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(
+                                selected = i == selected,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { selected = i }
+                            )
+                            .semantics { contentDescription = summary(d) }
+                    )
+                }
+            }
+            }
+            // Day initials for a week, month initials for a year; for 30 days, every seventh day
+        // counting back from today
+        val everyLabel = days.size <= 12
         Row(modifier = Modifier.fillMaxWidth()) {
             days.forEachIndexed { i, d ->
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    val show = days.size <= 10 || (days.lastIndex - i) % 7 == 0
+                    val show = everyLabel || (days.lastIndex - i) % 7 == 0
                     if (show) {
-                        Text(
-                            if (days.size <= 10) d.label else d.key.takeLast(2).trimStart('0'),
+                    Text(
+                    if (everyLabel) d.label else d.key.takeLast(2).trimStart('0'),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (i == selected) MaterialTheme.colorScheme.onSurface
                                     else MaterialTheme.colorScheme.onSurfaceVariant,

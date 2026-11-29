@@ -88,7 +88,8 @@ fun TapodoroChip(
 @Composable
 fun TapodoroSwitch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    // null when the row around it handles taps (and screen readers), as in a settings row
+    onCheckedChange: ((Boolean) -> Unit)?,
     enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
