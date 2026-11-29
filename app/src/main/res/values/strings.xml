@@ -377,7 +377,7 @@
     <string name="tile_tap_to_open">Tap to open</string>
     <string name="cover_until_stopped">Until the focus is stopped</string>
     <string name="cover_minimize">Minimize for 30 seconds</string>
-    <string name="cover_no_allowed_apps">No allowed apps chosen. Pick some in Tapodoro Settings.</string>
+    <string name="cover_no_allowed_apps">No allowed apps chosen. Pick some in Tapodoro Settings when you\'re not in focus time.</string>
     <string name="cover_open_tapodoro">Open Tapodoro</string>
     <string name="cover_focusing">FOCUSING</string>
 

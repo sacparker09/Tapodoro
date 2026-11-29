@@ -379,7 +379,7 @@
     <string name="tile_tap_to_open">Tocca per aprire</string>
     <string name="cover_until_stopped">Finché la concentrazione non viene fermata</string>
     <string name="cover_minimize">Riduci per 30 secondi</string>
-    <string name="cover_no_allowed_apps">Nessuna app consentita. Scegline qualcuna nelle impostazioni di Tapodoro.</string>
+    <string name="cover_no_allowed_apps">Nessuna app consentita. Scegline qualcuna nelle impostazioni di Tapodoro quando non sei in un round di concentrazione.</string>
     <string name="cover_open_tapodoro">Apri Tapodoro</string>
     <string name="cover_focusing">CONCENTRAZIONE</string>
 

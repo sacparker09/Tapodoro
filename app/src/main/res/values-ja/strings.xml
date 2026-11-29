@@ -361,7 +361,7 @@
     <string name="tile_tap_to_open">タップして開く</string>
     <string name="cover_until_stopped">集中を停止するまで</string>
     <string name="cover_minimize">30秒間最小化</string>
-    <string name="cover_no_allowed_apps">許可するアプリが選ばれていません。Tapodoro の設定で選んでください。</string>
+    <string name="cover_no_allowed_apps">許可するアプリが選ばれていません。集中時間以外のときに、Tapodoro の設定で選んでください。</string>
     <string name="cover_open_tapodoro">Tapodoro を開く</string>
     <string name="cover_focusing">集中中</string>
 
