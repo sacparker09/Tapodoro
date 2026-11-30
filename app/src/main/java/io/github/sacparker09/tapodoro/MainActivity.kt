@@ -75,6 +75,9 @@ import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.LabelColors
 import io.github.sacparker09.tapodoro.ui.theme.LabelDot
+import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.unit.sp
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
 import io.github.sacparker09.tapodoro.ui.theme.PastaPlate
 
@@ -127,6 +130,8 @@ fun MainScreen() {
     var labels by remember { mutableStateOf(RoundLabels.all(context)) }
     var selectedLabel by remember { mutableStateOf(RoundLabels.selected(context)) }
     var showAddLabel by remember { mutableStateOf(false) }
+    // Length and label choices under the Start button, hidden behind "Update"
+    var editingStart by rememberSaveable { mutableStateOf(false) }
     var endAt by remember { mutableStateOf(sessionEndAt(context)) }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     // Between-sessions break (next session starts at restartAt) and in-session break end
@@ -559,7 +564,44 @@ fun MainScreen() {
 
                 // Primary action button — only shown when not monitoring
                 if (!isServiceRunning) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Button(
+                        onClick = {
+                            startTimedSession(context, sessionMinutes)
+                            isServiceRunning = true
+                            endAt = sessionEndAt(context)
+                            now = System.currentTimeMillis()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(if (restartAt > 0) R.string.main_start_next_round_now else R.string.main_start_focus),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    // What the button will start, as a sentence; "Update" opens the choices
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val summarySlot = remember(selectedLabel, labels, now) {
+                            selectedLabel?.let { RoundLabels.colors(context)[it] }
+                        }
+                        val summaryDot = summarySlot?.let { LabelColors.of(it) }
+                        StartSummary(
+                            minutes = sessionMinutes,
+                            label = selectedLabel,
+                            dotColor = summaryDot,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { editingStart = !editingStart }) {
+                            Text(stringResource(if (editingStart) R.string.main_update_done else R.string.main_update))
+                        }
+                    }
+                    if (editingStart) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(text = stringResource(R.string.main_focus_length),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -626,27 +668,6 @@ fun MainScreen() {
                                 }
                                 showAddLabel = false
                             }
-                        )
-                    }
-                    Button(
-                        onClick = {
-                            startTimedSession(context, sessionMinutes)
-                            isServiceRunning = true
-                            endAt = sessionEndAt(context)
-                            now = System.currentTimeMillis()
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = null
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(if (restartAt > 0) R.string.main_start_next_round_now else R.string.main_start_focus),
-                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
@@ -822,6 +843,52 @@ fun MainScreen() {
             }
         }
     }
+}
+
+/**
+ * "**25-minute focus**, labeled ● Writing." under the Start button: the time in bold, and the
+ * label's colour dot before its name. Built from the translated sentence, whose %1$s is the
+ * time and %2$s the label, so each language keeps its own word order.
+ */
+@Composable
+private fun StartSummary(minutes: Int, label: String?, dotColor: Color?, modifier: Modifier = Modifier) {
+    val template = stringResource(if (label != null) R.string.main_start_summary_label else R.string.main_start_summary_no_label)
+    val time = stringResource(R.string.main_start_summary_minutes, minutes)
+    val text = androidx.compose.ui.text.buildAnnotatedString {
+        var at = 0
+        Regex("%(\\d)\\\$s").findAll(template).forEach { match ->
+            append(template.substring(at, match.range.first))
+            when (match.groupValues[1]) {
+                "1" -> withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append(time) }
+                "2" -> {
+                    if (dotColor != null) {
+                        appendInlineContent("dot", "●")
+                        append(" ")
+                    }
+                    append(label.orEmpty())
+                }
+            }
+            at = match.range.last + 1
+        }
+        append(template.substring(at))
+    }
+    val dot = dotColor?.let { color ->
+        mapOf(
+            "dot" to androidx.compose.foundation.text.InlineTextContent(
+                androidx.compose.ui.text.Placeholder(
+                    width = 10.sp, height = 10.sp,
+                    placeholderVerticalAlign = androidx.compose.ui.text.PlaceholderVerticalAlign.Center
+                )
+            ) { LabelDot(color = color) }
+        )
+    }.orEmpty()
+    Text(
+        text = text,
+        inlineContent = dot,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+    )
 }
 
 @Composable

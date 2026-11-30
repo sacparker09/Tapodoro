@@ -39,6 +39,11 @@
     <string name="main_none">Nessuna</string>
     <string name="main_add">+ Aggiungi</string>
     <string name="main_names_the_round_and_adds">Dà un nome al round e ne somma il tempo nei Resoconti.</string>
+    <string name="main_start_summary_minutes">Concentrazione di %1$d minuti</string>
+    <string name="main_start_summary_label">%1$s, etichetta %2$s.</string>
+    <string name="main_start_summary_no_label">%1$s, senza etichetta.</string>
+    <string name="main_update">Modifica</string>
+    <string name="main_update_done">Fatto</string>
     <string name="main_permissions_required">Servono dei permessi</string>
     <string name="main_tapodoro_needs_a_few_permissions">Tapodoro ha bisogno di alcuni permessi per controllare e bloccare le app.</string>
     <string name="main_grant_usage_access">Concedi l\'accesso ai dati di utilizzo</string>

@@ -39,6 +39,11 @@
     <string name="main_none">None</string>
     <string name="main_add">+ Add</string>
     <string name="main_names_the_round_and_adds">Names the round and adds its time up in Reports.</string>
+    <string name="main_start_summary_minutes">%1$d-minute focus</string>
+    <string name="main_start_summary_label">%1$s, labeled %2$s.</string>
+    <string name="main_start_summary_no_label">%1$s, no label.</string>
+    <string name="main_update">Update</string>
+    <string name="main_update_done">Done</string>
     <string name="main_permissions_required">Permissions Required</string>
     <string name="main_tapodoro_needs_a_few_permissions">Tapodoro needs a few permissions to monitor and block apps.</string>
     <string name="main_grant_usage_access">Grant Usage Access</string>
