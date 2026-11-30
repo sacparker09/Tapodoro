@@ -8,6 +8,11 @@ module Phone {
         send({ Protocol.ACTION => Protocol.ACTION_SYNC });
     }
 
+    // Ends a pause early; the phone only does it while one is running
+    function resume() as Void {
+        send({ Protocol.ACTION => Protocol.ACTION_RESUME });
+    }
+
     // Starts the next round early; the phone only does it while a break is waiting
     function startNext() as Void {
         send({ Protocol.ACTION => Protocol.ACTION_NEXT });

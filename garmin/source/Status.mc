@@ -50,6 +50,17 @@ module Status {
         return left;
     }
 
+    function canResume(status as Dictionary?) as Boolean {
+        if (status == null) {
+            return false;
+        }
+        var resume = status[Protocol.CAN_RESUME];
+        if (resume instanceof Boolean) {
+            return resume;
+        }
+        return false;
+    }
+
     function canStartNext(status as Dictionary?) as Boolean {
         if (status == null) {
             return false;

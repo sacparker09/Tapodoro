@@ -9,9 +9,11 @@ module Protocol {
     const UNTIL = "u";            // when the round or break ends, in epoch seconds; 0 if never
     const BLOCKED = "b";          // blocked openings this round
     const CAN_START_NEXT = "n";   // true during a break: the next round can start early
+    const CAN_RESUME = "r";       // true during a pause: it can end early ("Back to focus")
 
     // Watch to phone
     const ACTION = "a";
     const ACTION_NEXT = "next";
     const ACTION_SYNC = "sync";
+    const ACTION_RESUME = "resume";
 }

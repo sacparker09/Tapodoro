@@ -2,11 +2,13 @@
     <string id="Ready" scope="glance">Pronto per concentrarti</string>
     <string id="NoPhone">Apri Tapodoro sul telefono</string>
     <string id="Blocked">Bloccate: $1$</string>
-    <string id="StartNext">Inizia il prossimo round</string>
+    <string id="StartNext">Prossimo round</string>
     <string id="Starting">Avvio…</string>
     <string id="Untimed" scope="glance">Finché non la fermi</string>
     <string id="AppName" scope="glance">Tapodoro</string>
     <string id="Minutes" scope="glance">$1$ min</string>
     <string id="UnderAMinute" scope="glance">&lt;1 min</string>
     <string id="GlanceNoPhone" scope="glance">Aprila sul telefono</string>
+    <string id="BackToFocus">Torna alla concentrazione</string>
+    <string id="Resuming">Ripresa…</string>
 </strings>

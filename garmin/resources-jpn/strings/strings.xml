@@ -2,11 +2,13 @@
     <string id="Ready" scope="glance">集中の準備ができました</string>
     <string id="NoPhone">スマホで Tapodoro を開いてください</string>
     <string id="Blocked">ブロック: $1$</string>
-    <string id="StartNext">次のラウンドを開始</string>
+    <string id="StartNext">次のラウンドへ</string>
     <string id="Starting">開始中…</string>
     <string id="Untimed" scope="glance">停止するまで</string>
     <string id="AppName" scope="glance">Tapodoro</string>
     <string id="Minutes" scope="glance">$1$ 分</string>
     <string id="UnderAMinute" scope="glance">1分未満</string>
-    <string id="GlanceNoPhone" scope="glance">スマホで開いてください</string>
+    <string id="GlanceNoPhone" scope="glance">スマホで開く</string>
+    <string id="BackToFocus">集中に戻る</string>
+    <string id="Resuming">再開中…</string>
 </strings>

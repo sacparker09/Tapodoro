@@ -9,4 +9,6 @@
     <string id="UnderAMinute" scope="glance">&lt;1 min</string>
     <string id="Untimed" scope="glance">Until stopped</string>
     <string id="GlanceNoPhone" scope="glance">Open on phone</string>
+    <string id="BackToFocus">Back to focus</string>
+    <string id="Resuming">Resuming…</string>
 </strings>

@@ -11,7 +11,7 @@ module Colors {
 }
 
 // The full screen: what's running, a large countdown, and the round's blocked count.
-// During a break, select (or a tap) starts the next round early.
+// During a pause, select (or a tap) ends it early; during a break, it starts the next round.
 class MainView extends WatchUi.View {
 
     private var _timer as Timer.Timer?;
@@ -46,7 +46,8 @@ class MainView extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         var status = Status.load();
         var kind = Status.kind(status);
-        if (!kind.equals("break")) {
+        // "Starting…" or "Resuming…" lasts until the phone says the break or pause is over
+        if (!kind.equals("break") && !kind.equals("pause")) {
             _starting = false;
         }
 
@@ -67,44 +68,86 @@ class MainView extends WatchUi.View {
 
         // What's running, in the accent colour
         dc.setColor(Colors.ACCENT, Graphics.COLOR_TRANSPARENT);
-        drawLine(dc, h * 22 / 100, Status.title(status), lineWidth);
+        drawTitle(dc, h * 22 / 100, Status.title(status), lineWidth);
 
-        // The countdown
+        // The countdown, in the accent colour once a break has run over
         var left = Status.secondsLeft(status);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(left != null && left < 0 ? Colors.ACCENT : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (left == null) {
             drawFitted(dc, h / 2, Graphics.FONT_MEDIUM, WatchUi.loadResource(Rez.Strings.Untimed) as String,
                 w * 80 / 100, h * 30 / 100);
         } else {
-            dc.drawText(w / 2, h / 2, Graphics.FONT_NUMBER_THAI_HOT, Status.clock(left),
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            var clock = Status.clock(left);
+            var font = largestFitting(dc, clock,
+                [Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM], w * 86 / 100);
+            dc.drawText(w / 2, h / 2, font, clock, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
 
-        // Under it: the blocked count in a round, the start button in a break
-        var footer = null;
+        // Under it: the blocked count in a round; in a pause or break, the action select (or a tap) takes
         if (kind.equals("focus") || kind.equals("untimed")) {
-            footer = Lang.format(WatchUi.loadResource(Rez.Strings.Blocked) as String, [Status.blocked(status)]);
             dc.setColor(Colors.MUTED, Graphics.COLOR_TRANSPARENT);
+            drawLine(dc, h * 78 / 100, Lang.format(WatchUi.loadResource(Rez.Strings.Blocked) as String,
+                [Status.blocked(status)]), lineWidth);
+        } else if (Status.canResume(status)) {
+            drawAction(dc, h * 78 / 100, WatchUi.loadResource(_starting ? Rez.Strings.Resuming : Rez.Strings.BackToFocus) as String);
         } else if (Status.canStartNext(status)) {
-            footer = WatchUi.loadResource(_starting ? Rez.Strings.Starting : Rez.Strings.StartNext) as String;
-            dc.setColor(Colors.ACCENT, Graphics.COLOR_TRANSPARENT);
+            drawAction(dc, h * 78 / 100, WatchUi.loadResource(_starting ? Rez.Strings.Starting : Rez.Strings.StartNext) as String);
         }
-        if (footer != null) {
-            drawLine(dc, h * 78 / 100, footer, lineWidth);
+    }
+
+    // The action as an outlined button, and a mark on the edge beside the START button that does it
+    private function drawAction(dc as Graphics.Dc, y as Number, text as String) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var font = largestFitting(dc, text, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], w * 66 / 100);
+        var fitted = Graphics.fitTextToArea(text, font, w * 66 / 100, dc.getFontHeight(font), true);
+        var shown = fitted == null ? text : fitted;
+        var pad = w / 28;
+        var boxWidth = dc.getTextWidthInPixels(shown, font) + 2 * pad;
+        var boxHeight = dc.getFontHeight(font) + pad;
+        dc.setColor(Colors.ACCENT, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawRoundedRectangle((w - boxWidth) / 2, y - boxHeight / 2, boxWidth, boxHeight, boxHeight / 2);
+        dc.drawText(w / 2, y, font, shown, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        // START sits at about 2 o'clock on both watches (0 degrees is 3 o'clock, counter-clockwise)
+        var pen = w / 40;
+        dc.setPenWidth(pen);
+        dc.drawArc(w / 2, h / 2, w / 2 - pen / 2 - 1, Graphics.ARC_COUNTER_CLOCKWISE, 20, 40);
+        dc.setPenWidth(1);
+    }
+
+    // "Writing · Round 2 of 4": if it doesn't fit even in the smallest font, the label is shortened
+    // and the round number kept whole
+    private function drawTitle(dc as Graphics.Dc, y as Number, text as String, width as Number) as Void {
+        var smallest = Graphics.FONT_XTINY;
+        var split = text.find(" · ");
+        if (split == null || dc.getTextWidthInPixels(text, smallest) <= width) {
+            drawLine(dc, y, text, width);
+            return;
         }
+        var detail = text.substring(split, text.length()) as String;
+        var label = text.substring(0, split) as String;
+        var room = width - dc.getTextWidthInPixels(detail, smallest);
+        var shortLabel = Graphics.fitTextToArea(label, smallest, room, dc.getFontHeight(smallest), true);
+        dc.drawText(dc.getWidth() / 2, y, smallest, (shortLabel == null ? "" : shortLabel) + detail,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // One line in the largest font it fits in whole; cut with an ellipsis only in the smallest
     private function drawLine(dc as Graphics.Dc, y as Number, text as String, width as Number) as Void {
-        var fonts = [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        var font = largestFitting(dc, text, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], width);
+        drawFitted(dc, y, font, text, width, dc.getFontHeight(font));
+    }
+
+    // The first of [fonts] (largest first) that [text] fits in, else the last
+    private function largestFitting(dc as Graphics.Dc, text as String, fonts as Array<Graphics.FontType>,
+            width as Number) as Graphics.FontType {
         for (var i = 0; i < fonts.size() - 1; i++) {
             if (dc.getTextWidthInPixels(text, fonts[i]) <= width) {
-                drawFitted(dc, y, fonts[i], text, width, dc.getFontHeight(fonts[i]));
-                return;
+                return fonts[i];
             }
         }
-        var smallest = fonts[fonts.size() - 1];
-        drawFitted(dc, y, smallest, text, width, dc.getFontHeight(smallest));
+        return fonts[fonts.size() - 1];
     }
 
     // Centred at y, wrapped and cut with an ellipsis to fit width x height
@@ -125,13 +168,18 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
         _view = view;
     }
 
+    // Select (or a tap) acts on what the footer offers: end a pause, or start the next round
     function onSelect() as Boolean {
-        if (Status.canStartNext(Status.load())) {
+        var status = Status.load();
+        if (Status.canResume(status)) {
+            Phone.resume();
+        } else if (Status.canStartNext(status)) {
             Phone.startNext();
-            _view.markStarting();
-            return true;
+        } else {
+            return false;
         }
-        return false;
+        _view.markStarting();
+        return true;
     }
 
     function onTap(event as WatchUi.ClickEvent) as Boolean {

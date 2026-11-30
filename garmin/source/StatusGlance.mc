@@ -33,18 +33,24 @@ class StatusGlance extends WatchUi.GlanceView {
 
         var w = dc.getWidth();
         var h = dc.getHeight();
-        drawLine(dc, h / 4, Graphics.COLOR_WHITE, Graphics.FONT_GLANCE, top, w, h / 2);
-        drawLine(dc, h * 3 / 4, Colors.ACCENT, bottomFont, bottom, w, h / 2);
+        // The glance card is clipped by the round edge on the right, the top line most: keep clear of it
+        drawLine(dc, h / 4, Graphics.COLOR_WHITE, Graphics.FONT_GLANCE, top, w * 72 / 100);
+        drawLine(dc, h * 3 / 4, Colors.ACCENT, bottomFont, bottom, w * 85 / 100);
     }
 
-    // One line, cut with an ellipsis if it's wider than the glance
+    // One line; text that doesn't fit tries the smallest font, then is cut with an ellipsis
     private function drawLine(dc as Graphics.Dc, y as Number, color as Number, font as Graphics.FontType,
-            text as String, w as Number, h as Number) as Void {
-        var fitted = Graphics.fitTextToArea(text, font, w, h, true);
+            text as String, w as Number) as Void {
+        if (font != Graphics.FONT_GLANCE_NUMBER && dc.getTextWidthInPixels(text, font) > w) {
+            font = Graphics.FONT_XTINY;
+        }
+        // One line only: the glance has room for two, one each
+        var fitted = Graphics.fitTextToArea(text, font, w, dc.getFontHeight(font), true);
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(0, y, font, fitted == null ? text : fitted,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
+
     // "12 min", or "<1 min" in the last minute, as the phone's notification shows it
     private function minutes(seconds as Number) as String {
         if (seconds < 0) {
