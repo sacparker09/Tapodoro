@@ -133,6 +133,19 @@ fun formatCountdown(remainingMillis: Long): String {
     return String.format(java.util.Locale.US, "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
 
+/**
+ * A break's countdown: "4:59", then "−0:12" once it has run out, since an ended break waits for
+ * the next round to be started by hand.
+ */
+fun formatBreakCountdown(remainingMillis: Long): String =
+    if (remainingMillis >= 0) formatCountdown(remainingMillis)
+    else "−" + formatCountdown(-remainingMillis - 999) // whole seconds over, counting up from 0:00
+
+/** Screen-reader text for a break's countdown: "4 minutes left", then "30 seconds over". */
+fun spokenBreakCountdown(context: Context, remainingMillis: Long): String =
+    if (remainingMillis >= 0) spokenCountdown(context, remainingMillis)
+    else context.getString(R.string.spoken_over, spokenTime(context, -remainingMillis - 999))
+
 /** Screen-reader text for a countdown: "24 minutes 5 seconds left" instead of "24 colon 05". */
 fun spokenCountdown(context: Context, remainingMillis: Long): String =
     context.getString(R.string.spoken_left, spokenTime(context, remainingMillis))

@@ -47,6 +47,10 @@ class StatusGlance extends WatchUi.GlanceView {
     }
     // "12 min", or "<1 min" in the last minute, as the phone's notification shows it
     private function minutes(seconds as Number) as String {
+        if (seconds < 0) {
+            // An ended break, in minutes over: "-1 min", "-2 min"
+            return "-" + Lang.format(WatchUi.loadResource(Rez.Strings.Minutes) as String, [(59 - seconds) / 60]);
+        }
         if (seconds < 60) {
             return WatchUi.loadResource(Rez.Strings.UnderAMinute) as String;
         }

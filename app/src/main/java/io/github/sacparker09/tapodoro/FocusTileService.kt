@@ -77,14 +77,18 @@ class FocusTileService : TileService() {
                 tile.label = status.title
                 setSubtitle(
                     tile,
-                    if (status.until > 0) getString(R.string.tile_time_left, formatCountdown(left)) else getString(R.string.tile_tap_to_open)
+                    when {
+                        status.until == 0L -> getString(R.string.tile_tap_to_open)
+                        left >= 0 -> getString(R.string.tile_time_left, formatCountdown(left))
+                        else -> formatBreakCountdown(left) // an ended break: "−0:12"
+                    }
                 )
             }
         }
         tile.contentDescription = buildString {
             append(status.title)
-            // spokenCountdown already ends with "left"
-            if (status.until > 0) append(", ").append(spokenCountdown(this@FocusTileService, left))
+            // Already ends with "left" (or "over")
+            if (status.until > 0) append(", ").append(spokenBreakCountdown(this@FocusTileService, left))
         }
         tile.updateTile()
     }

@@ -9,8 +9,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 /**
- * Short alerts at the moments that matter: a round is over, a break is almost over, focus has
- * started again. The countdown notifications are ongoing, and watches don't show ongoing
+ * Short alerts at the moments that matter: a round is over, a break is almost over, the break
+ * is over (repeated until the next round starts). The countdown notifications are ongoing, and watches don't show ongoing
  * notifications, so these are separate, dismissible ones that a connected watch mirrors and
  * buzzes for. Their actions show as buttons on the watch too.
  *
@@ -24,9 +24,6 @@ object RoundAlerts {
 
     // Short and firm, so it's felt on a wrist; the phone also runs its own alarm-strength buzz
     private val VIBRATION = longArrayOf(0, 300, 200, 300)
-
-    // How long the "focus started" alert stays before clearing itself
-    private const val STARTED_TIMEOUT_MS = 5 * 60_000L
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -77,22 +74,18 @@ object RoundAlerts {
         )
     }
 
-    /** The break ran out and the next round has started on its own. */
-    fun focusStarted(context: Context) {
-        val endAt = sessionEndAt(context)
-        val title = RoundLabels.ofCurrentRound(context) ?: context.getString(R.string.status_focusing)
+    /**
+     * The break ran out and the next round waits to be started. Posted again with each reminder;
+     * cancelled first so a watch treats it as new and buzzes again.
+     */
+    fun breakOver(context: Context) {
+        clear(context)
         post(
             context,
             builder(context)
-                .setContentTitle(
-                    if (FocusCycle.isEnabled(context))
-                        context.getString(R.string.title_with_detail, title, FocusCycle.progressLabel(context))
-                    else title
-                )
-                .apply {
-                    if (endAt > 0) setContentText(context.getString(R.string.status_ends_at_time, formatClockTime(context, endAt)))
-                }
-                .setTimeoutAfter(STARTED_TIMEOUT_MS)
+                .setContentTitle(context.getString(R.string.break_over))
+                .setContentText(context.getString(R.string.notif_break_over))
+                .addAction(startNowAction(context))
         )
     }
 
@@ -114,7 +107,8 @@ object RoundAlerts {
             .setVibrate(VIBRATION)
     }
 
-    private fun startNowAction(context: Context): NotificationCompat.Action {
+    /** "Start the next round now", for this alert and the break notification. */
+    fun startNowAction(context: Context): NotificationCompat.Action {
         val intent = PendingIntent.getBroadcast(
             context, START_NOW_REQUEST_CODE,
             Intent(context, FocusRestartReceiver::class.java).setAction(FocusRestartReceiver.ACTION_START_NOW),

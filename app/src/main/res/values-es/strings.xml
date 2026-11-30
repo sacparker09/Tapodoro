@@ -139,7 +139,7 @@
     <string name="settings_focus_cycle">Ciclo de concentración</string>
     <string name="settings_focus_cycle_2">Ciclo de concentración</string>
     <string name="settings_nudge_before_a_break_ends">Avisar antes de que acabe el descanso</string>
-    <string name="settings_two_short_buzzes_a_minute">Dos vibraciones cortas un minuto antes de que empiece la siguiente ronda.</string>
+    <string name="settings_two_short_buzzes_a_minute">Dos vibraciones cortas un minuto antes de que acabe el descanso.</string>
     <string name="settings_short_break">Descanso corto</string>
     <string name="settings_long_break">Descanso largo</string>
     <string name="settings_long_break_after_every">Descanso largo cada</string>
@@ -188,7 +188,7 @@
 
     <!-- Settings -->
     <string name="settings_new_code_warning">Los códigos que hayas impreso o compartido desde este teléfono dejarán de funcionar aquí. Los teléfonos que los añadieron los seguirán aceptando hasta que los quiten.</string>
-    <string name="settings_focus_cycle_caption">Al terminar una concentración empieza solo un descanso, y después la siguiente concentración. Cada %1$d rondas, el descanso es largo.</string>
+    <string name="settings_focus_cycle_caption">Al terminar una concentración empieza solo un descanso. Cuando acaba, el teléfono y el reloj vibran cada 30 segundos hasta que empieces la siguiente ronda. Cada %1$d rondas, el descanso es largo.</string>
     <string name="settings_label_colour_description">Color de %1$s: %2$s. Cambiar</string>
     <string name="settings_labels_help">Elige una etiqueta en la pantalla principal antes de una ronda. Da nombre a la ronda en el estado y la notificación, y su tiempo se suma en la tarjeta Hoy y en Informes. Cambiarle el nombre conserva su historial.</string>
     <string name="settings_strict_mode_caption">Una sesión solo se puede detener escaneando con Tapodoro abierto. Escanear en una pantalla de bloqueo desbloquea solo esa app, por un tiempo.</string>
@@ -219,7 +219,7 @@
     <string name="status_paused">En pausa</string>
     <string name="status_focusing">Concentración</string>
     <string name="status_ready">Listo para concentrarte</string>
-    <string name="status_focus_starts_again">La concentración vuelve a las %1$s</string>
+    <string name="status_focus_starts_again">El descanso acaba a las %1$s</string>
     <string name="status_next">Siguiente: %1$s</string>
     <string name="status_left_after_pause">Quedarán %1$d min de concentración después de la pausa</string>
     <string name="status_ends_at">Termina a las %1$s · quedan %2$d min</string>
@@ -357,6 +357,7 @@
         <item quantity="other">%d segundos</item>
     </plurals>
     <string name="spoken_left">quedan %1$s</string>
+    <string name="spoken_over">%1$s de más</string>
 
     <!-- Status, notifications, tile, cover -->
     <string name="status_ends_at_time">Termina a las %1$s</string>
@@ -366,14 +367,16 @@
     <string name="notif_less_than_a_minute">Menos de 1 minuto</string>
     <string name="notif_chip_under_a_minute">&lt;1 min</string>
     <string name="notif_blocking_on">El bloqueo de apps está activado.</string>
-    <string name="notif_back_in_a_minute">Vuelves a concentrarte en 1 min.</string>
-    <string name="notif_focus_starts_again">La concentración vuelve a las %1$s.</string>
+    <string name="notif_back_in_a_minute">El descanso acaba en 1 min.</string>
+    <string name="notif_focus_starts_again">El descanso acaba a las %1$s.</string>
+    <string name="break_over">Se acabó el descanso</string>
+    <string name="notif_break_over">Empieza la siguiente ronda cuando quieras.</string>
     <string name="notif_strict_title">El modo estricto está activado</string>
     <string name="notif_strict_text">Abre Tapodoro y vuelve a escanear tu tag para detener la sesión.</string>
     <string name="channel_name">Estado de la concentración</string>
     <string name="channel_description">Cuenta atrás de la concentración, descansos y estado del bloqueo</string>
     <string name="alerts_channel_name">Avisos de ronda</string>
-    <string name="alerts_channel_description">Un aviso breve al terminar una ronda, un minuto antes de que acabe el descanso y cuando vuelve la concentración. También aparecen en los relojes conectados.</string>
+    <string name="alerts_channel_description">Un aviso breve al terminar una ronda, un minuto antes de que acabe el descanso y cada 30 segundos después, hasta que empiece la siguiente ronda. También aparecen en los relojes conectados.</string>
     <string name="tile_start_focus">Concentrarme</string>
     <string name="tile_time_left">quedan %1$s</string>
     <string name="tile_tap_to_open">Toca para abrir</string>
@@ -392,7 +395,7 @@
     <string name="end_long_break_text">Las %1$d rondas, hechas: pasta, sugo y albahaca. Tómate un descanso largo, te lo has ganado.</string>
     <string name="end_short_break_text">%1$d de %2$d en la olla. Aléjate unos minutos.</string>
     <string name="end_then_new_focus">Después empieza una nueva concentración de %1$d minutos, con las mismas tres vibraciones.</string>
-    <string name="toast_focus_starts_again">La concentración vuelve a las %1$s.</string>
+    <string name="toast_focus_starts_again">El descanso acaba a las %1$s.</string>
     <string name="toast_focus_until">Concentración hasta las %1$s.</string>
     <string name="length_picker_text">La concentración ha empezado. Elige en %1$d… o se queda en %2$d minutos.</string>
     <string name="length_keep">Dejar %1$d min</string>
@@ -475,7 +478,7 @@
     <string name="break_meal">Descanso para comer</string>
     <string name="shift_rest_title">Hora de descansar</string>
     <string name="shift_meal_title">Hora de comer</string>
-    <string name="shift_break_text">Aléjate del trabajo durante %1$d minutos. La siguiente ronda empieza cuando acabe el descanso.</string>
+    <string name="shift_break_text">Aléjate del trabajo durante %1$d minutos. Cuando acabe el descanso, empieza la siguiente ronda cuando quieras.</string>
     <!-- Work shift rules -->
     <string name="settings_work_shift">Jornada laboral</string>
     <string name="shift_rules">Normas de descanso</string>

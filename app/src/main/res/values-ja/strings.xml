@@ -139,7 +139,7 @@
     <string name="settings_focus_cycle">集中サイクル</string>
     <string name="settings_focus_cycle_2">集中サイクル</string>
     <string name="settings_nudge_before_a_break_ends">休憩の終わりをお知らせ</string>
-    <string name="settings_two_short_buzzes_a_minute">次のラウンドが始まる1分前に、短く2回振動します。</string>
+    <string name="settings_two_short_buzzes_a_minute">休憩が終わる1分前に、短く2回振動します。</string>
     <string name="settings_short_break">短い休憩</string>
     <string name="settings_long_break">長い休憩</string>
     <string name="settings_long_break_after_every">長い休憩の間隔</string>
@@ -186,7 +186,7 @@
 
     <!-- Settings -->
     <string name="settings_new_code_warning">このスマートフォンで印刷・共有したコードは、ここでは使えなくなります。コードを追加したスマートフォンでは、削除するまで引き続き使えます。</string>
-    <string name="settings_focus_cycle_caption">集中が終わると自動で休憩が始まり、続けて次の集中が始まります。%1$d ラウンドごとに長い休憩になります。</string>
+    <string name="settings_focus_cycle_caption">集中が終わると自動で休憩が始まります。休憩が終わると、次のラウンドを始めるまでスマホとウォッチが30秒ごとに振動します。%1$d ラウンドごとに長い休憩になります。</string>
     <string name="settings_label_colour_description">%1$s の色：%2$s。変更</string>
     <string name="settings_labels_help">ラウンドを始める前にメイン画面でラベルを選びます。ステータスと通知にラウンド名として表示され、集中時間が「今日」カードとレポートに集計されます。名前を変更しても履歴は残ります。</string>
     <string name="settings_strict_mode_caption">セッションは Tapodoro を開いた状態でスキャンしないと停止できません。ブロック画面でスキャンすると、そのアプリだけが一時的に解除されます。</string>
@@ -215,7 +215,7 @@
     <string name="status_paused">一時停止中</string>
     <string name="status_focusing">集中中</string>
     <string name="status_ready">集中の準備ができました</string>
-    <string name="status_focus_starts_again">%1$s に集中を再開</string>
+    <string name="status_focus_starts_again">休憩は %1$s に終了</string>
     <string name="status_next">次：%1$s</string>
     <string name="status_left_after_pause">一時停止後の残りの集中時間：%1$d 分</string>
     <string name="status_ends_at">%1$s に終了 · 残り %2$d 分</string>
@@ -339,6 +339,7 @@
         <item quantity="other">%d 秒</item>
     </plurals>
     <string name="spoken_left">残り %1$s</string>
+    <string name="spoken_over">%1$s 超過</string>
 
     <!-- Status, notifications, tile, cover -->
     <string name="status_ends_at_time">%1$s に終了</string>
@@ -348,14 +349,16 @@
     <string name="notif_less_than_a_minute">残り1分未満</string>
     <string name="notif_chip_under_a_minute">1分未満</string>
     <string name="notif_blocking_on">アプリのブロックがオンです。</string>
-    <string name="notif_back_in_a_minute">1分後に集中に戻ります。</string>
-    <string name="notif_focus_starts_again">%1$s に集中を再開します。</string>
+    <string name="notif_back_in_a_minute">休憩はあと1分で終わります。</string>
+    <string name="notif_focus_starts_again">休憩は %1$s に終わります。</string>
+    <string name="break_over">休憩終了</string>
+    <string name="notif_break_over">準備ができたら次のラウンドを始めましょう。</string>
     <string name="notif_strict_title">厳格モードがオンです</string>
     <string name="notif_strict_text">Tapodoro を開いてから、もう一度タグをスキャンするとセッションを停止します。</string>
     <string name="channel_name">集中のステータス</string>
     <string name="channel_description">集中のカウントダウン、休憩、ブロックの状態</string>
     <string name="alerts_channel_name">ラウンドの通知</string>
-    <string name="alerts_channel_description">ラウンドの終了時、休憩が終わる1分前、集中の再開時に短く通知します。接続したスマートウォッチにも表示されます。</string>
+    <string name="alerts_channel_description">ラウンドの終了時、休憩が終わる1分前、そして休憩が終わってから次のラウンドを始めるまで30秒ごとに短く通知します。接続したスマートウォッチにも表示されます。</string>
     <string name="tile_start_focus">集中を開始</string>
     <string name="tile_time_left">残り %1$s</string>
     <string name="tile_tap_to_open">タップして開く</string>
@@ -374,7 +377,7 @@
     <string name="end_long_break_text">%1$d ラウンドすべて完了：パスタ、ソース、バジルがそろいました。長い休憩をどうぞ。よく頑張りました。</string>
     <string name="end_short_break_text">%2$d ラウンド中 %1$d ラウンドが鍋に。数分間、離れて休みましょう。</string>
     <string name="end_then_new_focus">そのあと、%1$d 分の集中が同じ3回の振動とともに始まります。</string>
-    <string name="toast_focus_starts_again">%1$s に集中を再開します。</string>
+    <string name="toast_focus_starts_again">休憩は %1$s に終わります。</string>
     <string name="toast_focus_until">%1$s まで集中します。</string>
     <string name="length_picker_text">集中を開始しました。%1$d 秒以内に選んでください… 選ばなければ %2$d 分のままです。</string>
     <string name="length_keep">%1$d 分のまま</string>
@@ -453,7 +456,7 @@
     <string name="break_meal">食事休憩</string>
     <string name="shift_rest_title">小休憩の時間です</string>
     <string name="shift_meal_title">食事休憩の時間です</string>
-    <string name="shift_break_text">%1$d 分間、仕事から離れましょう。休憩が終わると次のラウンドが始まります。</string>
+    <string name="shift_break_text">%1$d 分間、仕事から離れましょう。休憩が終わったら、準備ができたときに次のラウンドを始めましょう。</string>
     <!-- Work shift rules -->
     <string name="settings_work_shift">勤務シフト</string>
     <string name="shift_rules">休憩のルール</string>

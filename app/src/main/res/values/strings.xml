@@ -139,7 +139,7 @@
     <string name="settings_focus_cycle">Focus Cycle</string>
     <string name="settings_focus_cycle_2">Focus cycle</string>
     <string name="settings_nudge_before_a_break_ends">Nudge before a break ends</string>
-    <string name="settings_two_short_buzzes_a_minute">Two short buzzes a minute before the next round starts.</string>
+    <string name="settings_two_short_buzzes_a_minute">Two short buzzes a minute before the break ends.</string>
     <string name="settings_short_break">Short break</string>
     <string name="settings_long_break">Long break</string>
     <string name="settings_long_break_after_every">Long break after every</string>
@@ -187,7 +187,7 @@
 
     <!-- Settings -->
     <string name="settings_new_code_warning">Codes you\'ve printed or shared from this phone stop working here. Phones that added them keep accepting them until they remove them.</string>
-    <string name="settings_focus_cycle_caption">When a focus ends, a break starts by itself, then the next focus. After every %1$d rounds the break is a long one.</string>
+    <string name="settings_focus_cycle_caption">When a focus ends, a break starts by itself. When the break is over, your phone and watch buzz every 30 seconds until you start the next round. After every %1$d rounds the break is a long one.</string>
     <string name="settings_label_colour_description">Colour of %1$s: %2$s. Change</string>
     <string name="settings_labels_help">Pick a label on the main screen before a round. It names the round in the status and notification, and its focus time adds up on the Today card and in Reports. Renaming keeps its history.</string>
     <string name="settings_strict_mode_caption">A session can only be stopped by scanning with Tapodoro open. Scanning on a block screen unlocks just that app, temporarily.</string>
@@ -223,7 +223,7 @@
     <string name="status_paused">Paused</string>
     <string name="status_focusing">Focusing</string>
     <string name="status_ready">Ready to focus</string>
-    <string name="status_focus_starts_again">Focus starts again at %1$s</string>
+    <string name="status_focus_starts_again">Break ends at %1$s</string>
     <string name="status_next">Next: %1$s</string>
     <string name="status_left_after_pause">%1$d min of focus left after the pause</string>
     <string name="status_ends_at">Ends at %1$s · %2$d min left</string>
@@ -355,6 +355,7 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="spoken_left">%1$s left</string>
+    <string name="spoken_over">%1$s over</string>
 
     <!-- Status, notifications, tile, cover -->
     <string name="status_ends_at_time">Ends at %1$s</string>
@@ -364,14 +365,16 @@
     <string name="notif_less_than_a_minute">Less than 1 minute</string>
     <string name="notif_chip_under_a_minute">&lt;1 min</string>
     <string name="notif_blocking_on">App blocking is on.</string>
-    <string name="notif_back_in_a_minute">Back to focus in 1 min.</string>
-    <string name="notif_focus_starts_again">Focus starts again at %1$s.</string>
+    <string name="notif_back_in_a_minute">Break ends in 1 min.</string>
+    <string name="notif_focus_starts_again">Break ends at %1$s.</string>
+    <string name="break_over">Break\'s over</string>
+    <string name="notif_break_over">Start the next round when you\'re ready.</string>
     <string name="notif_strict_title">Strict mode is on</string>
     <string name="notif_strict_text">Open Tapodoro, then scan your tag again to stop the session.</string>
     <string name="channel_name">Focus status</string>
     <string name="channel_description">Focus countdown, breaks and blocking status</string>
     <string name="alerts_channel_name">Round alerts</string>
-    <string name="alerts_channel_description">A short alert when a round ends, a minute before a break ends, and when focus starts again. Connected watches show these too.</string>
+    <string name="alerts_channel_description">A short alert when a round ends, a minute before a break ends, and every 30 seconds once it has ended until the next round starts. Connected watches show these too.</string>
     <string name="tile_start_focus">Start focus</string>
     <string name="tile_time_left">%1$s left</string>
     <string name="tile_tap_to_open">Tap to open</string>
@@ -390,7 +393,7 @@
     <string name="end_long_break_text">All %1$d rounds are in: pasta, sugo and basil. Take a long break, you\'ve earned it.</string>
     <string name="end_short_break_text">%1$d of %2$d in the pot. Step away for a few minutes.</string>
     <string name="end_then_new_focus">Then a new %1$d-minute focus starts, with the same three vibrations.</string>
-    <string name="toast_focus_starts_again">Focus starts again at %1$s.</string>
+    <string name="toast_focus_starts_again">Break ends at %1$s.</string>
     <string name="toast_focus_until">Focus until %1$s.</string>
     <string name="length_picker_text">Focus has started. Pick in %1$d… or it stays at %2$d minutes.</string>
     <string name="length_keep">Keep %1$d min</string>
@@ -472,7 +475,7 @@
     <string name="break_meal">Meal break</string>
     <string name="shift_rest_title">Time for a rest break</string>
     <string name="shift_meal_title">Time for your meal break</string>
-    <string name="shift_break_text">Step away from work for %1$d minutes. The next round starts when the break is over.</string>
+    <string name="shift_break_text">Step away from work for %1$d minutes. When the break is over, start the next round when you\'re ready.</string>
     <!-- Work shift rules -->
     <string name="settings_work_shift">Work Shift</string>
     <string name="shift_rules">Break rules</string>

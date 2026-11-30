@@ -11,8 +11,9 @@ import androidx.core.app.NotificationCompat
 
 /**
  * Break between focus sessions: after a timed session ends, a break runs (picked by the
- * user, or set by the focus cycle); when it runs out the phone vibrates and a new
- * session of the same length starts.
+ * user, or set by the focus cycle). When it runs out the next round doesn't start by itself:
+ * the phone and any watch buzz every [REMINDER_INTERVAL_MS] and the countdown runs on below
+ * zero until the user starts the next round (or ends the cycle).
  */
 object FocusRestart {
 
@@ -25,10 +26,16 @@ object FocusRestart {
     private const val START_SOON_REQUEST_CODE = 2004 // 2003 is the round alert's button
     // How long before a break ends the nudge fires
     const val NUDGE_LEAD_MS = 60_000L
+    // How often an ended break buzzes until the next round is started
+    const val REMINDER_INTERVAL_MS = 30_000L
 
-    /** Epoch millis when the next session starts, or 0 when no break is pending. */
+    /** Epoch millis when the pending break ends (or ended), or 0 when no break is pending. */
     fun restartAt(context: Context): Long =
         AppSettings.prefs(context).getLong(AppSettings.KEY_RESTART_AT, 0L)
+
+    /** The break has run out and is waiting for the next round to be started. */
+    fun isBreakOver(context: Context, now: Long = System.currentTimeMillis()): Boolean =
+        restartAt(context).let { it in 1..now }
 
     /** Whether the pending break is the long break at the end of a focus cycle. */
     fun isLongBreak(context: Context): Boolean =
@@ -108,7 +115,7 @@ object FocusRestart {
         val at = restartAt(context)
         when {
             at == 0L -> return
-            at <= System.currentTimeMillis() -> FocusRestartReceiver.startNextSession(context)
+            at <= System.currentTimeMillis() -> breakOver(context)
             else -> {
                 setAlarm(context, at)
                 setNudge(context, at)
@@ -183,6 +190,25 @@ object FocusRestart {
     }
 
     /**
+     * The break has run out, or a reminder is due: buzz the phone, alert the watch, show the
+     * countdown running below zero, and come back in [REMINDER_INTERVAL_MS] until the next
+     * round is started ([cancel] clears the alarm).
+     */
+    fun breakOver(context: Context) {
+        if (restartAt(context) == 0L) return
+        if (isSessionActive(context)) {
+            // A round started some other way: the break is done with
+            cancel(context)
+            return
+        }
+        vibrateSessionEnded(context)
+        RoundAlerts.breakOver(context)
+        showBreakNotification(context, restartAt(context))
+        SessionSurfaces.refresh(context)
+        setAlarm(context, System.currentTimeMillis() + REMINDER_INTERVAL_MS)
+    }
+
+    /**
      * Starts the next round in about a second, for a request that arrives in the background
      * (a watch button). Android won't let a background app start the round's foreground
      * service directly, but an alarm-clock alarm may.
@@ -216,17 +242,23 @@ object FocusRestart {
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val next = RoundLabels.describeNextRound(context)?.let { " " + context.getString(R.string.status_next, it) } ?: ""
+        val over = at <= System.currentTimeMillis()
         val notification = NotificationCompat.Builder(context, AppMonitoringService.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
-            .setContentTitle(breakTitle(context))
+            .setContentTitle(if (over) context.getString(R.string.break_over) else breakTitle(context))
             .setContentText(
-                if (endingSoon) context.getString(R.string.notif_back_in_a_minute) + next
-                else context.getString(R.string.notif_focus_starts_again, formatClockTime(context, at)) + next
+                when {
+                    over -> context.getString(R.string.notif_break_over) + next
+                    endingSoon -> context.getString(R.string.notif_back_in_a_minute) + next
+                    else -> context.getString(R.string.notif_focus_starts_again, formatClockTime(context, at)) + next
+                }
             )
             .setWhen(at)
             .setShowWhen(true)
+            // Counts down to the break's end, then on below zero ("−0:12") while it waits
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
+            .addAction(RoundAlerts.startNowAction(context))
             .setOnlyAlertOnce(true)
             // Ongoing so it can be promoted to a Live Update: the break countdown pill
             .setOngoing(true)
@@ -242,8 +274,9 @@ object FocusRestart {
 }
 
 /**
- * Fires when a break ends and starts the next session. A scheduled restart deliberately
- * has no cancel action: the user can only start the next round early.
+ * Fires when a break ends (and every [FocusRestart.REMINDER_INTERVAL_MS] after) to remind the
+ * user, and when they start the next round from an alert or a watch. There's deliberately no
+ * cancel action: ending the cycle takes the slow hold in the app.
  */
 class FocusRestartReceiver : BroadcastReceiver() {
 
@@ -260,16 +293,14 @@ class FocusRestartReceiver : BroadcastReceiver() {
             val minutes = AppSettings.prefs(context)
                 .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
             startTimedSession(context, minutes, continueCycle = true)
-            if (vibrate) {
-                vibrateSessionEnded(context)
-                RoundAlerts.focusStarted(context)
-            }
+            if (vibrate) vibrateSessionEnded(context)
         }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_RESTART -> startNextSession(context)
+            // The break ran out, or the next reminder: the round waits for the user
+            ACTION_RESTART -> FocusRestart.breakOver(context)
             ACTION_NUDGE -> FocusRestart.nudge(context)
             // Only while a break is pending: a stale button mustn't start a round from nothing
             ACTION_START_NOW -> if (FocusRestart.restartAt(context) > 0) startNextSession(context, vibrate = false)

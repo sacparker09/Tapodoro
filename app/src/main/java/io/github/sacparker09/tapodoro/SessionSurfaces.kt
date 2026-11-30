@@ -18,7 +18,8 @@ object SessionSurfaces {
 
     /**
      * [title] is "Study · Round 2 of 4", "Paused", "Short break", "Ready to focus"…;
-     * [until] is when the shown countdown ends (epoch millis), or 0 for none.
+     * [until] is when the shown countdown ends (epoch millis), or 0 for none. It's in the past
+     * for a break that has ended and waits for the next round: the countdown goes negative.
      */
     data class Status(val kind: Kind, val title: String, val until: Long)
 
@@ -37,7 +38,9 @@ object SessionSurfaces {
                 Status(Kind.FOCUS, title, endAt)
             }
             running -> Status(Kind.UNTIMED, context.getString(R.string.status_blocking_apps), 0)
+            // An ended break waits for the next round: "Break's over", counting on below zero
             restartAt > now -> Status(Kind.BREAK, FocusRestart.breakTitle(context), restartAt)
+            restartAt > 0 -> Status(Kind.BREAK, context.getString(R.string.break_over), restartAt)
             else -> Status(Kind.IDLE, context.getString(R.string.status_ready), 0)
         }
     }

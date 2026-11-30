@@ -345,7 +345,8 @@ fun MainScreen() {
                         )
                         // "Break m:ss" pill during an in-session break or between sessions
                         val pillEnd = if (isServiceRunning) breakEnd else restartAt
-                        if (pillEnd > now) {
+                        // An ended break keeps its pill, counting on below zero until the next round
+                        if (pillEnd > now || (!isServiceRunning && restartAt > 0)) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primary,
@@ -354,7 +355,7 @@ fun MainScreen() {
                                 Text(
                                     text = stringResource(
                                         if (isServiceRunning) R.string.main_pill_paused else R.string.main_pill_break,
-                                        formatCountdown(pillEnd - now)
+                                        formatBreakCountdown(pillEnd - now)
                                     ),
                                     style = MaterialTheme.typography.labelLarge,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -403,7 +404,7 @@ fun MainScreen() {
                                 )
                             }
                         }
-                        val onBreakBetween = !isServiceRunning && restartAt > now
+                        val onBreakBetween = !isServiceRunning && restartAt > 0
                         val cycleOn = FocusCycle.isEnabled(context)
                         // Scheduled and automation sessions are untimed and not part of a cycle
                         val inCycle = cycleOn && ((isServiceRunning && endAt > 0) || onBreakBetween)
@@ -422,6 +423,7 @@ fun MainScreen() {
                                         (if (endAt > 0) RoundLabels.ofCurrentRound(context) else null)
                                             ?: stringResource(R.string.status_focusing)
                                     )
+                                    onBreakBetween && restartAt <= now -> stringResource(R.string.break_over)
                                     onBreakBetween -> FocusRestart.breakTitle(context)
                                     else -> stringResource(R.string.status_ready)
                                 },
@@ -429,7 +431,8 @@ fun MainScreen() {
                             )
                             if (onBreakBetween) {
                                 Text(
-                                    text = stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt)) +
+                                    text = (if (restartAt <= now) stringResource(R.string.notif_break_over)
+                                        else stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt))) +
                                         (RoundLabels.describeNextRound(context)
                                             ?.let { "\n" + context.getString(R.string.status_next, it) } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
@@ -637,7 +640,7 @@ fun MainScreen() {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(if (restartAt > now) R.string.main_start_next_round_now else R.string.main_start_focus),
+                            text = stringResource(if (restartAt > 0) R.string.main_start_next_round_now else R.string.main_start_focus),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -676,7 +679,7 @@ fun MainScreen() {
 
                 // Emergency stop during a session; during a break between sessions the same
                 // slow hold is the only way to cancel the restart (no one-tap cancel)
-                val breakPending = !isServiceRunning && restartAt > now
+                val breakPending = !isServiceRunning && restartAt > 0
                 if (isServiceRunning || breakPending) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(

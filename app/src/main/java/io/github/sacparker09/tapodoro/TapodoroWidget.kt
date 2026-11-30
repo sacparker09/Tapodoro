@@ -44,8 +44,9 @@ class TapodoroWidget : AppWidgetProvider() {
 
             views.setTextViewText(R.id.widget_title, status.title)
 
-            if (status.until > now) {
-                // Chronometer counts down to `base` on the elapsed-time clock
+            if (status.until > 0) {
+                // Chronometer counts down to `base` on the elapsed-time clock, then on below zero
+                // for an ended break
                 val base = SystemClock.elapsedRealtime() + (status.until - now)
                 views.setChronometer(R.id.widget_countdown, base, null, true)
                 views.setChronometerCountDown(R.id.widget_countdown, true)

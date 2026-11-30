@@ -49,7 +49,7 @@
 ## ✨ Features
 
 **Focus**
-- **🍅 Focus cycle** — Focus for 15–60 minutes, then a short break starts on its own, then the next round. A long break after every few rounds, with a nudge a minute before each break ends.
+- **🍅 Focus cycle** — Focus for 15–60 minutes, then a short break starts on its own. When it ends, your phone (and watch) buzz every 30 seconds until you start the next round, and the countdown runs on below zero. A long break after every few rounds, with a nudge a minute before each break ends.
 - **🏷️ Round labels** — Work, Study, Homework, Chores or your own, each with a colour. Their time adds up on the Today card and in Reports.
 - **🎯 Weekly goal and streak** — Rounds this week against your goal, and how many days in a row you've focused.
 - **🧑‍💼 Work shift breaks** (optional) — Start a shift and rest and meal breaks take the place of the usual break when they're due: presets for California, Washington, Oregon, the UK, Germany and Spain, or your own rules. Reminders if you're not running rounds. A reminder, not legal advice.

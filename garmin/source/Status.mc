@@ -32,7 +32,8 @@ module Status {
         return status[Protocol.TITLE] as String;
     }
 
-    // Seconds until the round or break ends; null when it has no end
+    // Seconds until the round or break ends, negative once an ended break waits for the next
+    // round; null when it has no end
     function secondsLeft(status as Dictionary?) as Number? {
         if (status == null) {
             return null;
@@ -42,7 +43,11 @@ module Status {
             return null;
         }
         var left = (until as Number) - Time.now().value();
-        return left > 0 ? left : 0;
+        // Only a break runs on below zero; a round that's ending just shows 0:00
+        if (left < 0 && !kind(status).equals("break")) {
+            return 0;
+        }
+        return left;
     }
 
     function canStartNext(status as Dictionary?) as Boolean {
@@ -63,8 +68,11 @@ module Status {
         return status[Protocol.BLOCKED] as Number;
     }
 
-    // "12:05" or "1:02:05"
+    // "12:05" or "1:02:05", or "-0:12" past the end of a break
     function clock(seconds as Number) as String {
+        if (seconds < 0) {
+            return "-" + clock(-seconds);
+        }
         var h = seconds / 3600;
         var m = (seconds % 3600) / 60;
         var s = seconds % 60;

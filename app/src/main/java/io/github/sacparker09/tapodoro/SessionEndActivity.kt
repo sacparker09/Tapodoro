@@ -57,8 +57,8 @@ import kotlinx.coroutines.delay
 /**
  * Shown when a timed session runs out. With the focus cycle on, the break has already
  * started: this shows it and lets the user change its length or end the cycle. Otherwise
- * the user picks a break (after which a new session of the same length starts) or doesn't
- * restart. Also shows over the lock screen.
+ * the user picks a break (after which the next session of the same length waits to be started)
+ * or doesn't restart. Also shows over the lock screen.
  */
 class SessionEndActivity : ComponentActivity() {
 
@@ -206,8 +206,9 @@ private fun CycleBreakScreen(
         while (true) {
             now = System.currentTimeMillis()
             restartAt = FocusRestart.restartAt(context)
-            // The break ran out (or was ended elsewhere): the next focus has taken over
-            if (restartAt <= now) { onDone(); break }
+            // The next round started, or the cycle ended, elsewhere. A break that ran out stays
+            // here, counting on below zero until the user starts the next round.
+            if (restartAt == 0L) { onDone(); break }
             delay(1000)
         }
     }
@@ -250,21 +251,22 @@ private fun CycleBreakScreen(
         if (shift == null) Text(distractions, color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(32.dp))
         Text(
-            FocusRestart.breakTitle(context).uppercase(),
+            (if (restartAt <= now) stringResource(R.string.break_over) else FocusRestart.breakTitle(context)).uppercase(),
             color = BrandOrangeLight, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp
         )
         Text(
-            formatCountdown(restartAt - now),
+            formatBreakCountdown(restartAt - now),
             color = Color.White,
             // Fixed size so the digits stay on one line at any font scale
             fontSize = 72.dp.fixedTextSize(),
             fontWeight = FontWeight.Light,
             modifier = Modifier.semantics {
-                contentDescription = context.getString(R.string.end_break_spoken, spokenCountdown(context, restartAt - now))
+                contentDescription = context.getString(R.string.end_break_spoken, spokenBreakCountdown(context, restartAt - now))
             }
         )
         Text(
-            stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt)),
+            if (restartAt <= now) stringResource(R.string.notif_break_over)
+            else stringResource(R.string.status_focus_starts_again, formatClockTime(context, restartAt)),
             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center
         )
         Text(
