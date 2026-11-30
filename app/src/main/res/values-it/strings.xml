@@ -372,6 +372,8 @@
     <string name="notif_strict_text">Apri Tapodoro, poi scansiona di nuovo il tag per fermare la sessione.</string>
     <string name="channel_name">Stato della concentrazione</string>
     <string name="channel_description">Conto alla rovescia, pause e stato del blocco</string>
+    <string name="alerts_channel_name">Avvisi dei round</string>
+    <string name="alerts_channel_description">Un breve avviso quando finisce un round, un minuto prima della fine della pausa e quando riprende la concentrazione. Compaiono anche sugli orologi collegati.</string>
     <string name="tile_start_focus">Concentrati</string>
     <string name="tile_time_left">mancano %1$s</string>
     <string name="tile_tap_to_open">Tocca per aprire</string>

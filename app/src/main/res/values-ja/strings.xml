@@ -354,6 +354,8 @@
     <string name="notif_strict_text">Tapodoro を開いてから、もう一度タグをスキャンするとセッションを停止します。</string>
     <string name="channel_name">集中のステータス</string>
     <string name="channel_description">集中のカウントダウン、休憩、ブロックの状態</string>
+    <string name="alerts_channel_name">ラウンドの通知</string>
+    <string name="alerts_channel_description">ラウンドの終了時、休憩が終わる1分前、集中の再開時に短く通知します。接続したスマートウォッチにも表示されます。</string>
     <string name="tile_start_focus">集中を開始</string>
     <string name="tile_time_left">残り %1$s</string>
     <string name="tile_tap_to_open">タップして開く</string>

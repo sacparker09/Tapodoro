@@ -370,6 +370,8 @@
     <string name="notif_strict_text">Open Tapodoro, then scan your tag again to stop the session.</string>
     <string name="channel_name">Focus status</string>
     <string name="channel_description">Focus countdown, breaks and blocking status</string>
+    <string name="alerts_channel_name">Round alerts</string>
+    <string name="alerts_channel_description">A short alert when a round ends, a minute before a break ends, and when focus starts again. Connected watches show these too.</string>
     <string name="tile_start_focus">Start focus</string>
     <string name="tile_time_left">%1$s left</string>
     <string name="tile_tap_to_open">Tap to open</string>

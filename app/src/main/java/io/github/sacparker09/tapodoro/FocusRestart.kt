@@ -22,6 +22,7 @@ object FocusRestart {
     private const val REQUEST_CODE = 2001
     private const val NOTIFICATION_ID = 4
     private const val NUDGE_REQUEST_CODE = 2002
+    private const val START_SOON_REQUEST_CODE = 2004 // 2003 is the round alert's button
     // How long before a break ends the nudge fires
     const val NUDGE_LEAD_MS = 60_000L
 
@@ -126,6 +127,8 @@ object FocusRestart {
         alarmManager(context).cancel(alarmIntent(context))
         alarmManager(context).cancel(nudgeIntent(context))
         notificationManager(context).cancel(NOTIFICATION_ID)
+        // A "round over" or "break almost over" alert no longer applies
+        RoundAlerts.clear(context)
     }
 
     /** Stops the cycle: no next focus, and the round count starts over next time. */
@@ -176,9 +179,24 @@ object FocusRestart {
         if (at <= System.currentTimeMillis() || !isNudgeEnabled(context)) return
         vibrateBreakEnding(context)
         showBreakNotification(context, at, endingSoon = true)
+        RoundAlerts.breakEnding(context)
     }
 
-    private fun setAlarm(context: Context, at: Long) {
+    /**
+     * Starts the next round in about a second, for a request that arrives in the background
+     * (a watch button). Android won't let a background app start the round's foreground
+     * service directly, but an alarm-clock alarm may.
+     */
+    fun startNextRoundSoon(context: Context) {
+        val intent = PendingIntent.getBroadcast(
+            context, START_SOON_REQUEST_CODE,
+            Intent(context, FocusRestartReceiver::class.java).setAction(FocusRestartReceiver.ACTION_START_NOW),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        setAlarm(context, System.currentTimeMillis() + 1_000, intent)
+    }
+
+    private fun setAlarm(context: Context, at: Long, operation: PendingIntent = alarmIntent(context)) {
         val am = alarmManager(context)
         try {
             // Same as scheduled blocking: exact even in Doze, and lets the receiver start
@@ -186,10 +204,10 @@ object FocusRestart {
             val show = PendingIntent.getActivity(
                 context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
             )
-            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), alarmIntent(context))
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), operation)
         } catch (e: SecurityException) {
             Log.w(TAG, "Exact alarm not permitted, falling back to inexact.", e)
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarmIntent(context))
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
         }
     }
 
@@ -232,6 +250,8 @@ class FocusRestartReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_RESTART = "io.github.sacparker09.tapodoro.FOCUS_RESTART"
         const val ACTION_NUDGE = "io.github.sacparker09.tapodoro.BREAK_NUDGE"
+        // "Start the next round now" on a round alert, from the phone or a watch
+        const val ACTION_START_NOW = "io.github.sacparker09.tapodoro.START_NEXT_ROUND_NOW"
 
         /** Starts the next round; [vibrate] is false when the user starts it early by hand. */
         fun startNextSession(context: Context, vibrate: Boolean = true) {
@@ -240,7 +260,10 @@ class FocusRestartReceiver : BroadcastReceiver() {
             val minutes = AppSettings.prefs(context)
                 .getInt(AppSettings.KEY_LAST_SESSION_MINUTES, AppSettings.DEFAULT_SESSION_MINUTES)
             startTimedSession(context, minutes, continueCycle = true)
-            if (vibrate) vibrateSessionEnded(context)
+            if (vibrate) {
+                vibrateSessionEnded(context)
+                RoundAlerts.focusStarted(context)
+            }
         }
     }
 
@@ -248,6 +271,8 @@ class FocusRestartReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_RESTART -> startNextSession(context)
             ACTION_NUDGE -> FocusRestart.nudge(context)
+            // Only while a break is pending: a stale button mustn't start a round from nothing
+            ACTION_START_NOW -> if (FocusRestart.restartAt(context) > 0) startNextSession(context, vibrate = false)
         }
     }
 }

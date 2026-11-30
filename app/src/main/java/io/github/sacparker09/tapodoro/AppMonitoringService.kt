@@ -160,9 +160,9 @@ class AppMonitoringService : Service() {
                         FocusCycle.completeOne(localContext)
                         // The cycle's break, or a work-shift rest or meal when one is due
                         FocusRestart.scheduleAfterRound(localContext)
-                    } else {
-                        showSessionEndedNotification()
                     }
+                    // Dismissible, so it also reaches a connected watch
+                    RoundAlerts.roundOver(localContext)
                     vibrateSessionEnded(localContext)
                     // Show the break (focus cycle), or ask whether to take one and lock again
                     try {
@@ -288,24 +288,6 @@ class AppMonitoringService : Service() {
             builder.setContentText(getString(R.string.notif_blocking_on))
         }
         return builder.build()
-    }
-
-    private fun showSessionEndedNotification() {
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.end_focus_over))
-            .setContentText(getString(R.string.end_apps_available))
-            .setSmallIcon(R.drawable.ic_stat_tapodoro)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-            .build()
-        try {
-            notificationManager().notify(SESSION_ENDED_NOTIFICATION_ID, notification)
-        } catch (e: SecurityException) {
-            // POST_NOTIFICATIONS not granted
-        }
     }
 
     private fun isTemporarilyUnlocked(packageName: String): Boolean {
