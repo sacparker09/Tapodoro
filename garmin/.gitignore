@@ -1,0 +1,5 @@
+# Build output
+bin/
+# Developer signing keys: never commit
+*.der
+*.pem

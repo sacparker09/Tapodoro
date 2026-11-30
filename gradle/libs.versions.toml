@@ -16,6 +16,7 @@ coilCompose = "2.7.0"
 room = "2.8.1"
 zxingCore = "3.5.3"
 zxingAndroidEmbedded = "4.3.0"
+connectiq = "2.4.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -43,6 +44,8 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
+# Garmin watch messaging (Garmin SDK License; not open source)
+garmin-connectiq = { group = "com.garmin.connectiq", name = "ciq-companion-app-sdk", version.ref = "connectiq" }
 
 
 [plugins]

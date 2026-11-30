@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- Tapodoro for Garmin watches. The id must match GarminLink.WATCH_APP_ID in the phone app. -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="d31d6e75-6830-428f-98d9-c2432f9966d2" type="watch-app" name="@Strings.AppName"
+        entry="TapodoroApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0">
+        <iq:products>
+            <iq:product id="venu3"/>
+            <iq:product id="fr70"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Communications"/>
+            <iq:uses-permission id="Background"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+            <iq:language>spa</iq:language>
+            <iq:language>ita</iq:language>
+            <iq:language>jpn</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

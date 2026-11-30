@@ -23,6 +23,8 @@ object DistractionLog {
             putString(KEY_ROUND, encode(counts))
             putInt(AppSettings.KEY_BLOCKED_ATTEMPTS, counts.values.sum())
         }
+        // The watch shows the round's blocked count
+        GarminLink.push(context)
     }
 
     /** A new round starts with a clean log. */

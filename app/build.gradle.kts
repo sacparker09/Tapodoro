@@ -90,5 +90,6 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.zxing.core)
     implementation(libs.zxing.android.embedded)
+    implementation(libs.garmin.connectiq) { artifact { type = "aar" } }
 }
 

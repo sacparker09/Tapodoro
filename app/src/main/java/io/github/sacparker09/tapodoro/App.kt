@@ -17,6 +17,7 @@ class App : Application() {
         createNotificationChannel()
         RoundAlerts.createChannel(this)
         trackForegroundForStrictMode()
+        GarminLink.start(this)
     }
 
     // Strict mode allows stopping a session only while the user is inside Tapodoro.

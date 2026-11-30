@@ -53,6 +53,9 @@ object SessionSurfaces {
         // Do Not Disturb follows the same changes: on for rounds, off for breaks and the end
         runCatching { FocusDnd.sync(app) }
             .onFailure { Log.w("SessionSurfaces", "Do Not Disturb sync failed", it) }
+        // And a Garmin watch running the Tapodoro watch app
+        runCatching { GarminLink.push(app) }
+            .onFailure { Log.w("SessionSurfaces", "Garmin update failed", it) }
     }
 
     /** Starts a round the same way the home-screen shortcut does (with the length picker). */

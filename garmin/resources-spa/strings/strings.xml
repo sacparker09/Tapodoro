@@ -1,0 +1,12 @@
+<strings>
+    <string id="Ready" scope="glance">Listo para concentrarte</string>
+    <string id="NoPhone">Abre Tapodoro en el teléfono</string>
+    <string id="Blocked">Bloqueadas: $1$</string>
+    <string id="StartNext">Empezar la siguiente ronda</string>
+    <string id="Starting">Empezando…</string>
+    <string id="Untimed" scope="glance">Hasta que la detengas</string>
+    <string id="AppName" scope="glance">Tapodoro</string>
+    <string id="Minutes" scope="glance">$1$ min</string>
+    <string id="UnderAMinute" scope="glance">&lt;1 min</string>
+    <string id="GlanceNoPhone" scope="glance">Ábrela en el teléfono</string>
+</strings>
