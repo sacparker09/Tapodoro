@@ -53,7 +53,6 @@
     <string name="main_focus_stopped">Concentración detenida.</string>
     <string name="main_this_qr_code_isn_t">Este código QR no está añadido en este teléfono. No se pueden añadir códigos durante una sesión.</string>
     <string name="main_code_added_focus_started">Código añadido. Concentración iniciada.</string>
-    <string name="nfc_handler_focus_started">Concentración iniciada.</string>
     <string name="nfc_handler_strict_mode_open_tapodoro_then">Modo estricto: abre Tapodoro y vuelve a escanear para detenerla.</string>
     <string name="nfc_read_use_these_settings_on_this">Usar estos ajustes en este teléfono</string>
     <string name="nfc_read_hold_another_tag_to_read">Acerca otro tag para leerlo.</string>
@@ -98,7 +97,7 @@
     <string name="session_end_start_the_next_round_now">Empezar ya la siguiente ronda</string>
     <string name="session_end_change_break_length">Cambiar la duración del descanso</string>
     <string name="session_end_counts_from_now">Cuenta desde ahora.</string>
-    <string name="session_end_end_the_cycle">Terminar el ciclo</string>
+    <string name="session_end_how_to_end_cycle">Para terminar el ciclo, escanea tu etiqueta NFC o código QR, o mantén pulsado el botón en Tapodoro.</string>
     <string name="session_end_focus_time_is_over">Se acabó el tiempo de concentración</string>
     <string name="session_end_your_blocked_apps_are_available">Tus apps bloqueadas vuelven a estar disponibles.</string>
     <string name="session_end_take_a_break_then_focus">Descansa y vuelve a concentrarte</string>
@@ -140,7 +139,7 @@
     <string name="settings_focus_cycle">Ciclo de concentración</string>
     <string name="settings_focus_cycle_2">Ciclo de concentración</string>
     <string name="settings_nudge_before_a_break_ends">Avisar antes de que acabe el descanso</string>
-    <string name="settings_two_short_buzzes_a_minute">Dos vibraciones cortas un minuto antes de que acabe el descanso.</string>
+    <string name="settings_two_short_buzzes_a_minute">Un aviso un minuto antes de que acabe el descanso.</string>
     <string name="settings_short_break">Descanso corto</string>
     <string name="settings_long_break">Descanso largo</string>
     <string name="settings_long_break_after_every">Descanso largo cada</string>
@@ -378,6 +377,32 @@
     <string name="channel_description">Cuenta atrás de la concentración, descansos y estado del bloqueo</string>
     <string name="alerts_channel_name">Avisos de ronda</string>
     <string name="alerts_channel_description">Un aviso breve al terminar una ronda, un minuto antes de que acabe el descanso y cada 30 segundos después, hasta que empiece la siguiente ronda. También aparecen en los relojes conectados.</string>
+    <string name="alerts_quiet_channel_name">Avisos de ronda (sin vibración)</string>
+    <string name="alerts_quiet_channel_description">Los mismos avisos, cuando eliges solo sonido o silencio en los ajustes de Tapodoro.</string>
+    <string name="settings_alerts_section">Sonido y vibración de los avisos</string>
+    <string name="settings_alerts_intro">Cómo te avisa el teléfono al terminar una ronda, un minuto antes de que acabe un descanso y cuando el descanso termina.</string>
+    <string name="settings_alerts_separate">Ajustes distintos para cada aviso</string>
+    <string name="settings_alerts_separate_caption">Ronda terminada, descanso casi terminado y descanso terminado tienen cada uno los suyos.</string>
+    <string name="alert_round_over">Ronda terminada</string>
+    <string name="alert_break_ending">Descanso casi terminado</string>
+    <string name="alert_break_over">Descanso terminado</string>
+    <string name="alert_style_title">Avisar con</string>
+    <string name="alert_style_vibrate">Vibración</string>
+    <string name="alert_style_sound">Sonido</string>
+    <string name="alert_style_both">Ambos</string>
+    <string name="alert_style_silent">Silencio</string>
+    <string name="alert_tone">Tono</string>
+    <string name="alert_tone_default">Predeterminado (%1$s)</string>
+    <string name="alert_tone_default_plain">Predeterminado</string>
+    <string name="alert_volume">Volumen</string>
+    <string name="alert_volume_percent">%1$d %%</string>
+    <string name="alert_volume_caption">Una parte del volumen de alarma del teléfono, así se oye también con el timbre en silencio.</string>
+    <string name="alert_vibration">Vibración</string>
+    <string name="alert_buzz_gentle">Suave</string>
+    <string name="alert_buzz_firm">Firme</string>
+    <string name="alert_buzz_long">Larga</string>
+    <string name="alert_test">Probar</string>
+    <string name="alert_silent_caption">Solo aparece la notificación, en el teléfono y en un reloj conectado.</string>
     <string name="tile_start_focus">Concentrarme</string>
     <string name="tile_time_left">quedan %1$s</string>
     <string name="tile_tap_to_open">Toca para abrir</string>
@@ -401,8 +426,13 @@
     <string name="end_then_new_focus">Después empieza una nueva concentración de %1$d minutos, con las mismas tres vibraciones.</string>
     <string name="toast_focus_starts_again">El descanso acaba a las %1$s.</string>
     <string name="toast_focus_until">Concentración hasta las %1$s.</string>
-    <string name="length_picker_text">La concentración ha empezado. Elige en %1$d… o se queda en %2$d minutos.</string>
-    <string name="length_keep">Dejar %1$d min</string>
+    <string name="length_about_to_start_title">La concentración está a punto de empezar</string>
+    <string name="length_about_to_start">Una concentración de %1$d minutos está a punto de empezar.</string>
+    <string name="length_starts_in">Empieza en %1$d…</string>
+    <string name="length_change">Cambiar duración</string>
+    <string name="length_start_now">Empezar ya</string>
+    <string name="toast_cycle_ended">Ciclo terminado.</string>
+    <string name="nfc_handler_strict_open_to_end_cycle">Modo estricto: abre Tapodoro y vuelve a escanear para terminar el ciclo.</string>
     <string name="plate_description">¡Descanso servido! Un plato de pasta con sugo</string>
 
     <!-- Block screen -->

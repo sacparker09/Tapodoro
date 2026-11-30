@@ -187,6 +187,10 @@ fun MainScreen() {
                 Toast.makeText(context, R.string.main_focus_stopped, Toast.LENGTH_SHORT).show()
                 isServiceRunning = false
             }
+            QrCodes.ScanResult.CycleEnded -> {
+                Toast.makeText(context, R.string.toast_cycle_ended, Toast.LENGTH_SHORT).show()
+                restartAt = 0L
+            }
             is QrCodes.ScanResult.Started -> {
                 val minutes = outcome.code.settings.focusMinutes ?: sessionMinutes
                 Toast.makeText(context, context.getString(R.string.main_focus_started_minutes, minutes), Toast.LENGTH_SHORT).show()

@@ -158,7 +158,8 @@ class AppMonitoringService : Service() {
                     }
                     // Dismissible, so it also reaches a connected watch
                     RoundAlerts.roundOver(localContext)
-                    vibrateSessionEnded(localContext)
+                    // Vibrate, tone, both or neither (Settings → Alert sound and vibration)
+                    Alerts.fire(localContext, Alerts.Kind.ROUND_OVER)
                     // Show the break (focus cycle), or ask whether to take one and lock again
                     try {
                         startActivity(

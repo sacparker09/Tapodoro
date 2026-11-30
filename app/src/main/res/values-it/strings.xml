@@ -53,7 +53,6 @@
     <string name="main_focus_stopped">Concentrazione interrotta.</string>
     <string name="main_this_qr_code_isn_t">Questo codice QR non è stato aggiunto a questo telefono. Non si possono aggiungere codici durante una sessione.</string>
     <string name="main_code_added_focus_started">Codice aggiunto. Concentrazione iniziata.</string>
-    <string name="nfc_handler_focus_started">Concentrazione iniziata.</string>
     <string name="nfc_handler_strict_mode_open_tapodoro_then">Modalità rigida: apri Tapodoro, poi scansiona di nuovo per fermarla.</string>
     <string name="nfc_read_use_these_settings_on_this">Usa queste impostazioni su questo telefono</string>
     <string name="nfc_read_hold_another_tag_to_read">Avvicina un altro tag per leggerlo.</string>
@@ -98,7 +97,7 @@
     <string name="session_end_start_the_next_round_now">Inizia subito il prossimo round</string>
     <string name="session_end_change_break_length">Cambia la durata della pausa</string>
     <string name="session_end_counts_from_now">Conta da adesso.</string>
-    <string name="session_end_end_the_cycle">Termina il ciclo</string>
+    <string name="session_end_how_to_end_cycle">Per terminare il ciclo, scansiona il tag NFC o il codice QR, oppure tieni premuto il pulsante in Tapodoro.</string>
     <string name="session_end_focus_time_is_over">Il tempo di concentrazione è finito</string>
     <string name="session_end_your_blocked_apps_are_available">Le app bloccate sono di nuovo disponibili.</string>
     <string name="session_end_take_a_break_then_focus">Fai una pausa, poi concentrati di nuovo</string>
@@ -140,7 +139,7 @@
     <string name="settings_focus_cycle">Ciclo di concentrazione</string>
     <string name="settings_focus_cycle_2">Ciclo di concentrazione</string>
     <string name="settings_nudge_before_a_break_ends">Avvisa prima della fine della pausa</string>
-    <string name="settings_two_short_buzzes_a_minute">Due brevi vibrazioni un minuto prima della fine della pausa.</string>
+    <string name="settings_two_short_buzzes_a_minute">Un avviso un minuto prima della fine della pausa.</string>
     <string name="settings_short_break">Pausa breve</string>
     <string name="settings_long_break">Pausa lunga</string>
     <string name="settings_long_break_after_every">Pausa lunga ogni</string>
@@ -378,6 +377,32 @@
     <string name="channel_description">Conto alla rovescia, pause e stato del blocco</string>
     <string name="alerts_channel_name">Avvisi dei round</string>
     <string name="alerts_channel_description">Un breve avviso quando finisce un round, un minuto prima della fine della pausa e ogni 30 secondi dopo, finché non inizia il prossimo round. Compaiono anche sugli orologi collegati.</string>
+    <string name="alerts_quiet_channel_name">Avvisi dei round (senza vibrazione)</string>
+    <string name="alerts_quiet_channel_description">Gli stessi avvisi, usati quando scegli solo suono o silenzioso nelle impostazioni di Tapodoro.</string>
+    <string name="settings_alerts_section">Suono e vibrazione degli avvisi</string>
+    <string name="settings_alerts_intro">Come ti avvisa il telefono quando finisce un round, un minuto prima della fine di una pausa e quando la pausa è finita.</string>
+    <string name="settings_alerts_separate">Impostazioni separate per ogni avviso</string>
+    <string name="settings_alerts_separate_caption">Round finito, pausa quasi finita e pausa finita hanno ciascuno le proprie.</string>
+    <string name="alert_round_over">Round finito</string>
+    <string name="alert_break_ending">Pausa quasi finita</string>
+    <string name="alert_break_over">Pausa finita</string>
+    <string name="alert_style_title">Avvisa con</string>
+    <string name="alert_style_vibrate">Vibrazione</string>
+    <string name="alert_style_sound">Suono</string>
+    <string name="alert_style_both">Entrambi</string>
+    <string name="alert_style_silent">Silenzioso</string>
+    <string name="alert_tone">Suoneria</string>
+    <string name="alert_tone_default">Predefinita (%1$s)</string>
+    <string name="alert_tone_default_plain">Predefinita</string>
+    <string name="alert_volume">Volume</string>
+    <string name="alert_volume_percent">%1$d%%</string>
+    <string name="alert_volume_caption">Una parte del volume della sveglia del telefono, così si sente anche con la suoneria in silenzioso.</string>
+    <string name="alert_vibration">Vibrazione</string>
+    <string name="alert_buzz_gentle">Leggera</string>
+    <string name="alert_buzz_firm">Decisa</string>
+    <string name="alert_buzz_long">Lunga</string>
+    <string name="alert_test">Prova</string>
+    <string name="alert_silent_caption">Compare solo la notifica, sul telefono e su un orologio collegato.</string>
     <string name="tile_start_focus">Concentrati</string>
     <string name="tile_time_left">mancano %1$s</string>
     <string name="tile_tap_to_open">Tocca per aprire</string>
@@ -401,8 +426,13 @@
     <string name="end_then_new_focus">Poi inizia una nuova concentrazione di %1$d minuti, con le stesse tre vibrazioni.</string>
     <string name="toast_focus_starts_again">La pausa finisce alle %1$s.</string>
     <string name="toast_focus_until">Concentrazione fino alle %1$s.</string>
-    <string name="length_picker_text">La concentrazione è iniziata. Scegli entro %1$d… o resta a %2$d minuti.</string>
-    <string name="length_keep">Tieni %1$d min</string>
+    <string name="length_about_to_start_title">La concentrazione sta per iniziare</string>
+    <string name="length_about_to_start">Una concentrazione di %1$d minuti sta per iniziare.</string>
+    <string name="length_starts_in">Inizia tra %1$d…</string>
+    <string name="length_change">Cambia durata</string>
+    <string name="length_start_now">Inizia ora</string>
+    <string name="toast_cycle_ended">Ciclo terminato.</string>
+    <string name="nfc_handler_strict_open_to_end_cycle">Modalità rigida: apri Tapodoro, poi scansiona di nuovo per terminare il ciclo.</string>
     <string name="plate_description">La pausa è servita: un piatto di pasta al sugo</string>
 
     <!-- Block screen -->

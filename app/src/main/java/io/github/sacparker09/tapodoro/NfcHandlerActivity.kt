@@ -44,6 +44,18 @@ class NfcHandlerActivity : ComponentActivity() {
     }
 
     private fun handleValidTag(tag: TagSettings) {
+        // During a break between rounds the tag (like the QR code or the slow hold) is the way
+        // to end the cycle; the break screen has no one-tap end
+        if (!isSessionActive(this) && FocusRestart.restartAt(this) > 0) {
+            val strict = AppSettings.prefs(this).getBoolean(AppSettings.KEY_STRICT_MODE, false)
+            if (!strict || AppForeground.isMainVisible()) {
+                FocusRestart.endCycle(this)
+                Toast.makeText(this, R.string.toast_cycle_ended, Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, R.string.nfc_handler_strict_open_to_end_cycle, Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         // A session the OS killed mid-way still counts as active, so the scan stops it
         // instead of starting a new one (which also reset breaks and attempt counts)
         if (!isSessionActive(this)) {
@@ -52,7 +64,7 @@ class NfcHandlerActivity : ComponentActivity() {
                 // The tag chose the length, so there's nothing to pick
                 Toast.makeText(this, getString(R.string.main_focus_started_minutes, tag.focusMinutes), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, R.string.nfc_handler_focus_started, Toast.LENGTH_SHORT).show()
+                // "A 25-minute focus is about to start", with a link to change the length
                 startActivity(Intent(this, SessionLengthActivity::class.java))
             }
             return

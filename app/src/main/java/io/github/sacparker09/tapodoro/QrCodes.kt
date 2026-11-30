@@ -81,6 +81,8 @@ object QrCodes {
         /** A round started; [lengthFromCode] when the code chose its length. */
         data class Started(val code: HouseholdCode, val lengthFromCode: Boolean) : ScanResult
         data object Stopped : ScanResult
+        /** Scanned during a break between rounds: the cycle ended. */
+        data object CycleEnded : ScanResult
         /** A Tapodoro code this phone hasn't added; it can be added outside a session. */
         data class NotAdded(val code: HouseholdCode, val sessionActive: Boolean) : ScanResult
         data object OldSharedCode : ScanResult
@@ -101,6 +103,11 @@ object QrCodes {
         if (active) {
             stopMonitoringSession(context)
             return ScanResult.Stopped
+        }
+        // During a break the code ends the cycle (the break screen has no one-tap end)
+        if (FocusRestart.restartAt(context) > 0) {
+            FocusRestart.endCycle(context)
+            return ScanResult.CycleEnded
         }
         val fromCode = NfcTags.startRound(context, code.settings, fallbackMinutes)
         return ScanResult.Started(code, fromCode)

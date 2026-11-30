@@ -611,6 +611,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        // Only changes how alerts sound, never loosens blocking, so it stays editable
+        SettingsSection(title = stringResource(R.string.settings_alerts_section)) {
+            AlertSettings()
+        }
+
         // Rests and main breaks for a working day, set to match the user's job
         SettingsSection(title = stringResource(R.string.settings_work_shift)) {
             SettingsSwitchRow(
@@ -1029,6 +1034,207 @@ private fun SettingsChipRow(
                 label = { Text(label(option)) }
             )
         }
+    }
+}
+
+/**
+ * Vibrate, sound, both or silent, with the tone, its volume and the vibration: one setting for
+ * all alerts, or (switched on) one each for round over, break almost over and break over.
+ */
+@Composable
+private fun ColumnScope.AlertSettings() {
+    val context = LocalContext.current
+    var separate by remember { mutableStateOf(Alerts.isSeparate(context)) }
+    // Bumped after each change so the editors re-read what's saved
+    var version by remember { mutableIntStateOf(0) }
+    // Which alert the tone picker is open for (null = all alerts)
+    var pickingFor by remember { mutableStateOf<Alerts.Kind?>(null) }
+    val tonePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != android.app.Activity.RESULT_OK) return@rememberLauncherForActivityResult
+        @Suppress("DEPRECATION")
+        val picked = result.data?.getParcelableExtra<android.net.Uri>(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        // The default is stored as "no choice", so it follows the phone's default
+        Alerts.setTone(context, pickingFor, picked?.takeIf { it != Alerts.defaultTone() })
+        version++
+    }
+    fun pickTone(kind: Alerts.Kind?, current: android.net.Uri?) {
+        pickingFor = kind
+        val intent = Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+            .putExtra(
+                android.media.RingtoneManager.EXTRA_RINGTONE_TYPE,
+                android.media.RingtoneManager.TYPE_NOTIFICATION or android.media.RingtoneManager.TYPE_ALARM
+            )
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Alerts.defaultTone())
+            // "Silent" is its own choice above, not a tone
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, current ?: Alerts.defaultTone())
+        runCatching { tonePicker.launch(intent) }
+    }
+
+    Text(
+        text = stringResource(R.string.settings_alerts_intro),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    SettingsSwitchRow(
+        label = stringResource(R.string.settings_alerts_separate),
+        caption = stringResource(R.string.settings_alerts_separate_caption),
+        checked = separate,
+        enabled = true,
+        onCheckedChange = {
+            separate = it
+            Alerts.setSeparate(context, it)
+            version++
+        }
+    )
+    if (!separate) {
+        AlertEditor(kind = null, version = version, onPickTone = ::pickTone) { version++ }
+    } else {
+        Alerts.Kind.entries.forEach { kind ->
+            HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+            Text(
+                text = stringResource(
+                    when (kind) {
+                        Alerts.Kind.ROUND_OVER -> R.string.alert_round_over
+                        Alerts.Kind.BREAK_ENDING -> R.string.alert_break_ending
+                        Alerts.Kind.BREAK_OVER -> R.string.alert_break_over
+                    }
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 8.dp).semantics { heading() }
+            )
+            AlertEditor(kind = kind, version = version, onPickTone = ::pickTone) { version++ }
+        }
+    }
+}
+
+/** One alert's (or all alerts') style, tone, volume and vibration, with a Test button. */
+@Composable
+private fun AlertEditor(
+    kind: Alerts.Kind?,
+    version: Int,
+    onPickTone: (Alerts.Kind?, android.net.Uri?) -> Unit,
+    onChanged: () -> Unit
+) {
+    val context = LocalContext.current
+    val setting = remember(version, kind) { Alerts.setting(context, kind) }
+
+    Text(
+        text = stringResource(R.string.alert_style_title),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp)
+    )
+    ChipScrollRow(bleed = 16.dp) {
+        Alerts.Style.entries.forEach { style ->
+            TapodoroChip(
+                selected = setting.style == style,
+                onClick = { Alerts.setStyle(context, kind, style); onChanged() },
+                label = {
+                    Text(stringResource(when (style) {
+                        Alerts.Style.VIBRATE -> R.string.alert_style_vibrate
+                        Alerts.Style.SOUND -> R.string.alert_style_sound
+                        Alerts.Style.BOTH -> R.string.alert_style_both
+                        Alerts.Style.SILENT -> R.string.alert_style_silent
+                    }))
+                }
+            )
+        }
+    }
+
+    if (setting.style.sounds) {
+        val toneName = remember(setting.tone) { Alerts.toneName(context, setting.tone) }
+        val shownTone = when {
+            setting.tone != null && toneName != null -> toneName
+            toneName != null -> stringResource(R.string.alert_tone_default, toneName)
+            else -> stringResource(R.string.alert_tone_default_plain)
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onPickTone(kind, setting.tone) }
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.alert_tone),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            Text(text = shownTone, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+        }
+        var volume by remember(version, kind) { mutableFloatStateOf(setting.volume) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.alert_volume),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = stringResource(R.string.alert_volume_percent, (volume * 100).roundToInt()),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        val volumeLabel = stringResource(R.string.alert_volume)
+        Slider(
+            value = volume,
+            onValueChange = { volume = it },
+            // Saved when the finger lifts, not on every step of the drag
+            onValueChangeFinished = { Alerts.setVolume(context, kind, volume); onChanged() },
+            steps = 9,
+            modifier = Modifier.semantics { contentDescription = volumeLabel }
+        )
+        Text(
+            text = stringResource(R.string.alert_volume_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    if (setting.style.vibrates) {
+        Text(
+            text = stringResource(R.string.alert_vibration),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        ChipScrollRow(bleed = 16.dp) {
+            Alerts.Buzz.entries.forEach { buzz ->
+                TapodoroChip(
+                    selected = setting.buzz == buzz,
+                    onClick = {
+                        Alerts.setBuzz(context, kind, buzz)
+                        // Felt straight away, so the choice can be judged
+                        vibratePattern(context, buzz.pattern)
+                        onChanged()
+                    },
+                    label = {
+                        Text(stringResource(when (buzz) {
+                            Alerts.Buzz.GENTLE -> R.string.alert_buzz_gentle
+                            Alerts.Buzz.FIRM -> R.string.alert_buzz_firm
+                            Alerts.Buzz.LONG -> R.string.alert_buzz_long
+                        }))
+                    }
+                )
+            }
+        }
+    }
+
+    if (setting.style != Alerts.Style.SILENT) {
+        OutlinedButton(
+            onClick = { Alerts.play(context, Alerts.setting(context, kind)) },
+            modifier = Modifier.padding(top = 4.dp)
+        ) {
+            Text(stringResource(R.string.alert_test))
+        }
+    } else {
+        Text(
+            text = stringResource(R.string.alert_silent_caption),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

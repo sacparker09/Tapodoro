@@ -56,7 +56,8 @@ import kotlinx.coroutines.delay
 
 /**
  * Shown when a timed session runs out. With the focus cycle on, the break has already
- * started: this shows it and lets the user change its length or end the cycle. Otherwise
+ * started: this shows it and lets the user change its length (ending the cycle takes the
+ * tag, the QR code or the slow hold in the app). Otherwise
  * the user picks a break (after which the next session of the same length waits to be started)
  * or doesn't restart. Also shows over the lock screen.
  */
@@ -80,8 +81,7 @@ class SessionEndActivity : ComponentActivity() {
                     sessionMinutes = sessionMinutes,
                     onChangeBreak = { FocusRestart.schedule(this, it) },
                     onDone = ::finish,
-                    onStartNow = ::startNextRoundNow,
-                    onEndCycle = ::endCycle
+                    onStartNow = ::startNextRoundNow
                 )
             } else {
                 SessionEndScreen(
@@ -188,8 +188,7 @@ private fun CycleBreakScreen(
     sessionMinutes: Int,
     onChangeBreak: (Int) -> Unit,
     onDone: () -> Unit,
-    onStartNow: () -> Unit,
-    onEndCycle: () -> Unit
+    onStartNow: () -> Unit
 ) {
     val context = LocalContext.current
     var restartAt by remember { mutableLongStateOf(FocusRestart.restartAt(context)) }
@@ -313,9 +312,11 @@ private fun CycleBreakScreen(
             )
         }
         Spacer(Modifier.height(20.dp))
-        TextButton(onClick = onEndCycle) {
-            Text(stringResource(R.string.session_end_end_the_cycle), color = BrandOrangeLight, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
+        // No one-tap end during a break: the tag, the QR code or the slow hold in the app
+        Text(
+            stringResource(R.string.session_end_how_to_end_cycle),
+            color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center
+        )
     }
 }
 

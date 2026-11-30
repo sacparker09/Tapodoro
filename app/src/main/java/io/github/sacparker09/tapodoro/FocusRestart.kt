@@ -179,33 +179,38 @@ object FocusRestart {
         }
     }
 
-    /** Two short buzzes and the break notification says the next round is a minute away. */
-    fun nudge(context: Context) {
+    /**
+     * The "break almost over" alert (two short buzzes by default), and the break notification
+     * says the next round is a minute away. Returns how long its tone may play.
+     */
+    fun nudge(context: Context): Long {
         val at = restartAt(context)
         // Rechecked here: the setting may have been turned off after the alarm was set
-        if (at <= System.currentTimeMillis() || !isNudgeEnabled(context)) return
-        vibrateBreakEnding(context)
+        if (at <= System.currentTimeMillis() || !isNudgeEnabled(context)) return 0L
+        val playing = Alerts.fire(context, Alerts.Kind.BREAK_ENDING)
         showBreakNotification(context, at, endingSoon = true)
         RoundAlerts.breakEnding(context)
+        return playing
     }
 
     /**
      * The break has run out, or a reminder is due: buzz the phone, alert the watch, show the
      * countdown running below zero, and come back in [REMINDER_INTERVAL_MS] until the next
-     * round is started ([cancel] clears the alarm).
+     * round is started ([cancel] clears the alarm). Returns how long its tone may play.
      */
-    fun breakOver(context: Context) {
-        if (restartAt(context) == 0L) return
+    fun breakOver(context: Context): Long {
+        if (restartAt(context) == 0L) return 0L
         if (isSessionActive(context)) {
             // A round started some other way: the break is done with
             cancel(context)
-            return
+            return 0L
         }
-        vibrateSessionEnded(context)
+        val playing = Alerts.fire(context, Alerts.Kind.BREAK_OVER)
         RoundAlerts.breakOver(context)
         showBreakNotification(context, restartAt(context))
         SessionSurfaces.refresh(context)
         setAlarm(context, System.currentTimeMillis() + REMINDER_INTERVAL_MS)
+        return playing
     }
 
     /**
@@ -297,11 +302,19 @@ class FocusRestartReceiver : BroadcastReceiver() {
         }
     }
 
+    // Between rounds nothing else keeps the app running: without this, Android may end the
+    // process as soon as onReceive returns and cut the alert tone off
+    private fun keepAliveFor(millis: Long) {
+        if (millis <= 0) return
+        val pending = goAsync()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ pending.finish() }, millis)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             // The break ran out, or the next reminder: the round waits for the user
-            ACTION_RESTART -> FocusRestart.breakOver(context)
-            ACTION_NUDGE -> FocusRestart.nudge(context)
+            ACTION_RESTART -> keepAliveFor(FocusRestart.breakOver(context))
+            ACTION_NUDGE -> keepAliveFor(FocusRestart.nudge(context))
             // Only while a break is pending: a stale button mustn't start a round from nothing
             ACTION_START_NOW -> if (FocusRestart.restartAt(context) > 0) startNextSession(context, vibrate = false)
         }

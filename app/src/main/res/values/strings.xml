@@ -53,7 +53,6 @@
     <string name="main_focus_stopped">Focus stopped.</string>
     <string name="main_this_qr_code_isn_t">This QR code isn\'t added to this phone. Codes can\'t be added during a session.</string>
     <string name="main_code_added_focus_started">Code added. Focus started.</string>
-    <string name="nfc_handler_focus_started">Focus started.</string>
     <string name="nfc_handler_strict_mode_open_tapodoro_then">Strict mode: open Tapodoro, then scan again to stop.</string>
     <string name="nfc_read_use_these_settings_on_this">Use these settings on this phone</string>
     <string name="nfc_read_hold_another_tag_to_read">Hold another tag to read it.</string>
@@ -98,7 +97,7 @@
     <string name="session_end_start_the_next_round_now">Start the next round now</string>
     <string name="session_end_change_break_length">Change break length</string>
     <string name="session_end_counts_from_now">Counts from now.</string>
-    <string name="session_end_end_the_cycle">End the cycle</string>
+    <string name="session_end_how_to_end_cycle">To end the cycle, scan your NFC tag or QR code, or hold the button in Tapodoro.</string>
     <string name="session_end_focus_time_is_over">Focus time is over</string>
     <string name="session_end_your_blocked_apps_are_available">Your blocked apps are available again.</string>
     <string name="session_end_take_a_break_then_focus">Take a break, then focus again</string>
@@ -140,7 +139,7 @@
     <string name="settings_focus_cycle">Focus Cycle</string>
     <string name="settings_focus_cycle_2">Focus cycle</string>
     <string name="settings_nudge_before_a_break_ends">Nudge before a break ends</string>
-    <string name="settings_two_short_buzzes_a_minute">Two short buzzes a minute before the break ends.</string>
+    <string name="settings_two_short_buzzes_a_minute">An alert a minute before the break ends.</string>
     <string name="settings_short_break">Short break</string>
     <string name="settings_long_break">Long break</string>
     <string name="settings_long_break_after_every">Long break after every</string>
@@ -377,6 +376,32 @@
     <string name="channel_description">Focus countdown, breaks and blocking status</string>
     <string name="alerts_channel_name">Round alerts</string>
     <string name="alerts_channel_description">A short alert when a round ends, a minute before a break ends, and every 30 seconds once it has ended until the next round starts. Connected watches show these too.</string>
+    <string name="alerts_quiet_channel_name">Round alerts (no vibration)</string>
+    <string name="alerts_quiet_channel_description">The same alerts, used when you choose sound only or silent in Tapodoro\'s settings.</string>
+    <string name="settings_alerts_section">Alert sound and vibration</string>
+    <string name="settings_alerts_intro">How the phone alerts you when a round ends, a minute before a break ends, and when a break is over.</string>
+    <string name="settings_alerts_separate">Separate settings for each alert</string>
+    <string name="settings_alerts_separate_caption">Round over, break almost over and break over each get their own.</string>
+    <string name="alert_round_over">Round over</string>
+    <string name="alert_break_ending">Break almost over</string>
+    <string name="alert_break_over">Break over</string>
+    <string name="alert_style_title">Alert with</string>
+    <string name="alert_style_vibrate">Vibrate</string>
+    <string name="alert_style_sound">Sound</string>
+    <string name="alert_style_both">Both</string>
+    <string name="alert_style_silent">Silent</string>
+    <string name="alert_tone">Tone</string>
+    <string name="alert_tone_default">Default (%1$s)</string>
+    <string name="alert_tone_default_plain">Default</string>
+    <string name="alert_volume">Volume</string>
+    <string name="alert_volume_percent">%1$d%%</string>
+    <string name="alert_volume_caption">A share of the phone\'s alarm volume, so it\'s heard with the ringer on silent too.</string>
+    <string name="alert_vibration">Vibration</string>
+    <string name="alert_buzz_gentle">Gentle</string>
+    <string name="alert_buzz_firm">Firm</string>
+    <string name="alert_buzz_long">Long</string>
+    <string name="alert_test">Test</string>
+    <string name="alert_silent_caption">Only the notification shows, on the phone and on a connected watch.</string>
     <string name="tile_start_focus">Start focus</string>
     <string name="tile_time_left">%1$s left</string>
     <string name="tile_tap_to_open">Tap to open</string>
@@ -400,8 +425,13 @@
     <string name="end_then_new_focus">Then a new %1$d-minute focus starts, with the same three vibrations.</string>
     <string name="toast_focus_starts_again">Break ends at %1$s.</string>
     <string name="toast_focus_until">Focus until %1$s.</string>
-    <string name="length_picker_text">Focus has started. Pick in %1$d… or it stays at %2$d minutes.</string>
-    <string name="length_keep">Keep %1$d min</string>
+    <string name="length_about_to_start_title">Focus is about to start</string>
+    <string name="length_about_to_start">A %1$d-minute focus is about to start.</string>
+    <string name="length_starts_in">Starts in %1$d…</string>
+    <string name="length_change">Change length</string>
+    <string name="length_start_now">Start now</string>
+    <string name="toast_cycle_ended">Cycle ended.</string>
+    <string name="nfc_handler_strict_open_to_end_cycle">Strict mode: open Tapodoro, then scan again to end the cycle.</string>
     <string name="plate_description">Break is served: a plate of pasta with sugo</string>
 
     <!-- Block screen -->

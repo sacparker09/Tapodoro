@@ -165,38 +165,8 @@ fun spokenTime(context: Context, millis: Long): String {
     }
 }
 
-/**
- * Three strong pulses when a timed session ends. Uses alarm usage so it still
- * vibrates with the ringer on silent, like a timer going off.
- */
-fun vibrateSessionEnded(context: Context) =
-    vibratePattern(context, longArrayOf(0, 400, 250, 400, 250, 400))
-
-/** Two short buzzes a minute before a break ends: gentler than the end-of-round alarm. */
-fun vibrateBreakEnding(context: Context) = vibratePattern(context, longArrayOf(0, 150, 150, 150))
-
-private fun vibratePattern(context: Context, pattern: LongArray) {
-    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
-    } else {
-        @Suppress("DEPRECATION")
-        context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-    }
-    if (vibrator == null || !vibrator.hasVibrator()) return
-    when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> vibrator.vibrate(
-            android.os.VibrationEffect.createWaveform(pattern, -1),
-            android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM)
-        )
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> @Suppress("DEPRECATION") vibrator.vibrate(
-            android.os.VibrationEffect.createWaveform(pattern, -1),
-            android.media.AudioAttributes.Builder()
-                .setUsage(android.media.AudioAttributes.USAGE_ALARM)
-                .build()
-        )
-        else -> @Suppress("DEPRECATION") vibrator.vibrate(pattern, -1)
-    }
-}
+/** Three strong pulses when a round starts by itself (alarm usage: felt on silent too). */
+fun vibrateSessionEnded(context: Context) = vibratePattern(context, Alerts.Buzz.FIRM.pattern)
 
 /** Changes a running timed session's length, measured from when it started. */
 fun setSessionLength(context: Context, minutes: Int) {

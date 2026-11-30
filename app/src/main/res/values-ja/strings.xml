@@ -53,7 +53,6 @@
     <string name="main_focus_stopped">集中を停止しました。</string>
     <string name="main_this_qr_code_isn_t">このQRコードはこのスマートフォンに追加されていません。セッション中はコードを追加できません。</string>
     <string name="main_code_added_focus_started">コードを追加し、集中を開始しました。</string>
-    <string name="nfc_handler_focus_started">集中を開始しました。</string>
     <string name="nfc_handler_strict_mode_open_tapodoro_then">厳格モード：Tapodoro を開いてから、もう一度スキャンすると停止します。</string>
     <string name="nfc_read_use_these_settings_on_this">この設定をこのスマートフォンで使う</string>
     <string name="nfc_read_hold_another_tag_to_read">別のタグをかざすと読み取ります。</string>
@@ -98,7 +97,7 @@
     <string name="session_end_start_the_next_round_now">次のラウンドを今すぐ開始</string>
     <string name="session_end_change_break_length">休憩時間を変更</string>
     <string name="session_end_counts_from_now">今から数えます。</string>
-    <string name="session_end_end_the_cycle">サイクルを終了</string>
+    <string name="session_end_how_to_end_cycle">サイクルを終了するには、NFC タグか QR コードをスキャンするか、Tapodoro のボタンを長押ししてください。</string>
     <string name="session_end_focus_time_is_over">集中時間が終わりました</string>
     <string name="session_end_your_blocked_apps_are_available">ブロックしていたアプリが再び使えます。</string>
     <string name="session_end_take_a_break_then_focus">休憩してから、もう一度集中</string>
@@ -140,7 +139,7 @@
     <string name="settings_focus_cycle">集中サイクル</string>
     <string name="settings_focus_cycle_2">集中サイクル</string>
     <string name="settings_nudge_before_a_break_ends">休憩の終わりをお知らせ</string>
-    <string name="settings_two_short_buzzes_a_minute">休憩が終わる1分前に、短く2回振動します。</string>
+    <string name="settings_two_short_buzzes_a_minute">休憩が終わる1分前に通知します。</string>
     <string name="settings_short_break">短い休憩</string>
     <string name="settings_long_break">長い休憩</string>
     <string name="settings_long_break_after_every">長い休憩の間隔</string>
@@ -361,6 +360,32 @@
     <string name="channel_description">集中のカウントダウン、休憩、ブロックの状態</string>
     <string name="alerts_channel_name">ラウンドの通知</string>
     <string name="alerts_channel_description">ラウンドの終了時、休憩が終わる1分前、そして休憩が終わってから次のラウンドを始めるまで30秒ごとに短く通知します。接続したスマートウォッチにも表示されます。</string>
+    <string name="alerts_quiet_channel_name">ラウンドの通知（バイブなし）</string>
+    <string name="alerts_quiet_channel_description">同じ通知です。Tapodoro の設定で「サウンド」または「サイレント」を選んだときに使います。</string>
+    <string name="settings_alerts_section">通知のサウンドとバイブ</string>
+    <string name="settings_alerts_intro">ラウンドの終了時、休憩が終わる1分前、休憩の終了時にスマホがどう知らせるかを選びます。</string>
+    <string name="settings_alerts_separate">通知ごとに個別に設定</string>
+    <string name="settings_alerts_separate_caption">ラウンド終了、休憩まもなく終了、休憩終了をそれぞれ設定できます。</string>
+    <string name="alert_round_over">ラウンド終了</string>
+    <string name="alert_break_ending">休憩まもなく終了</string>
+    <string name="alert_break_over">休憩終了</string>
+    <string name="alert_style_title">通知方法</string>
+    <string name="alert_style_vibrate">バイブ</string>
+    <string name="alert_style_sound">サウンド</string>
+    <string name="alert_style_both">両方</string>
+    <string name="alert_style_silent">サイレント</string>
+    <string name="alert_tone">通知音</string>
+    <string name="alert_tone_default">デフォルト（%1$s）</string>
+    <string name="alert_tone_default_plain">デフォルト</string>
+    <string name="alert_volume">音量</string>
+    <string name="alert_volume_percent">%1$d%%</string>
+    <string name="alert_volume_caption">スマホのアラーム音量に対する割合です。マナーモードでも鳴ります。</string>
+    <string name="alert_vibration">バイブ</string>
+    <string name="alert_buzz_gentle">弱め</string>
+    <string name="alert_buzz_firm">強め</string>
+    <string name="alert_buzz_long">長め</string>
+    <string name="alert_test">テスト</string>
+    <string name="alert_silent_caption">スマホと接続したウォッチに通知が表示されるだけです。</string>
     <string name="tile_start_focus">集中を開始</string>
     <string name="tile_time_left">残り %1$s</string>
     <string name="tile_tap_to_open">タップして開く</string>
@@ -384,8 +409,13 @@
     <string name="end_then_new_focus">そのあと、%1$d 分の集中が同じ3回の振動とともに始まります。</string>
     <string name="toast_focus_starts_again">休憩は %1$s に終わります。</string>
     <string name="toast_focus_until">%1$s まで集中します。</string>
-    <string name="length_picker_text">集中を開始しました。%1$d 秒以内に選んでください… 選ばなければ %2$d 分のままです。</string>
-    <string name="length_keep">%1$d 分のまま</string>
+    <string name="length_about_to_start_title">まもなく集中が始まります</string>
+    <string name="length_about_to_start">%1$d 分の集中がまもなく始まります。</string>
+    <string name="length_starts_in">あと %1$d 秒で開始…</string>
+    <string name="length_change">時間を変更</string>
+    <string name="length_start_now">今すぐ開始</string>
+    <string name="toast_cycle_ended">サイクルを終了しました。</string>
+    <string name="nfc_handler_strict_open_to_end_cycle">厳格モード: Tapodoro を開いてから、もう一度スキャンしてサイクルを終了してください。</string>
     <string name="plate_description">休憩のできあがり：ソースをかけたパスタの皿</string>
 
     <!-- Block screen -->

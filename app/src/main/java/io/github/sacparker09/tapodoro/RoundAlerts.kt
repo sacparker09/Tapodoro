@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 object RoundAlerts {
 
     const val CHANNEL_ID = "round_alerts"
+    const val QUIET_CHANNEL_ID = "round_alerts_quiet"
     private const val NOTIFICATION_ID = AppMonitoringService.SESSION_ENDED_NOTIFICATION_ID
     private const val START_NOW_REQUEST_CODE = 2003
 
@@ -37,13 +38,25 @@ object RoundAlerts {
             enableVibration(true)
             vibrationPattern = VIBRATION
         }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        // The same alerts for when the user chose sound only or silent: Android won't let an
+        // app change a channel's vibration once it's made, so these go on their own channel
+        val quiet = NotificationChannel(
+            QUIET_CHANNEL_ID,
+            context.getString(R.string.alerts_quiet_channel_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = context.getString(R.string.alerts_quiet_channel_description)
+            setSound(null, null)
+            enableVibration(false)
+        }
+        context.getSystemService(NotificationManager::class.java)
+            .createNotificationChannels(listOf(channel, quiet))
     }
 
     /** The round just ended: says when focus starts again, or that apps are available. */
     fun roundOver(context: Context) {
         val restartAt = FocusRestart.restartAt(context)
-        val builder = builder(context).setContentTitle(context.getString(R.string.end_focus_over))
+        val builder = builder(context, Alerts.Kind.ROUND_OVER).setContentTitle(context.getString(R.string.end_focus_over))
         if (restartAt > System.currentTimeMillis()) {
             builder.setContentText(
                 context.getString(
@@ -66,7 +79,7 @@ object RoundAlerts {
         if (restartAt <= System.currentTimeMillis()) return
         post(
             context,
-            builder(context)
+            builder(context, Alerts.Kind.BREAK_ENDING)
                 .setContentTitle(FocusRestart.breakTitle(context))
                 .setContentText(context.getString(R.string.notif_back_in_a_minute))
                 .addAction(startNowAction(context))
@@ -82,7 +95,7 @@ object RoundAlerts {
         clear(context)
         post(
             context,
-            builder(context)
+            builder(context, Alerts.Kind.BREAK_OVER)
                 .setContentTitle(context.getString(R.string.break_over))
                 .setContentText(context.getString(R.string.notif_break_over))
                 .addAction(startNowAction(context))
@@ -93,18 +106,20 @@ object RoundAlerts {
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
     }
 
-    private fun builder(context: Context): NotificationCompat.Builder {
+    private fun builder(context: Context, kind: Alerts.Kind): NotificationCompat.Builder {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        // Set to sound only or silent: the notification mustn't buzz the phone either
+        val vibrates = Alerts.effective(context, kind).style.vibrates
+        return NotificationCompat.Builder(context, if (vibrates) CHANNEL_ID else QUIET_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_tapodoro)
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             // Before Android 8, where there are no channels
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setVibrate(VIBRATION)
+            .also { if (vibrates) it.setVibrate(VIBRATION) }
     }
 
     /** "Start the next round now", for this alert and the break notification. */
