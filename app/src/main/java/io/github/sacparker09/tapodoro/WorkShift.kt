@@ -214,17 +214,22 @@ object ShiftMath {
     private const val LAST_REST = 16 * 60
     /** A main break isn't arranged more than this long before its "start by" time. */
     private const val MEAL_WINDOW = 120
+    /** Where a main break is aimed: this long before its "start by" time (lunch near hour 4 when due by hour 5). */
+    const val MEAL_AIM_BEFORE = 60
 
     /**
-     * After a round ends at [elapsed] minutes: a main break if waiting another round (and its
-     * break) would start it after its "start by" time; otherwise a rest once this is the
-     * round end nearest the middle of the current stretch. A main break comes first when
-     * both are due; the rest then follows at the next round end.
+     * After a round ends at [elapsed] minutes: a main break once this is the round end nearest
+     * an hour before its "start by" time, or at the latest when waiting another round (and its
+     * break) would start it late; otherwise a rest once this is the round end nearest the
+     * middle of the current stretch. A main break comes first when both are due; the rest
+     * then follows at the next round end.
      */
     fun dueAfterRound(rules: ShiftRules, elapsed: Int, restsTaken: Int, mealsTaken: Int, nextRound: Int, normalBreak: Int): WorkShift.Kind? {
         val cycle = nextRound + normalBreak
         val meal = rules.meals.getOrNull(mealsTaken)
-        if (meal != null && elapsed >= meal.startBy - MEAL_WINDOW && elapsed + cycle > meal.startBy) return WorkShift.Kind.MEAL
+        if (meal != null && elapsed >= meal.startBy - MEAL_WINDOW &&
+            (elapsed + cycle / 2 >= meal.startBy - MEAL_AIM_BEFORE || elapsed + cycle > meal.startBy)
+        ) return WorkShift.Kind.MEAL
         if (restDue(rules, restsTaken) && elapsed + cycle / 2 >= rules.restMidpoint(restsTaken)) return WorkShift.Kind.REST
         return null
     }

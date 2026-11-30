@@ -469,8 +469,8 @@
     <string name="shift_preset_spain">スペイン</string>
     <string name="shift_preset_custom">カスタム</string>
     <string name="shift_rest_length">小休憩</string>
-    <string name="shift_rest_every">小休憩の間隔</string>
-    <string name="shift_every_hours">%1$d 時間</string>
+    <string name="shift_rest_every">小休憩の目安</string>
+    <string name="shift_every_hours">%1$s 時間目…</string>
     <string name="shift_meal1_length">食事休憩または主な休憩</string>
     <string name="shift_meal2_length">2回目の主な休憩</string>
     <string name="shift_meal_start_by">開始の期限</string>

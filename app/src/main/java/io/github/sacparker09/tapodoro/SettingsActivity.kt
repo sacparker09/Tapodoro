@@ -464,7 +464,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                         options = WorkShift.REST_EVERY_OPTIONS,
                         selected = shiftRules.restEvery,
                         enabled = editable,
-                        label = { context.getString(R.string.shift_every_hours, it / 60) }
+                        // When the rests fall, not the stretch length: "every 4 h" is hours 2, 6, 10
+                        label = { every ->
+                            val hours = (0..2).map { i -> ShiftRules(1, every, emptyList()).restMidpoint(i) }
+                                .joinToString(", ") { formatHours(it) }
+                            context.getString(R.string.shift_every_hours, hours)
+                        }
                     ) { v -> change { it.copy(restEvery = v) } }
                 }
                 SettingsChipRow(
@@ -1173,3 +1178,7 @@ private fun TimeRow(
         )
     }
 }
+
+/** Minutes into a shift as hours: "2", "1½", "4½". */
+private fun formatHours(minutes: Int): String =
+    (minutes / 60).toString() + if (minutes % 60 >= 30) "½" else ""

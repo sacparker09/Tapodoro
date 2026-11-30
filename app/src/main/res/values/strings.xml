@@ -488,8 +488,8 @@
     <string name="shift_preset_spain">Spain</string>
     <string name="shift_preset_custom">Custom</string>
     <string name="shift_rest_length">Rest break</string>
-    <string name="shift_rest_every">Rest break every</string>
-    <string name="shift_every_hours">%1$d h</string>
+    <string name="shift_rest_every">Rest breaks around</string>
+    <string name="shift_every_hours">Hours %1$s…</string>
     <string name="shift_meal1_length">Meal or main break</string>
     <string name="shift_meal2_length">Second main break</string>
     <string name="shift_meal_start_by">Starts by</string>

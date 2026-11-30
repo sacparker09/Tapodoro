@@ -40,7 +40,7 @@ class ShiftMathTest {
         assertEquals(listOf(rest, meal, rest), breaks.map { it.second })
         val (firstRest, mealAt, secondRest) = breaks.map { it.first }
         assertTrue("first rest near 2 h, was $firstRest", firstRest in 105..135)
-        assertTrue("meal starts by the end of hour 5, was $mealAt", mealAt in 240..300)
+        assertTrue("meal near hour 4 (an hour before its hour-5 deadline), was $mealAt", mealAt in 225..255)
         assertTrue("second rest near 6 h, was $secondRest", secondRest in 345..375)
         assertEquals(listOf(10, 30, 10), breaks.map { it.third })
     }
@@ -75,7 +75,8 @@ class ShiftMathTest {
     fun ukGetsOneTwentyMinuteBreakBeforeSixHours() {
         val breaks = simulate(WorkShift.Preset.UK.rules!!, round = 25, normalBreak = 5, shiftMinutes = 8 * 60)
         assertEquals(listOf(meal), breaks.map { it.second })
-        assertTrue(breaks[0].first in 300..360)
+        // Aimed an hour before the 6-hour deadline
+        assertTrue("near 5 h, was ${breaks[0].first}", breaks[0].first in 285..330)
         assertEquals(20, breaks[0].third)
     }
 

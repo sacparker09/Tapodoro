@@ -491,8 +491,8 @@
     <string name="shift_preset_spain">España</string>
     <string name="shift_preset_custom">Personalizado</string>
     <string name="shift_rest_length">Descanso breve</string>
-    <string name="shift_rest_every">Descanso breve cada</string>
-    <string name="shift_every_hours">%1$d h</string>
+    <string name="shift_rest_every">Descansos breves hacia</string>
+    <string name="shift_every_hours">Horas %1$s…</string>
     <string name="shift_meal1_length">Comida o descanso principal</string>
     <string name="shift_meal2_length">Segundo descanso principal</string>
     <string name="shift_meal_start_by">Empieza antes de</string>

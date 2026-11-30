@@ -491,8 +491,8 @@
     <string name="shift_preset_spain">Spagna</string>
     <string name="shift_preset_custom">Personalizzate</string>
     <string name="shift_rest_length">Pausa di riposo</string>
-    <string name="shift_rest_every">Pausa di riposo ogni</string>
-    <string name="shift_every_hours">%1$d h</string>
+    <string name="shift_rest_every">Pause di riposo verso</string>
+    <string name="shift_every_hours">Ore %1$s…</string>
     <string name="shift_meal1_length">Pausa pasto o principale</string>
     <string name="shift_meal2_length">Seconda pausa principale</string>
     <string name="shift_meal_start_by">Inizia entro</string>
