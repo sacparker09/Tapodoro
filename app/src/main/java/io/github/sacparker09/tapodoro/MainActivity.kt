@@ -76,6 +76,7 @@ import io.github.sacparker09.tapodoro.ui.theme.ChipScrollRow
 import io.github.sacparker09.tapodoro.ui.theme.LabelColors
 import io.github.sacparker09.tapodoro.ui.theme.LabelDot
 import androidx.compose.ui.text.withStyle
+import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.unit.sp
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
@@ -88,6 +89,9 @@ import androidx.compose.ui.semantics.contentDescription
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.graphicsLayer
 
 class MainActivity : ComponentActivity() {
 
@@ -138,7 +142,8 @@ fun MainScreen() {
     var restartAt by remember { mutableStateOf(FocusRestart.restartAt(context)) }
     var breakEnd by remember { mutableStateOf(breakEndAt(context)) }
 
-    var holdProgress by remember { mutableStateOf(0f) }
+    val holdAnim = remember { androidx.compose.animation.core.Animatable(0f) }
+    val holdProgress = holdAnim.value
     var isHolding by remember { mutableStateOf(false) }
 
     val settingsLauncher = rememberLauncherForActivityResult(
@@ -305,16 +310,31 @@ fun MainScreen() {
         }
     }
 
+    // The hold fills smoothly over the override time; letting go cancels this and drains it back
+    val holdView = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(isHolding) {
         if (isHolding) {
-            val startTime = System.currentTimeMillis()
             val duration = overrideSeconds * 1000L
-            while (isHolding && System.currentTimeMillis() - startTime < duration) {
-                holdProgress = (System.currentTimeMillis() - startTime) / duration.toFloat()
-                delay(50)
+            // A light tick each second, firmer for the last three: felt without looking
+            val ticks = launch {
+                while (true) {
+                    delay(1_000)
+                    val secondsLeft = ((1f - holdAnim.value) * overrideSeconds).roundToInt()
+                    holdView.performHapticFeedback(
+                        if (secondsLeft <= 3) android.view.HapticFeedbackConstants.VIRTUAL_KEY
+                        else android.view.HapticFeedbackConstants.CLOCK_TICK
+                    )
+                }
             }
+            // Continues from wherever an interrupted hold had drained back to
+            val remaining = ((1f - holdAnim.value) * duration).toInt().coerceAtLeast(1)
+            holdAnim.animateTo(1f, androidx.compose.animation.core.tween(remaining, easing = androidx.compose.animation.core.LinearEasing))
+            ticks.cancel()
             if (isHolding) {
-                holdProgress = 1f
+                holdView.performHapticFeedback(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) android.view.HapticFeedbackConstants.CONFIRM
+                    else android.view.HapticFeedbackConstants.LONG_PRESS
+                )
                 if (isServiceRunning) {
                     stopMonitoringSession(context)
                     isServiceRunning = false
@@ -326,7 +346,7 @@ fun MainScreen() {
                 isHolding = false
             }
         } else {
-            holdProgress = 0f
+            holdAnim.animateTo(0f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         }
     }
 
@@ -346,13 +366,21 @@ fun MainScreen() {
                     .padding(top = 32.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Header
+                // Header: the app icon and the two-tone wordmark
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineLarge,
-                            modifier = Modifier.weight(1f)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        val headerIcon = remember {
+                            runCatching { context.packageManager.getApplicationIcon(context.packageName) }.getOrNull()
+                        }
+                        Image(
+                            painter = rememberAsyncImagePainter(model = headerIcon),
+                            contentDescription = null,
+                            modifier = Modifier.size(44.dp)
                         )
+                        Wordmark(modifier = Modifier.weight(1f))
                         // "Break m:ss" pill during an in-session break or between sessions
                         val pillEnd = if (isServiceRunning) breakEnd else restartAt
                         // An ended break keeps its pill, counting on below zero until the next round
@@ -373,47 +401,26 @@ fun MainScreen() {
                             }
                         }
                     }
-                    Text(text = stringResource(R.string.main_focus_rounds_with_real_world),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
 
-                // Status card
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                // Status card: tomato-coloured and raised while a round runs, plain otherwise
+                val roundCard = isServiceRunning
+                val cardMuted = if (roundCard) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = if (roundCard) CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) else CardDefaults.elevatedCardColors(),
+                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (roundCard) 6.dp else 1.dp)
+                ) {
+                  Column {
                     Row(
                         modifier = Modifier.padding(20.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    color = if (isServiceRunning) MaterialTheme.colorScheme.primaryContainer
-                                            else MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isServiceRunning) {
-                                // The app icon marks blocking mode
-                                val appIcon = remember {
-                                    runCatching { context.packageManager.getApplicationIcon(context.packageName) }.getOrNull()
-                                }
-                                Image(
-                                    painter = rememberAsyncImagePainter(model = appIcon),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.Security,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
                         val onBreakBetween = !isServiceRunning && restartAt > 0
                         val cycleOn = FocusCycle.isEnabled(context)
                         // Scheduled and automation sessions are untimed and not part of a cycle
@@ -446,7 +453,7 @@ fun MainScreen() {
                                         (RoundLabels.describeNextRound(context)
                                             ?.let { "\n" + context.getString(R.string.status_next, it) } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = cardMuted
                                 )
                             } else Text(
                                 text = run {
@@ -477,11 +484,11 @@ fun MainScreen() {
                                     }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = cardMuted
                             )
                         }
                         // Sugo pot: one level of sauce per finished round in this cycle
-                        val potOutline = MaterialTheme.colorScheme.onSurfaceVariant
+                        val potOutline = cardMuted
                         when {
                             // The long break: dinner
                             onBreakBetween && inCycle && FocusRestart.isLongBreak(context) ->
@@ -495,6 +502,22 @@ fun MainScreen() {
                             )
                         }
                     }
+                    // How much of a timed round has gone, filling along the card's bottom edge.
+                    // Holds still during a pause, like the round's clock.
+                    if (roundCard && endAt > 0) {
+                        val startedAt = appPrefs.getLong(AppSettings.KEY_SESSION_STARTED_AT, 0L)
+                        val total = (endAt - startedAt).coerceAtLeast(1L)
+                        val left = if (breakEnd > now) endAt - breakEnd else endAt - now
+                        LinearProgressIndicator(
+                            progress = { (1f - left.toFloat() / total).coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().height(6.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
+                            drawStopIndicator = {},
+                            gapSize = 0.dp
+                        )
+                    }
+                  }
                 }
 
                 // Today's tally, streak and a week of Sugo pots. `now` changes on resume and
@@ -739,9 +762,16 @@ fun MainScreen() {
                         val holdStartLabel = stringResource(R.string.main_hold_a11y_start, holdSpoken)
                         val holdCancelLabel = stringResource(R.string.main_hold_a11y_cancel)
                         val holdingState = stringResource(R.string.main_hold_a11y_holding)
+                        // Sinks a little while pressed, like a physical button, and springs back
+                        val pressScale by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (isHolding) 0.98f else 1f,
+                            animationSpec = androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMedium),
+                            label = "holdPress"
+                        )
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
                                 .height(52.dp)
                                 .clip(MaterialTheme.shapes.medium)
                                 // Screen readers (TalkBack's double-tap-and-hold doesn't reach a raw touch
@@ -775,22 +805,36 @@ fun MainScreen() {
                                     }
                                 }
                         ) {
-                            LinearProgressIndicator(
-                                progress = { holdProgress },
-                                modifier = Modifier.fillMaxSize(),
-                                color = MaterialTheme.colorScheme.error,
-                                trackColor = MaterialTheme.colorScheme.errorContainer
+                            // One solid tomato background, with the orange fill sliding over it from
+                            // the left; the button's rounded clip shapes both, so nothing else moves
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(holdProgress)
+                                    .background(MaterialTheme.colorScheme.primary)
                             )
                             val overrideLabel = shortDuration(overrideSeconds)
                             Text(
-                                text = stringResource(
+                                text = if (isHolding) {
+                                    // Counts down while held: "KEEP HOLDING · 0:12"
+                                    stringResource(
+                                        R.string.main_hold_keep_holding,
+                                        formatCountdown(((1f - holdProgress) * overrideSeconds * 1000).toLong())
+                                    )
+                                } else stringResource(
                                     if (breakPending) R.string.main_hold_to_end_cycle else R.string.main_hold_to_force_stop,
                                     overrideLabel
                                 ),
                                 modifier = Modifier.align(Alignment.Center),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (holdProgress > 0.5f) MaterialTheme.colorScheme.onError
-                                        else MaterialTheme.colorScheme.error
+                                // Light on the tomato track; dark once the orange fill passes under it
+                                color = if (holdProgress > 0.5f) MaterialTheme.colorScheme.onPrimary
+                                        else MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
                     }
@@ -843,6 +887,37 @@ fun MainScreen() {
             }
         }
     }
+}
+
+/** DM Serif Display (SIL Open Font License; see NOTICE), for the wordmark only. */
+private val WordmarkFont = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(R.font.dm_serif_display)
+)
+
+/**
+ * "Tap" in the text colour and "odoro" in the brand orange, in the display font. Read by
+ * screen readers as the one word "Tapodoro" (a heading).
+ */
+@Composable
+private fun Wordmark(modifier: Modifier = Modifier) {
+    val name = stringResource(R.string.app_name)
+    val split = if (name.startsWith("Tap")) 3 else 0
+    val accent = MaterialTheme.colorScheme.primary
+    Text(
+        text = androidx.compose.ui.text.buildAnnotatedString {
+            append(name.substring(0, split))
+            withStyle(androidx.compose.ui.text.SpanStyle(color = accent)) { append(name.substring(split)) }
+        },
+        style = MaterialTheme.typography.headlineLarge.copy(
+            fontFamily = WordmarkFont,
+            fontWeight = FontWeight.Normal,
+            fontSize = 36.sp,
+            lineHeight = 40.sp,
+            letterSpacing = 0.sp
+        ),
+        maxLines = 1,
+        modifier = modifier.semantics { heading() }
+    )
 }
 
 /**

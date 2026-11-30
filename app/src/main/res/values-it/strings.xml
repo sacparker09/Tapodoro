@@ -30,7 +30,6 @@
     <string name="main_add_this_qr_code">Aggiungere questo codice QR?</string>
     <string name="main_add_and_start">Aggiungi e inizia</string>
     <string name="main_cancel">Annulla</string>
-    <string name="main_focus_rounds_with_real_world">Round di concentrazione con un attrito nel mondo reale</string>
     <string name="main_nfc_tags_can_t_open">I tag NFC non possono aprire Tapodoro</string>
     <string name="main_open_settings">Apri le impostazioni</string>
     <string name="main_allow_alarms_reminders">Consenti sveglie e promemoria</string>
@@ -247,6 +246,7 @@
     <string name="main_emergency_override">Arresto di emergenza</string>
     <string name="main_hold_to_end_cycle">TIENI PREMUTO %1$s PER TERMINARE IL CICLO</string>
     <string name="main_hold_to_force_stop">TIENI PREMUTO %1$s PER FORZARE L\'ARRESTO</string>
+    <string name="main_hold_keep_holding">CONTINUA A TENERE · %1$s</string>
     <string name="today_no_rounds_yet">Ancora nessun round</string>
     <string name="today_focused">%1$s di concentrazione</string>
     <plurals name="today_blocked">

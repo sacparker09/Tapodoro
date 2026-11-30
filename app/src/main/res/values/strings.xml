@@ -30,7 +30,6 @@
     <string name="main_add_this_qr_code">Add this QR code?</string>
     <string name="main_add_and_start">Add and start</string>
     <string name="main_cancel">Cancel</string>
-    <string name="main_focus_rounds_with_real_world">Focus rounds with real-world friction</string>
     <string name="main_nfc_tags_can_t_open">NFC tags can\'t open Tapodoro</string>
     <string name="main_open_settings">Open Settings</string>
     <string name="main_allow_alarms_reminders">Allow alarms &amp; reminders</string>
@@ -250,6 +249,7 @@
     <string name="main_emergency_override">Emergency Override</string>
     <string name="main_hold_to_end_cycle">HOLD %1$s TO END THE CYCLE</string>
     <string name="main_hold_to_force_stop">HOLD %1$s TO FORCE STOP</string>
+    <string name="main_hold_keep_holding">KEEP HOLDING · %1$s</string>
     <string name="today_no_rounds_yet">No rounds yet</string>
     <string name="today_focused">%1$s focused</string>
     <plurals name="today_blocked">

@@ -30,7 +30,6 @@
     <string name="main_add_this_qr_code">このQRコードを追加しますか？</string>
     <string name="main_add_and_start">追加して開始</string>
     <string name="main_cancel">キャンセル</string>
-    <string name="main_focus_rounds_with_real_world">現実の「ひと手間」で続ける集中ラウンド</string>
     <string name="main_nfc_tags_can_t_open">NFCタグで Tapodoro を開けません</string>
     <string name="main_open_settings">設定を開く</string>
     <string name="main_allow_alarms_reminders">アラームとリマインダーを許可</string>
@@ -241,6 +240,7 @@
     <string name="main_emergency_override">緊急停止</string>
     <string name="main_hold_to_end_cycle">%1$s 押し続けてサイクルを終了</string>
     <string name="main_hold_to_force_stop">%1$s 押し続けて強制停止</string>
+    <string name="main_hold_keep_holding">押したまま · %1$s</string>
     <string name="today_no_rounds_yet">まだラウンドはありません</string>
     <string name="today_focused">集中 %1$s</string>
     <plurals name="today_blocked">

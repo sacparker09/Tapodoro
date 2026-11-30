@@ -13,3 +13,8 @@ and accessibility updates.
 Pomodoro Technique(R) and Pomodoro(R) are registered trademarks of
 Francesco Cirillo. Tapodoro is not affiliated with, associated with,
 or endorsed by Francesco Cirillo.
+
+The "Tapodoro" wordmark uses DM Serif Display
+(app/src/main/res/font/dm_serif_display.ttf), Copyright 2014-2018 Adobe,
+Copyright 2019 Google LLC, licensed under the SIL Open Font License 1.1:
+see licenses/DMSerifDisplay-OFL.txt.
