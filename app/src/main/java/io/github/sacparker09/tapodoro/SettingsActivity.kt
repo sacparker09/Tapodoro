@@ -1346,7 +1346,9 @@ private fun SettingsSwitchRow(
                 role = androidx.compose.ui.semantics.Role.Switch,
                 onValueChange = onCheckedChange
             ),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        // Keeps a caption that wraps to the switch's edge from touching it
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge)
