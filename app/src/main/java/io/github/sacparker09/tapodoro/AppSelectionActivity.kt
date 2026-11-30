@@ -39,8 +39,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
-import io.github.sacparker09.tapodoro.database.BlockedApp
-import io.github.sacparker09.tapodoro.database.BlockedAppDao
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,114 +51,37 @@ data class AppInfo(
     val isSelected: Boolean = false
 )
 
-class AppSelectionViewModel(private val blockedAppDao: BlockedAppDao, private val application: Application) : ViewModel() {
+/** The apps that can be ticked as allowed (see [AllowedApps]); ticked ones are usable during focus. */
+class AppSelectionViewModel(private val application: Application) : ViewModel() {
 
-    companion object {
-        private val EXCLUDED_PACKAGES = setOf(
-            "com.google.android.dialer",
-            "com.samsung.android.dialer",
-            "com.android.dialer",
-            "com.sonyericsson.android.socialphonebook",
-            "com.android.systemui",
-            "com.google.android.apps.nexuslauncher",
-            "com.sec.android.app.launcher",
-            "com.android.settings",
-            "com.google.android.packageinstaller",
-            "com.android.packageinstaller",
-            "com.google.android.apps.messaging",
-            "com.samsung.android.messaging",
-            // Camera apps across major OEMs — the website promises the camera
-            // can never be blocked
-            "com.android.camera",
-            "com.android.camera2",
-            "com.google.android.GoogleCamera",
-            "com.sec.android.app.camera",
-            "com.oneplus.camera",
-            "com.oplus.camera",
-            "com.xiaomi.camera",
-            "com.huawei.camera",
-            "com.motorola.camera3",
-            "org.codeaurora.snapcam",
-            "com.sonymobile.photopro",
-            "com.asus.camera"
-        )
-    }
     private val _apps = MutableStateFlow<List<AppInfo>>(emptyList())
     val apps: StateFlow<List<AppInfo>> = _apps
 
     init {
-        loadInstalledApps()
-    }
-
-    private fun loadInstalledApps() {
         viewModelScope.launch(Dispatchers.IO) {
-            val pm = application.packageManager
-            val intent = Intent(Intent.ACTION_MAIN, null).apply {
-                addCategory(Intent.CATEGORY_LAUNCHER)
-            }
-            val allApps = pm.queryIntentActivities(intent, 0)
-
-            val baseAppList = allApps.mapNotNull { app ->
-                val packageName = app.activityInfo?.packageName ?: return@mapNotNull null
-                // Clock apps ring alarms, so they're never blocked (see NeverBlocked)
-                if (packageName == application.packageName || EXCLUDED_PACKAGES.contains(packageName) ||
-                    packageName in NeverBlocked.CLOCK_APPS
-                ) {
-                    return@mapNotNull null
-                }
-                try {
-                    AppInfo(
-                        appName = app.loadLabel(pm).toString(),
-                        packageName = packageName
-                    )
-                } catch (e: Exception) {
-                    android.util.Log.w("AppSelectionViewModel", "Skipping $packageName: ${e.message}")
-                    null
-                }
-            }
-                // queryIntentActivities returns one entry per launcher activity, so packages
-                // with multiple launcher entries (Tasker, some OEM apps) would duplicate the
-                // LazyColumn key and crash
-                .distinctBy { it.packageName }
-                .sortedBy { it.appName.lowercase() }
-
-            blockedAppDao.getAllBlockedApps().collect { blockedApps ->
-                val blockedAppPackages = blockedApps.map { it.packageName }.toSet()
-                _apps.value = baseAppList.map { it.copy(isSelected = blockedAppPackages.contains(it.packageName)) }
-            }
+            val chosen = AllowedApps.chosen(application)
+            _apps.value = AllowedApps.choosable(application).map { it.copy(isSelected = it.packageName in chosen) }
         }
     }
 
-    fun onAppSelectionChanged(app: AppInfo, isSelected: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (isSelected) {
-                blockedAppDao.insert(BlockedApp(packageName = app.packageName))
-            } else {
-                blockedAppDao.delete(BlockedApp(packageName = app.packageName))
-            }
-        }
+    private fun save(list: List<AppInfo>) {
+        _apps.value = list
+        AllowedApps.setChosen(application, list.filter { it.isSelected }.map { it.packageName }.toSet())
     }
 
-    fun selectAllApps() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val allAppPackages = apps.value.map { BlockedApp(it.packageName) }
-            blockedAppDao.insertAll(allAppPackages)
-        }
-    }
+    fun onAppSelectionChanged(app: AppInfo, isSelected: Boolean) =
+        save(_apps.value.map { if (it.packageName == app.packageName) it.copy(isSelected = isSelected) else it })
 
-    fun unselectAllApps() {
-        viewModelScope.launch(Dispatchers.IO) {
-            blockedAppDao.deleteAll()
-        }
-    }
+    fun selectAllApps() = save(_apps.value.map { it.copy(isSelected = true) })
+
+    fun unselectAllApps() = save(_apps.value.map { it.copy(isSelected = false) })
 }
 
-class AppSelectionViewModelFactory(private val application: Application, private val blockedAppDao: BlockedAppDao) :
-    ViewModelProvider.Factory {
+class AppSelectionViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(AppSelectionViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return AppSelectionViewModel(blockedAppDao, application) as T
+            return AppSelectionViewModel(application) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
@@ -168,10 +89,7 @@ class AppSelectionViewModelFactory(private val application: Application, private
 
 class AppSelectionActivity : ComponentActivity() {
     private val viewModel: AppSelectionViewModel by viewModels {
-        AppSelectionViewModelFactory(
-            application,
-            (application as App).database.blockedAppDao()
-        )
+        AppSelectionViewModelFactory(application)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -183,7 +101,7 @@ class AppSelectionActivity : ComponentActivity() {
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text(stringResource(R.string.app_selection_select_apps_to_block)) },
+                            title = { Text(stringResource(R.string.app_selection_select_apps_to_allow)) },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
                                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))

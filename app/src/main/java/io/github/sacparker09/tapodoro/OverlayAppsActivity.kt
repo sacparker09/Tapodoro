@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
-import io.github.sacparker09.tapodoro.database.AppDatabase
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -69,7 +68,7 @@ private fun OverlayAppsScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) { loadAllowedApps(context) }
         apps = loaded
-        // Drop picks that have since been blocked or uninstalled
+        // Drop picks that are no longer allowed, or were uninstalled
         val stillValid = selected intersect loaded.map { it.packageName }.toSet()
         if (editable && stillValid != selected) save(stillValid)
     }
@@ -110,14 +109,15 @@ private fun OverlayAppsScreen(modifier: Modifier = Modifier) {
 
 /** Launchable apps that aren't on the block list (always-allowed apps like the dialer included). */
 private suspend fun loadAllowedApps(context: Context): List<AppInfo> {
-    val blocked = AppDatabase.getDatabase(context).blockedAppDao()
-        .getAllBlockedAppsList().map { it.packageName }.toSet()
+    // Only apps usable during focus: the allowed ones, and calls, texts, the camera and clocks
+    val chosen = AllowedApps.chosen(context)
+    val usable = { pkg: String -> pkg in chosen || pkg in SessionCover.ALWAYS_ALLOWED || pkg in NeverBlocked.CLOCK_APPS }
     val pm = context.packageManager
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
         .mapNotNull { info ->
             val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
-            if (pkg == context.packageName || pkg in blocked) return@mapNotNull null
+            if (pkg == context.packageName || !usable(pkg)) return@mapNotNull null
             runCatching { AppInfo(appName = info.loadLabel(pm).toString(), packageName = pkg) }.getOrNull()
         }
         .distinctBy { it.packageName }

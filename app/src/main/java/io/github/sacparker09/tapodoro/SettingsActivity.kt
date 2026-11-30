@@ -224,6 +224,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     var daysMask by remember { mutableStateOf(prefs.getInt(AppSettings.KEY_SCHEDULE_DAYS, AppSettings.DEFAULT_DAYS_MASK)) }
     var overlayEnabled by remember { mutableStateOf(prefs.getBoolean(AppSettings.KEY_OVERLAY_ENABLED, true)) }
     var overlayAppCount by remember { mutableStateOf(prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size) }
+    // Their names under the setting, so they can be seen without opening the picker
+    var overlayAppNames by remember { mutableStateOf(overlayAppNames(context)) }
     // On only once Android has given access; the choice itself is saved straight away, so it
     // takes effect even if the user doesn't come back here after allowing access
     var dndEnabled by remember { mutableStateOf(FocusDnd.isEnabled(context) && FocusDnd.hasAccess(context)) }
@@ -258,103 +260,101 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        // Moved here from the main screen. Changing apps, writing a tag or showing the QR
-        // code during a session could loosen it, so those wait; reading a tag is always safe
-        SettingsSection(title = stringResource(R.string.settings_apps_tags_and_qr_code), padded = false) {
-            Column {
-                ActionRow(
-                    icon = Icons.Default.Apps,
-                    label = stringResource(R.string.settings_manage_blocked_apps),
-                    enabled = editable,
-                    onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) }
-                )
-                HorizontalDivider()
-                ActionRow(
-                    icon = Icons.Default.Nfc,
-                    label = stringResource(R.string.settings_write_nfc_tag),
-                    enabled = editable,
-                    onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
-                )
-                HorizontalDivider()
-                ActionRow(
-                    icon = Icons.Default.Info,
-                    label = stringResource(R.string.settings_read_nfc_tag),
-                    onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
-                )
-                HorizontalDivider()
-                ActionRow(
-                    icon = Icons.Default.QrCode2,
-                    label = stringResource(R.string.title_activity_qr_code),
-                    enabled = editable,
-                    onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
-                )
-                HorizontalDivider()
-                // Adding another phone's code waits for the session to end; that's checked there
-                ActionRow(
-                    icon = Icons.Default.QrCodeScanner,
-                    label = stringResource(R.string.qr_read_read_qr_code),
-                    subtitle = stringResource(R.string.settings_add_a_code_from_another),
-                    onClick = { context.startActivity(Intent(context, QrReadActivity::class.java)) }
-                )
-            }
+        // What can be used during a round. Changing it during a session could loosen it, so it waits
+        SettingsSection(title = stringResource(R.string.settings_allowed_apps_section), padded = false) {
+            ActionRow(
+                icon = Icons.Default.Apps,
+                label = stringResource(R.string.settings_manage_allowed_apps),
+                enabled = editable,
+                onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) }
+            )
         }
 
-        // Removing a code or making a new one only tightens, so both work during a session
-        SettingsSection(title = stringResource(R.string.settings_qr_codes_this_phone_accepts)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_this_phone_s_code), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.settings_made_with_create_qr_code),
+        SettingsSection(title = stringResource(R.string.settings_cover_screen)) {
+            SettingsSwitchRow(
+                label = stringResource(R.string.settings_cover_the_screen_during_a),
+                caption = stringResource(R.string.settings_cover_caption),
+                checked = overlayEnabled,
+                enabled = editable,
+                onCheckedChange = {
+                    overlayEnabled = it
+                    prefs.edit { putBoolean(AppSettings.KEY_OVERLAY_ENABLED, it) }
+                }
+            )
+            if (overlayEnabled) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = editable) {
+                            context.startActivity(Intent(context, OverlayAppsActivity::class.java))
+                        }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = stringResource(R.string.settings_allowed_apps),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = if (overlayAppCount == 0) stringResource(R.string.settings_none_chosen)
+                               else stringResource(R.string.settings_count_of_max, overlayAppCount, AppSettings.OVERLAY_MAX_APPS),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (editable) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    )
+                }
+                if (overlayAppCount > 0) {
+                    Text(text = overlayAppNames,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                TextButton(onClick = { confirmNewCode = true }) { Text(stringResource(R.string.settings_make_new)) }
-            }
-            joinedCodes.forEach { (key, name) ->
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(name, style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(R.string.settings_added_from_another_phone),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    val removeName = stringResource(R.string.common_remove_named, name)
-                    TextButton(
-                        onClick = {
-                            QrCodes.remove(context, key)
-                            joinedCodes = QrCodes.joined(context)
-                        },
-                        modifier = Modifier.semantics { contentDescription = removeName }
-                    ) { Text(stringResource(R.string.settings_remove)) }
+                if (overlayAppCount == 0) {
+                    Text(text = stringResource(R.string.settings_with_no_allowed_apps_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
-            if (joinedCodes.isEmpty()) {
-                Text(stringResource(R.string.settings_to_share_codes_in_the),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
-        if (confirmNewCode) {
-            AlertDialog(
-                onDismissRequest = { confirmNewCode = false },
-                title = { Text(stringResource(R.string.settings_make_a_new_code)) },
-                text = {
-                    Text(
-                        stringResource(R.string.settings_new_code_warning)
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        QrCodes.newOwnKey(context)
-                        confirmNewCode = false
-                        Toast.makeText(context, R.string.settings_new_code_made_print_it, Toast.LENGTH_SHORT).show()
-                    }) { Text(stringResource(R.string.settings_make_new)) }
-                },
-                dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text(stringResource(R.string.main_cancel)) } }
+
+        SettingsSection(title = stringResource(R.string.settings_pauses_during_focus)) {
+            Text(text = stringResource(R.string.settings_pauses_allowed_per_focus),
+                style = MaterialTheme.typography.bodyMedium
             )
+            ChipScrollRow(bleed = 16.dp) {
+                listOf(0, 1, 3, 5).forEach { count ->
+                    val label = if (count == 0) stringResource(R.string.common_none) else count.toString()
+                    TapodoroChip(
+                        selected = breaksAllowed == count,
+                        enabled = editable,
+                        onClick = {
+                            breaksAllowed = count
+                            prefs.edit { putInt(AppSettings.KEY_BREAKS_ALLOWED, count) }
+                        },
+                        label = { Text(label) }
+                    )
+                }
+            }
+            if (breaksAllowed > 0) {
+                Text(text = stringResource(R.string.settings_pause_length),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                ChipScrollRow(bleed = 16.dp) {
+                    listOf(1, 5, 10).forEach { minutes ->
+                        TapodoroChip(
+                            selected = breakMinutes == minutes,
+                            enabled = editable,
+                            onClick = {
+                                breakMinutes = minutes
+                                prefs.edit { putInt(AppSettings.KEY_BREAK_MINUTES, minutes) }
+                            },
+                            label = { Text(minutesText(minutes)) }
+                        )
+                    }
+                }
+            }
         }
 
         SettingsSection(title = stringResource(R.string.settings_focus_cycle)) {
@@ -410,105 +410,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     longBreakEvery = it
                     prefs.edit { putInt(AppSettings.KEY_LONG_BREAK_EVERY, it) }
                 }
-            }
-        }
-
-        // Rests and main breaks for a working day, set to match the user's job
-        SettingsSection(title = stringResource(R.string.settings_work_shift)) {
-            SettingsSwitchRow(
-                label = stringResource(R.string.settings_shift_breaks),
-                caption = stringResource(R.string.settings_shift_breaks_caption),
-                checked = shiftBreaks,
-                enabled = editable,
-                onCheckedChange = {
-                    shiftBreaks = it
-                    prefs.edit { putBoolean(WorkShift.KEY_ENABLED, it) }
-                    if (!it) WorkShift.end(context)
-                }
-            )
-            if (shiftBreaks) {
-                // A preset fills in every value below; changing one makes the rules Custom
-                Text(stringResource(R.string.shift_rules), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
-                ChipScrollRow(bleed = 16.dp) {
-                    WorkShift.Preset.entries.forEach { p ->
-                        TapodoroChip(
-                            selected = shiftPreset == p,
-                            enabled = editable,
-                            onClick = {
-                                WorkShift.setPreset(context, p)
-                                shiftPreset = p
-                                shiftRules = WorkShift.rules(context)
-                            },
-                            label = { Text(stringResource(p.nameRes)) }
-                        )
-                    }
-                }
-                fun change(update: (ShiftRules) -> ShiftRules) {
-                    WorkShift.setCustom(context, update)
-                    shiftPreset = WorkShift.Preset.CUSTOM
-                    shiftRules = WorkShift.rules(context)
-                }
-                fun lengthLabel(minutes: Int) = if (minutes == 0) context.getString(R.string.settings_off) else Texts.minutes(context, minutes)
-                val meal1 = shiftRules.meals.getOrNull(0)
-                val meal2 = shiftRules.meals.getOrNull(1)
-                SettingsChipRow(
-                    title = stringResource(R.string.shift_rest_length),
-                    options = WorkShift.REST_LENGTH_OPTIONS,
-                    selected = shiftRules.restMinutes,
-                    enabled = editable,
-                    label = ::lengthLabel
-                ) { v -> change { it.copy(restMinutes = v) } }
-                if (shiftRules.restMinutes > 0) {
-                    SettingsChipRow(
-                        title = stringResource(R.string.shift_rest_every),
-                        options = WorkShift.REST_EVERY_OPTIONS,
-                        selected = shiftRules.restEvery,
-                        enabled = editable,
-                        // When the rests fall, not the stretch length: "every 4 h" is hours 2, 6, 10
-                        label = { every ->
-                            val hours = (0..2).map { i -> ShiftRules(1, every, emptyList()).restMidpoint(i) }
-                                .joinToString(", ") { formatHours(it) }
-                            context.getString(R.string.shift_every_hours, hours)
-                        }
-                    ) { v -> change { it.copy(restEvery = v) } }
-                }
-                SettingsChipRow(
-                    title = stringResource(R.string.shift_meal1_length),
-                    options = WorkShift.MEAL1_LENGTH_OPTIONS,
-                    selected = meal1?.minutes ?: 0,
-                    enabled = editable,
-                    label = ::lengthLabel
-                ) { v -> change { r -> r.copy(meals = listOfNotNull(MealRule(v, meal1?.startBy ?: WorkShift.MEAL1_BY_OPTIONS[1]).takeIf { v > 0 }, meal2)) } }
-                if (meal1 != null) {
-                    SettingsChipRow(
-                        title = stringResource(R.string.shift_meal_start_by),
-                        options = WorkShift.MEAL1_BY_OPTIONS,
-                        selected = meal1.startBy,
-                        enabled = editable,
-                        label = { context.getString(R.string.shift_by_hour, it / 60) }
-                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1.copy(startBy = v), meal2)) } }
-                    SettingsChipRow(
-                        title = stringResource(R.string.shift_meal2_length),
-                        options = WorkShift.MEAL2_LENGTH_OPTIONS,
-                        selected = meal2?.minutes ?: 0,
-                        enabled = editable,
-                        label = ::lengthLabel
-                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, MealRule(v, meal2?.startBy ?: WorkShift.MEAL2_BY_OPTIONS[2]).takeIf { v > 0 })) } }
-                    if (meal2 != null) {
-                        SettingsChipRow(
-                            title = stringResource(R.string.shift_meal_start_by),
-                            options = WorkShift.MEAL2_BY_OPTIONS,
-                            selected = meal2.startBy,
-                            enabled = editable,
-                            label = { context.getString(R.string.shift_by_hour, it / 60) }
-                        ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, meal2.copy(startBy = v))) } }
-                    }
-                }
-                Text(
-                    stringResource(R.string.shift_rules_caption),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -690,6 +591,217 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        SettingsSection(title = stringResource(R.string.settings_notifications)) {
+            SettingsSwitchRow(
+                label = stringResource(R.string.settings_dnd_label),
+                caption = stringResource(R.string.settings_dnd_caption),
+                checked = dndEnabled,
+                enabled = editable,
+                onCheckedChange = { on ->
+                    if (on && !FocusDnd.hasAccess(context)) {
+                        prefs.edit { putBoolean(AppSettings.KEY_DND_DURING_ROUNDS, true) }
+                        Toast.makeText(context, R.string.settings_dnd_access_needed, Toast.LENGTH_LONG).show()
+                        runCatching {
+                            context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                        }
+                    } else {
+                        setDnd(on)
+                    }
+                }
+            )
+        }
+
+        // Rests and main breaks for a working day, set to match the user's job
+        SettingsSection(title = stringResource(R.string.settings_work_shift)) {
+            SettingsSwitchRow(
+                label = stringResource(R.string.settings_shift_breaks),
+                caption = stringResource(R.string.settings_shift_breaks_caption),
+                checked = shiftBreaks,
+                enabled = editable,
+                onCheckedChange = {
+                    shiftBreaks = it
+                    prefs.edit { putBoolean(WorkShift.KEY_ENABLED, it) }
+                    if (!it) WorkShift.end(context)
+                }
+            )
+            if (shiftBreaks) {
+                // A preset fills in every value below; changing one makes the rules Custom
+                Text(stringResource(R.string.shift_rules), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                ChipScrollRow(bleed = 16.dp) {
+                    WorkShift.Preset.entries.forEach { p ->
+                        TapodoroChip(
+                            selected = shiftPreset == p,
+                            enabled = editable,
+                            onClick = {
+                                WorkShift.setPreset(context, p)
+                                shiftPreset = p
+                                shiftRules = WorkShift.rules(context)
+                            },
+                            label = { Text(stringResource(p.nameRes)) }
+                        )
+                    }
+                }
+                fun change(update: (ShiftRules) -> ShiftRules) {
+                    WorkShift.setCustom(context, update)
+                    shiftPreset = WorkShift.Preset.CUSTOM
+                    shiftRules = WorkShift.rules(context)
+                }
+                fun lengthLabel(minutes: Int) = if (minutes == 0) context.getString(R.string.settings_off) else Texts.minutes(context, minutes)
+                val meal1 = shiftRules.meals.getOrNull(0)
+                val meal2 = shiftRules.meals.getOrNull(1)
+                SettingsChipRow(
+                    title = stringResource(R.string.shift_rest_length),
+                    options = WorkShift.REST_LENGTH_OPTIONS,
+                    selected = shiftRules.restMinutes,
+                    enabled = editable,
+                    label = ::lengthLabel
+                ) { v -> change { it.copy(restMinutes = v) } }
+                if (shiftRules.restMinutes > 0) {
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_rest_every),
+                        options = WorkShift.REST_EVERY_OPTIONS,
+                        selected = shiftRules.restEvery,
+                        enabled = editable,
+                        // When the rests fall, not the stretch length: "every 4 h" is hours 2, 6, 10
+                        label = { every ->
+                            val hours = (0..2).map { i -> ShiftRules(1, every, emptyList()).restMidpoint(i) }
+                                .joinToString(", ") { formatHours(it) }
+                            context.getString(R.string.shift_every_hours, hours)
+                        }
+                    ) { v -> change { it.copy(restEvery = v) } }
+                }
+                SettingsChipRow(
+                    title = stringResource(R.string.shift_meal1_length),
+                    options = WorkShift.MEAL1_LENGTH_OPTIONS,
+                    selected = meal1?.minutes ?: 0,
+                    enabled = editable,
+                    label = ::lengthLabel
+                ) { v -> change { r -> r.copy(meals = listOfNotNull(MealRule(v, meal1?.startBy ?: WorkShift.MEAL1_BY_OPTIONS[1]).takeIf { v > 0 }, meal2)) } }
+                if (meal1 != null) {
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_meal_start_by),
+                        options = WorkShift.MEAL1_BY_OPTIONS,
+                        selected = meal1.startBy,
+                        enabled = editable,
+                        label = { context.getString(R.string.shift_by_hour, it / 60) }
+                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1.copy(startBy = v), meal2)) } }
+                    SettingsChipRow(
+                        title = stringResource(R.string.shift_meal2_length),
+                        options = WorkShift.MEAL2_LENGTH_OPTIONS,
+                        selected = meal2?.minutes ?: 0,
+                        enabled = editable,
+                        label = ::lengthLabel
+                    ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, MealRule(v, meal2?.startBy ?: WorkShift.MEAL2_BY_OPTIONS[2]).takeIf { v > 0 })) } }
+                    if (meal2 != null) {
+                        SettingsChipRow(
+                            title = stringResource(R.string.shift_meal_start_by),
+                            options = WorkShift.MEAL2_BY_OPTIONS,
+                            selected = meal2.startBy,
+                            enabled = editable,
+                            label = { context.getString(R.string.shift_by_hour, it / 60) }
+                        ) { v -> change { r -> r.copy(meals = listOfNotNull(meal1, meal2.copy(startBy = v))) } }
+                    }
+                }
+                Text(
+                    stringResource(R.string.shift_rules_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Writing a tag or showing the QR code during a session could loosen it, so those wait;
+        // reading a tag is always safe
+        SettingsSection(title = stringResource(R.string.settings_your_key), padded = false) {
+            Column {
+                ActionRow(
+                    icon = Icons.Default.Nfc,
+                    label = stringResource(R.string.settings_write_nfc_tag),
+                    enabled = editable,
+                    onClick = { context.startActivity(Intent(context, NfcWriteActivity::class.java)) }
+                )
+                HorizontalDivider()
+                ActionRow(
+                    icon = Icons.Default.Info,
+                    label = stringResource(R.string.settings_read_nfc_tag),
+                    onClick = { context.startActivity(Intent(context, NfcReadActivity::class.java)) }
+                )
+                HorizontalDivider()
+                ActionRow(
+                    icon = Icons.Default.QrCode2,
+                    label = stringResource(R.string.title_activity_qr_code),
+                    enabled = editable,
+                    onClick = { context.startActivity(Intent(context, QrCodeActivity::class.java)) }
+                )
+                HorizontalDivider()
+                // Adding another phone's code waits for the session to end; that's checked there
+                ActionRow(
+                    icon = Icons.Default.QrCodeScanner,
+                    label = stringResource(R.string.qr_read_read_qr_code),
+                    subtitle = stringResource(R.string.settings_add_a_code_from_another),
+                    onClick = { context.startActivity(Intent(context, QrReadActivity::class.java)) }
+                )
+            }
+        }
+
+        // Removing a code or making a new one only tightens, so both work during a session
+        SettingsSection(title = stringResource(R.string.settings_qr_codes_this_phone_accepts)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_this_phone_s_code), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.settings_made_with_create_qr_code),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = { confirmNewCode = true }) { Text(stringResource(R.string.settings_make_new)) }
+            }
+            joinedCodes.forEach { (key, name) ->
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.settings_added_from_another_phone),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    val removeName = stringResource(R.string.common_remove_named, name)
+                    TextButton(
+                        onClick = {
+                            QrCodes.remove(context, key)
+                            joinedCodes = QrCodes.joined(context)
+                        },
+                        modifier = Modifier.semantics { contentDescription = removeName }
+                    ) { Text(stringResource(R.string.settings_remove)) }
+                }
+            }
+            if (joinedCodes.isEmpty()) {
+                Text(stringResource(R.string.settings_to_share_codes_in_the),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (confirmNewCode) {
+            AlertDialog(
+                onDismissRequest = { confirmNewCode = false },
+                title = { Text(stringResource(R.string.settings_make_a_new_code)) },
+                text = {
+                    Text(
+                        stringResource(R.string.settings_new_code_warning)
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        QrCodes.newOwnKey(context)
+                        confirmNewCode = false
+                        Toast.makeText(context, R.string.settings_new_code_made_print_it, Toast.LENGTH_SHORT).show()
+                    }) { Text(stringResource(R.string.settings_make_new)) }
+                },
+                dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text(stringResource(R.string.main_cancel)) } }
+            )
+        }
+
         SettingsSection(title = stringResource(R.string.settings_strict_mode)) {
             SettingsSwitchRow(
                 label = stringResource(R.string.settings_strict_mode_2),
@@ -751,107 +863,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     )
                 }
             }
-        }
-
-        SettingsSection(title = stringResource(R.string.settings_pauses_during_focus)) {
-            Text(text = stringResource(R.string.settings_pauses_allowed_per_focus),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            ChipScrollRow(bleed = 16.dp) {
-                listOf(0, 1, 3, 5).forEach { count ->
-                    val label = if (count == 0) stringResource(R.string.common_none) else count.toString()
-                    TapodoroChip(
-                        selected = breaksAllowed == count,
-                        enabled = editable,
-                        onClick = {
-                            breaksAllowed = count
-                            prefs.edit { putInt(AppSettings.KEY_BREAKS_ALLOWED, count) }
-                        },
-                        label = { Text(label) }
-                    )
-                }
-            }
-            if (breaksAllowed > 0) {
-                Text(text = stringResource(R.string.settings_pause_length),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                ChipScrollRow(bleed = 16.dp) {
-                    listOf(1, 5, 10).forEach { minutes ->
-                        TapodoroChip(
-                            selected = breakMinutes == minutes,
-                            enabled = editable,
-                            onClick = {
-                                breakMinutes = minutes
-                                prefs.edit { putInt(AppSettings.KEY_BREAK_MINUTES, minutes) }
-                            },
-                            label = { Text(minutesText(minutes)) }
-                        )
-                    }
-                }
-            }
-        }
-
-        SettingsSection(title = stringResource(R.string.settings_lock_screen)) {
-            SettingsSwitchRow(
-                label = stringResource(R.string.settings_cover_the_screen_during_a),
-                caption = stringResource(R.string.settings_cover_caption),
-                checked = overlayEnabled,
-                enabled = editable,
-                onCheckedChange = {
-                    overlayEnabled = it
-                    prefs.edit { putBoolean(AppSettings.KEY_OVERLAY_ENABLED, it) }
-                }
-            )
-            if (overlayEnabled) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = editable) {
-                            context.startActivity(Intent(context, OverlayAppsActivity::class.java))
-                        }
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = stringResource(R.string.settings_allowed_apps),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = if (overlayAppCount == 0) stringResource(R.string.settings_none_chosen)
-                               else stringResource(R.string.settings_count_of_max, overlayAppCount, AppSettings.OVERLAY_MAX_APPS),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (editable) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    )
-                }
-                if (overlayAppCount == 0) {
-                    Text(text = stringResource(R.string.settings_with_no_allowed_apps_only),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        SettingsSection(title = stringResource(R.string.settings_notifications)) {
-            SettingsSwitchRow(
-                label = stringResource(R.string.settings_dnd_label),
-                caption = stringResource(R.string.settings_dnd_caption),
-                checked = dndEnabled,
-                enabled = editable,
-                onCheckedChange = { on ->
-                    if (on && !FocusDnd.hasAccess(context)) {
-                        prefs.edit { putBoolean(AppSettings.KEY_DND_DURING_ROUNDS, true) }
-                        Toast.makeText(context, R.string.settings_dnd_access_needed, Toast.LENGTH_LONG).show()
-                        runCatching {
-                            context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                        }
-                    } else {
-                        setDnd(on)
-                    }
-                }
-            )
         }
 
         SettingsSection(title = stringResource(R.string.settings_scheduled_blocking)) {
@@ -983,6 +994,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 isServiceActive = isServiceRunning(context, AppMonitoringService::class.java)
                 overlayAppCount = prefs.getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty().size
+                overlayAppNames = overlayAppNames(context)
                 // Access may have been given (or withdrawn) in Android's settings meanwhile
                 dndEnabled = FocusDnd.isEnabled(context) && FocusDnd.hasAccess(context)
             }
@@ -1182,3 +1194,12 @@ private fun TimeRow(
 /** Minutes into a shift as hours: "2", "1½", "4½". */
 private fun formatHours(minutes: Int): String =
     (minutes / 60).toString() + if (minutes % 60 >= 30) "½" else ""
+
+/** The apps listed on the cover, by name: "Google Maps, MapQuest". Uninstalled ones are left out. */
+private fun overlayAppNames(context: Context): String {
+    val pm = context.packageManager
+    return AppSettings.prefs(context).getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty()
+        .mapNotNull { pkg -> runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull() }
+        .sortedBy { it.lowercase() }
+        .joinToString(", ")
+}

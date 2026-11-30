@@ -16,7 +16,8 @@ import com.garmin.android.connectiq.IQDevice
  * whenever it changes, plus the number of blocked openings this round. The watch counts down
  * on its own from the end time, so nothing is sent each second.
  *
- * Watch to phone: "next" starts the next round early during a break; "sync" asks for the
+ * Watch to phone: "next" starts the next round during a break; "resume" ends a pause early;
+ * "sync" asks for the
  * status (the watch app sends it when it opens). Messages are heard only while this app's
  * process is running: the library's binder mode, where Garmin Connect starts the app to deliver
  * a message, never received anything in testing (Garmin Connect never bound to it).
@@ -38,9 +39,11 @@ object GarminLink {
     private const val KEY_UNTIL = "u"
     private const val KEY_BLOCKED = "b"
     private const val KEY_CAN_START_NEXT = "n"
+    private const val KEY_CAN_RESUME = "r"
     private const val KEY_ACTION = "a"
     private const val ACTION_NEXT = "next"
     private const val ACTION_SYNC = "sync"
+    private const val ACTION_RESUME = "resume"
 
     private val main = Handler(Looper.getMainLooper())
     private val watchApp = IQApp(WATCH_APP_ID)
@@ -143,7 +146,9 @@ object GarminLink {
             // Seconds, which fit Monkey C's 32-bit Number until 2038
             KEY_UNTIL to (status.until / 1000).toInt(),
             KEY_BLOCKED to AppSettings.prefs(context).getInt(AppSettings.KEY_BLOCKED_ATTEMPTS, 0),
-            KEY_CAN_START_NEXT to (status.kind == SessionSurfaces.Kind.BREAK)
+            KEY_CAN_START_NEXT to (status.kind == SessionSurfaces.Kind.BREAK),
+            // A pause mid-round can end early ("Back to focus")
+            KEY_CAN_RESUME to (status.kind == SessionSurfaces.Kind.PAUSE)
         )
     }
 
@@ -154,6 +159,13 @@ object GarminLink {
                 // Same rule as the alert's button: only while a break is waiting
                 ACTION_NEXT -> if (FocusRestart.restartAt(appContext) > 0) FocusRestart.startNextRoundSoon(appContext)
                 ACTION_SYNC -> push(appContext, force = true)
+                // Ends a pause early; the round's foreground service is running, so it may be started
+                ACTION_RESUME -> if (breakEndAt(appContext) > 0) runCatching {
+                    appContext.startService(
+                        android.content.Intent(appContext, AppMonitoringService::class.java)
+                            .setAction(AppMonitoringService.ACTION_END_BREAK)
+                    )
+                }.onFailure { Log.w(TAG, "Couldn't end the pause", it) }
             }
         }
     }

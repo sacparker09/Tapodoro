@@ -134,11 +134,7 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
     val hasUsage = remember(resumes) { hasUsageStatsPermission(context) }
     val hasOverlay = remember(resumes) { Settings.canDrawOverlays(context) }
     var hasNotifications by remember(resumes) { mutableStateOf(notificationsAllowed(context)) }
-    val blockedCount by produceState(0, resumes) {
-        value = withContext(Dispatchers.IO) {
-            (context.applicationContext as App).database.blockedAppDao().getAllBlockedAppsList().size
-        }
-    }
+    val allowedCount = remember(resumes) { AllowedApps.chosen(context).size }
 
     fun next() = scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
 
@@ -157,7 +153,7 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
             when (page) {
                 0 -> WelcomePage()
                 1 -> PermissionsPage(hasUsage, hasOverlay, hasNotifications, onNotifications = { hasNotifications = it })
-                2 -> BlockedAppsPage(blockedCount)
+                2 -> AllowedAppsPage(allowedCount)
                 else -> KeyPage()
             }
         }
@@ -199,7 +195,7 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
                     // Tapodoro can't block anything without these two
                     1 -> Button(onClick = { next() }, enabled = hasUsage && hasOverlay) { Text(stringResource(R.string.onboarding_continue)) }
                     2 -> Button(onClick = { next() }) {
-                        Text(stringResource(if (blockedCount == 0) R.string.onboarding_skip_for_now else R.string.onboarding_continue))
+                        Text(stringResource(R.string.onboarding_continue))
                     }
                     else -> Button(onClick = onFinish) { Text(stringResource(R.string.onboarding_finish)) }
                 }
@@ -325,9 +321,9 @@ private fun PermissionCard(title: String, why: String, granted: Boolean, onAllow
 }
 
 @Composable
-private fun BlockedAppsPage(blockedCount: Int) = Page {
+private fun AllowedAppsPage(allowedCount: Int) = Page {
     val context = LocalContext.current
-    Text(stringResource(R.string.onboarding_apps_to_block), style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.onboarding_apps_to_allow), style = MaterialTheme.typography.headlineSmall)
     Text(
         stringResource(R.string.onboarding_apps_text),
         style = MaterialTheme.typography.bodyMedium,
@@ -336,10 +332,10 @@ private fun BlockedAppsPage(blockedCount: Int) = Page {
     Button(
         onClick = { context.startActivity(Intent(context, AppSelectionActivity::class.java)) },
         modifier = Modifier.fillMaxWidth().height(52.dp)
-    ) { Text(stringResource(if (blockedCount == 0) R.string.onboarding_choose_apps else R.string.onboarding_change_apps)) }
+    ) { Text(stringResource(if (allowedCount == 0) R.string.onboarding_choose_apps else R.string.onboarding_change_apps)) }
     Text(
-        if (blockedCount == 0) stringResource(R.string.onboarding_no_apps_yet)
-        else pluralStringResource(R.plurals.onboarding_apps_blocked, blockedCount, blockedCount),
+        if (allowedCount == 0) stringResource(R.string.onboarding_no_apps_yet)
+        else pluralStringResource(R.plurals.onboarding_apps_allowed, allowedCount, allowedCount),
         style = MaterialTheme.typography.bodyLarge
     )
 }

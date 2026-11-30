@@ -83,7 +83,7 @@
 ## 🚀 Getting Started
 
 1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest).
-2. **First run** — Tapodoro walks you through the two permissions it needs (Usage access and Display over other apps), the apps to block, and making a key.
+2. **First run** — Tapodoro walks you through the two permissions it needs (Usage access and Display over other apps), the apps to allow (everything else is blocked during a round), and making a key.
 3. **Make a key** — Write an NFC tag or create a QR code, and keep it somewhere you have to get up for.
 4. **Start a round** — Pick a length and a label and tap **Start Focus**.
 

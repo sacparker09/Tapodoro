@@ -16,6 +16,8 @@ class App : Application() {
         super.onCreate()
         createNotificationChannel()
         RoundAlerts.createChannel(this)
+        // Blocked list to allowed list, once
+        AllowedApps.migrate(this)
         trackForegroundForStrictMode()
         GarminLink.start(this)
     }

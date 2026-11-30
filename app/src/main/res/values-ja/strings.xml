@@ -15,11 +15,11 @@
     <string name="shortcut_start_session_disabled">Tapodoro のショートカットは現在使用できません。</string>
     <string name="fork_notice">Tapodoro は Chris Johnson 氏の TapBlok（github.com/cajdata/TapBlok）をもとに、Apache License 2.0 に基づいて使用・改変しています。</string>
     <string name="trademark_notice">Tapodoro は独立したアプリであり、Francesco Cirillo 氏とは提携・関連・承認の関係にありません。Pomodoro Technique® および Pomodoro® は Francesco Cirillo 氏の登録商標です。</string>
-    <string name="app_selection_select_apps_to_block">ブロックするアプリを選択</string>
+    <string name="app_selection_select_apps_to_allow">許可するアプリ</string>
     <string name="app_selection_select_all">すべて選択</string>
     <string name="app_selection_unselect_all">すべて解除</string>
     <string name="app_selection_search_apps">アプリを検索</string>
-    <string name="app_selection_always_available">常に使えるため表示されないアプリ：電話、メッセージ、カメラ、時計、設定</string>
+    <string name="app_selection_always_available">チェックしたアプリは集中中も使えます。それ以外のアプリは、あとからインストールしたものも含めてブロックされます。常に使えるため一覧にないもの：電話、メッセージ、カメラ、時計、設定。</string>
     <string name="blocking_blocked">ブロック中</string>
     <string name="blocking_unlocks_in">ロック解除まで</string>
     <string name="blocking_go_home">ホームに戻る</string>
@@ -49,7 +49,7 @@
     <string name="main_add_2">追加</string>
     <string name="main_reports">レポート</string>
     <string name="main_scan_qr_code">QRコードをスキャン</string>
-    <string name="main_blocked_apps_nfc_tags_qr">ブロックするアプリ、NFCタグ、QRコード、集中サイクル</string>
+    <string name="main_allowed_apps_nfc_tags_qr">許可するアプリ、NFCタグ、QRコード、集中サイクル</string>
     <string name="main_focus_stopped">集中を停止しました。</string>
     <string name="main_this_qr_code_isn_t">このQRコードはこのスマートフォンに追加されていません。セッション中はコードを追加できません。</string>
     <string name="main_code_added_focus_started">コードを追加し、集中を開始しました。</string>
@@ -71,7 +71,7 @@
     <string name="onboarding_two_permissions">2つの権限</string>
     <string name="onboarding_tapodoro_needs_these_to_block">アプリをブロックするために必要です。データはすべてこのスマートフォンに保存され、アプリはインターネットに接続しません。</string>
     <string name="onboarding_allow">許可</string>
-    <string name="onboarding_apps_to_block">ブロックするアプリ</string>
+    <string name="onboarding_apps_to_allow">許可するアプリ</string>
     <string name="onboarding_your_key_optional">あなたの鍵（任意）</string>
     <string name="onboarding_write_an_nfc_tag">NFCタグに書き込む</string>
     <string name="onboarding_any_ntag213_215_or_216">NTAG213・215・216 のシールならどれでも使えます。1枚のタグで家中のスマートフォンに使えます。</string>
@@ -82,7 +82,7 @@
     <string name="onboarding_lets_tapodoro_show_the_block">ブロック中のアプリの上にブロック画面を表示できるようにします。</string>
     <string name="onboarding_notifications_recommended">通知（推奨）</string>
     <string name="onboarding_shows_the_countdown_while_you">集中中はカウントダウンを表示し、休憩の終わりが近づくとお知らせします。</string>
-    <string name="overlay_apps_allowed_apps">許可するアプリ</string>
+    <string name="overlay_apps_allowed_apps">カバー画面に表示するアプリ</string>
     <string name="qr_code_share_or_print">共有または印刷</string>
     <string name="qr_code_code_settings_optional">コードの設定（任意）</string>
     <string name="qr_code_couldn_t_make_the_picture">画像を作成できませんでした。</string>
@@ -120,8 +120,8 @@
     <string name="settings_hold_duration">押し続ける時間</string>
     <string name="settings_pauses_allowed_per_focus">1ラウンドで使える一時停止の回数</string>
     <string name="settings_pause_length">一時停止の時間</string>
-    <string name="settings_allowed_apps">許可するアプリ</string>
-    <string name="settings_with_no_allowed_apps_only">許可するアプリがない場合、セッション中に使えるのは Tapodoro、通話、アラーム、カメラだけです。</string>
+    <string name="settings_allowed_apps">カバー画面に表示するアプリ</string>
+    <string name="settings_with_no_allowed_apps_only">カバー画面にはまだショートカットがありません。許可したアプリは「使えるアプリをすべて表示」ボタンから開けます。</string>
     <string name="settings_days">曜日</string>
     <string name="settings_select_at_least_one_day">スケジュールを使うには、1つ以上の曜日を選択してください。</string>
     <string name="settings_privacy_everything_stays_on_this">プライバシー：データはすべてこのスマートフォンに保存されます。Tapodoro はインターネットに接続せず、データを収集しません。</string>
@@ -130,8 +130,9 @@
     <string name="settings_name">名前</string>
     <string name="settings_rename">名前を変更</string>
     <string name="settings_done">完了</string>
-    <string name="settings_apps_tags_and_qr_code">アプリ、タグ、QRコード</string>
-    <string name="settings_manage_blocked_apps">ブロックするアプリを管理</string>
+    <string name="settings_your_key">あなたの鍵</string>
+    <string name="settings_allowed_apps_section">許可するアプリ</string>
+    <string name="settings_manage_allowed_apps">許可するアプリを管理</string>
     <string name="settings_write_nfc_tag">NFCタグに書き込む</string>
     <string name="settings_read_nfc_tag">NFCタグを読み取る</string>
     <string name="settings_add_a_code_from_another">家族の別のスマートフォンのコードを追加</string>
@@ -149,7 +150,7 @@
     <string name="settings_strict_mode_2">厳格モード</string>
     <string name="settings_emergency_override">緊急停止</string>
     <string name="settings_pauses_during_focus">集中中の一時停止</string>
-    <string name="settings_lock_screen">ロック画面</string>
+    <string name="settings_cover_screen">カバー画面</string>
     <string name="settings_cover_the_screen_during_a">セッション中は画面を覆う</string>
     <string name="settings_scheduled_blocking">スケジュールでブロック</string>
     <string name="settings_start_sessions_on_a_schedule">スケジュールでセッションを開始</string>
@@ -190,7 +191,7 @@
     <string name="settings_label_colour_description">%1$s の色：%2$s。変更</string>
     <string name="settings_labels_help">ラウンドを始める前にメイン画面でラベルを選びます。ステータスと通知にラウンド名として表示され、集中時間が「今日」カードとレポートに集計されます。名前を変更しても履歴は残ります。</string>
     <string name="settings_strict_mode_caption">セッションは Tapodoro を開いた状態でスキャンしないと停止できません。ブロック画面でスキャンすると、そのアプリだけが一時的に解除されます。</string>
-    <string name="settings_cover_caption">全画面のカウントダウンが、許可するアプリ、Tapodoro、通話、メッセージ、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
+    <string name="settings_cover_caption">全画面のカウントダウンが、許可したアプリ、Tapodoro、通話、メッセージ、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
     <string name="settings_none_chosen">未選択</string>
     <string name="settings_automation_caption">Tasker、MacroDroid、Samsung のルーティンなどのアプリから、io.github.sacparker09.tapodoro.SCHEDULE_START または SCHEDULE_STOP を送信してセッションを開始・停止できます</string>
     <string name="settings_colour_for">%1$s の色</string>
@@ -213,6 +214,7 @@
     <string name="main_pill_paused">一時停止 %1$s</string>
     <string name="main_pill_break">休憩 %1$s</string>
     <string name="status_paused">一時停止中</string>
+    <string name="pause_end_now">集中に戻る</string>
     <string name="status_focusing">集中中</string>
     <string name="status_ready">集中の準備ができました</string>
     <string name="status_focus_starts_again">休憩は %1$s に終了</string>
@@ -322,12 +324,12 @@
     <string name="onboarding_bullet_key">途中でやめるにはひと手間かかります。部屋の反対側に置いた NFCタグや QRコードが必要です。</string>
     <string name="onboarding_usage_why">ラウンド中にどのアプリが開いているかを確認し、ブロック中のアプリを覆えるようにします。一覧から Tapodoro を探してオンにしてください。</string>
     <string name="onboarding_allowed">許可済み</string>
-    <string name="onboarding_apps_text">気が散るアプリを選びましょう：SNS、動画、ゲーム、ブラウザなど。通話、アラーム、カメラ、Tapodoro 自体はブロックされません。</string>
-    <string name="onboarding_choose_apps">ブロックするアプリを選ぶ</string>
-    <string name="onboarding_change_apps">ブロックするアプリを変更</string>
-    <string name="onboarding_no_apps_yet">まだアプリが選ばれていません。あとで設定からも選べます。</string>
-    <plurals name="onboarding_apps_blocked">
-        <item quantity="other">ラウンド中は %d 個のアプリをブロックします。</item>
+    <string name="onboarding_apps_text">ラウンド中は、許可したアプリ以外はすべてブロックされます。地図、音楽、仕事のアプリなど、必要なものを選びましょう。通話、アラーム、カメラ、Tapodoro 自体は常に使えます。</string>
+    <string name="onboarding_choose_apps">許可するアプリを選ぶ</string>
+    <string name="onboarding_change_apps">許可するアプリを変更</string>
+    <string name="onboarding_no_apps_yet">まだ何も許可されていないため、ラウンド中はすべてのアプリがブロックされます。あとから設定で変更できます。</string>
+    <plurals name="onboarding_apps_allowed">
+        <item quantity="other">ラウンド中に %d 個のアプリを使えます。</item>
     </plurals>
     <string name="onboarding_key_text">ラウンドは時間が終わるまで続きます。タップで開始・停止できるように鍵を作り、立ち上がらないと届かない場所に置きましょう。別の部屋、引き出し、冷蔵庫の扉など。</string>
     <string name="onboarding_no_key">まだ鍵がない場合は、メイン画面からラウンドを開始できます。そこの緊急停止ボタンを押し続ければ、いつでもラウンドを止められます。</string>
@@ -364,8 +366,11 @@
     <string name="tile_tap_to_open">タップして開く</string>
     <string name="cover_until_stopped">集中を停止するまで</string>
     <string name="cover_minimize">30秒間最小化</string>
-    <string name="cover_no_allowed_apps">許可するアプリが選ばれていません。集中時間以外のときに、Tapodoro の設定で選んでください。</string>
+    <string name="cover_no_allowed_apps">まだアプリがありません。集中時間以外のときに、Tapodoro の設定の「カバー画面に表示するアプリ」で選んでください。</string>
     <string name="cover_open_tapodoro">Tapodoro を開く</string>
+    <string name="cover_all_apps">使えるアプリをすべて表示</string>
+    <string name="cover_all_apps_title">集中中に使えるアプリ</string>
+    <string name="cover_back">戻る</string>
     <string name="cover_focusing">集中中</string>
 
     <!-- Round end and length picker -->
@@ -399,7 +404,7 @@
     <!-- QR codes, allowed apps, NFC writing -->
     <string name="qr_code_named">%1$s のコード</string>
     <string name="qr_household_code">家族のコード %1$s</string>
-    <string name="overlay_apps_help">ロック画面から開けるアプリを最大 %1$d 個選べます（%2$d/%1$d 個選択中）。ブロックするアプリは表示されません。</string>
+    <string name="overlay_apps_help">ロック画面から開けるアプリを最大 %1$d 個選べます（%2$d/%1$d 個選択中）。許可したアプリだけが表示されます。</string>
     <string name="overlay_locked">セッション中は変更できません。</string>
     <string name="nfc_write_unsupported">この種類のタグには対応していません。NTAG213/215/216 のタグを使ってください。</string>
     <string name="nfc_write_read_only">このタグは読み取り専用です！</string>

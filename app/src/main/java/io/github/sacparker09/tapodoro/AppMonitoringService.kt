@@ -14,7 +14,6 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.edit
-import io.github.sacparker09.tapodoro.database.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -25,9 +24,7 @@ import kotlinx.coroutines.launch
 class AppMonitoringService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO)
-    private lateinit var db: AppDatabase
     private lateinit var prefs: android.content.SharedPreferences
-    @Volatile private var blockedApps: Set<String> = emptySet()
     @Volatile private var isBreakActive = false
     private var isMonitoring = false
     private var breakTimer: CountDownTimer? = null
@@ -51,6 +48,8 @@ class AppMonitoringService : Service() {
         const val SESSION_ENDED_NOTIFICATION_ID = 3
         const val CHANNEL_ID = "app_monitoring_channel"
         const val ACTION_START_BREAK = "io.github.sacparker09.tapodoro.ACTION_START_BREAK"
+        // Ends a pause early: blocking resumes and the unused minutes come off the round
+        const val ACTION_END_BREAK = "io.github.sacparker09.tapodoro.ACTION_END_BREAK"
         const val ACTION_UNLOCK_APP = "io.github.sacparker09.tapodoro.ACTION_UNLOCK_APP"
         const val EXTRA_UNLOCK_PACKAGE = "io.github.sacparker09.tapodoro.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
@@ -64,7 +63,6 @@ class AppMonitoringService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        db = AppDatabase.getDatabase(this)
         prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
         overlay = SessionCover(this)
         // Foreground straight away: a session stopped right after starting (a quick double scan)
@@ -97,6 +95,11 @@ class AppMonitoringService : Service() {
             return START_STICKY
         }
 
+        if (intent?.action == ACTION_END_BREAK) {
+            endBreakEarly()
+            return START_STICKY
+        }
+
         if (intent?.action == ACTION_UNLOCK_APP) {
             intent.getStringExtra(EXTRA_UNLOCK_PACKAGE)?.let { unlockPackage ->
                 val minutes = prefs.getInt(AppSettings.KEY_UNLOCK_MINUTES, AppSettings.DEFAULT_UNLOCK_MINUTES)
@@ -123,14 +126,6 @@ class AppMonitoringService : Service() {
 
         if (isMonitoring) return START_STICKY
         isMonitoring = true
-
-        serviceScope.launch {
-            db.blockedAppDao().getAllBlockedApps().collect { list ->
-                blockedApps = list.map { it.packageName }.toSet()
-                overlay.updateBlocked(blockedApps)
-                if (BuildConfig.DEBUG) Log.d("AppMonitoringService", "Blocked apps updated from DB: $blockedApps")
-            }
-        }
 
         serviceScope.launch {
             val localContext = this@AppMonitoringService
@@ -209,9 +204,9 @@ class AppMonitoringService : Service() {
                 // away) leaves Android's lock screen stuck on black, so wait until it's fully unlocked
                 val settled = deviceUnlockedAndSettled()
                 if (!isBreakActive && settled) {
-                if (foregroundApp != null && foregroundApp in blockedApps &&
-                    foregroundApp != packageName && !isTemporarilyUnlocked(foregroundApp) &&
-                    foregroundApp !in NeverBlocked.alarmApps(localContext)
+                // Anything with a home-screen icon that isn't allowed (AllowedApps)
+                if (foregroundApp != null && AllowedApps.isBlocked(localContext, foregroundApp) &&
+                    !isTemporarilyUnlocked(foregroundApp)
                     ) {
                         val blockIntent = Intent(localContext, BlockingActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -234,6 +229,16 @@ class AppMonitoringService : Service() {
     private fun minutesLeftShown(context: Context): Int {
         val left = sessionTimeLeft(context)
         return if (left < 60_000L) 0 else ((left + 59_999L) / 60_000L).toInt()
+    }
+
+    /** "Back to focus" on the notification during a pause. */
+    private fun endBreakAction(): NotificationCompat.Action {
+        val intent = PendingIntent.getService(
+            this, 12,
+            Intent(this, AppMonitoringService::class.java).setAction(ACTION_END_BREAK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return NotificationCompat.Action.Builder(R.drawable.ic_stat_tapodoro, getString(R.string.pause_end_now), intent).build()
     }
 
     private fun notificationManager() =
@@ -262,6 +267,7 @@ class AppMonitoringService : Service() {
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
+                .addAction(endBreakAction())
             requestLiveUpdate(builder)
         } else if (endAt > 0) {
             // One line, updated each minute: "Writing · Round 2 of 4 · 12 min", then
@@ -313,6 +319,29 @@ class AppMonitoringService : Service() {
         }
         runBreakTimer(breakMillis)
         SessionSurfaces.refresh(this)
+    }
+
+    /**
+     * Ends the pause now. Its full length was added to the round when it began, so the
+     * unused part comes off again: the round ends as if the pause had been this long.
+     */
+    private fun endBreakEarly() {
+        val now = System.currentTimeMillis()
+        val breakEnd = prefs.getLong(AppSettings.KEY_BREAK_END_AT, 0L)
+        if (breakEnd <= now) return
+        val unused = breakEnd - now
+        val sessionEnd = sessionEndAt(this)
+        breakTimer?.cancel()
+        isBreakActive = false
+        prefs.edit {
+            remove(AppSettings.KEY_BREAK_END_AT)
+            if (sessionEnd > 0) putLong(AppSettings.KEY_SESSION_END_AT, sessionEnd - unused)
+        }
+        Log.d("AppMonitoringService", "Break ended early.")
+        refreshNotification()
+        SessionSurfaces.refresh(this)
+        // Block whatever is open now, without waiting for the next check
+        wake.trySend(Unit)
     }
 
     /**

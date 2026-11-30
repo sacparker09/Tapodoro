@@ -26,11 +26,14 @@ import androidx.core.widget.TextViewCompat
  * Full-screen lock screen shown over everything during a session: a countdown to the
  * session's end plus the user's allowed apps. It lifts while an allowed app (or Tapodoro,
  * a call, the camera, an alarm) is in front, during breaks, and for 30 seconds after minimizing.
- * All methods except [updateBlocked] and [onForeground] must run on the main thread.
+ * All methods except [onForeground] must run on the main thread.
  */
 class SessionCover(private val context: Context) {
 
     companion object {
+        /** The all-apps page goes back to the countdown after this long without a touch. */
+        private const val ALL_APPS_IDLE_MS = 20_000L
+
         /** Never covered: Tapodoro's own block screen is handled via the package check. */
         val ALWAYS_ALLOWED = setOf(
             // Calls, including the in-call screen
@@ -99,8 +102,13 @@ class SessionCover(private val context: Context) {
     private var minimizedUntil = 0L
     private var launchedAt = 0L
     private var foreground: String? = null
+    // False until the service has checked what's in front: covering before that flashes the cover
+    // over Tapodoro itself as a round starts from the app
+    private var foregroundKnown = false
+    // The "all allowed apps" page instead of the countdown; goes back after [ALL_APPS_IDLE_MS] untouched
+    private var showingAll = false
+    private val backToCountdown = Runnable { showCountdown() }
     private var liftAll = false
-    @Volatile private var blocked: Set<String> = emptySet()
 
     private val tick = object : Runnable {
         override fun run() {
@@ -116,22 +124,15 @@ class SessionCover(private val context: Context) {
     fun start() {
         if (active) return
         active = true
+        foregroundKnown = false
         handler.post(tick)
     }
 
     fun stop() {
         active = false
+        showingAll = false
         handler.removeCallbacksAndMessages(null)
         detach()
-    }
-
-    /** Safe from any thread; rebuilds so newly blocked apps drop off the cover. */
-    fun updateBlocked(packages: Set<String>) {
-        blocked = packages
-        handler.post {
-            detach()
-            refresh()
-        }
     }
 
     /**
@@ -141,6 +142,7 @@ class SessionCover(private val context: Context) {
     fun onForeground(packageName: String?, lift: Boolean) {
         handler.post {
             foreground = packageName
+            foregroundKnown = true
             liftAll = lift
             refresh()
             updateCountdown() // may be stale after the slow screen-off ticks
@@ -153,19 +155,25 @@ class SessionCover(private val context: Context) {
     private fun allowedApps(): List<String> {
         val pm = context.packageManager
         return AppSettings.prefs(context).getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty()
-            .filter { it != context.packageName && it !in blocked && pm.getLaunchIntentForPackage(it) != null }
+            .filter { it != context.packageName && AllowedApps.isAllowed(context, it) && pm.getLaunchIntentForPackage(it) != null }
             .sortedBy { label(it).lowercase() }
             .take(AppSettings.OVERLAY_MAX_APPS)
     }
 
     private fun shouldCover(): Boolean {
-        if (!active || !enabled() || liftAll) return false
+        if (!active || !enabled() || liftAll || !foregroundKnown) return false
         val now = SystemClock.elapsedRealtime()
         if (now < minimizedUntil || now - launchedAt < LAUNCH_GRACE_MS) return false
         val fg = foreground ?: return true
-        if (fg == context.packageName || fg in ALWAYS_ALLOWED || fg in NeverBlocked.alarmApps(context)) return false
-        return fg !in allowedApps()
+        // Lifted for any allowed app, not only those listed on it. Settings and the home
+        // screen are usable during focus but stay covered: the cover is the home screen then
+        return !usable(fg)
     }
+
+    /** An app the cover lifts for: Tapodoro, calls, texts, the camera, alarms, and the user's allowed apps. */
+    private fun usable(pkg: String): Boolean =
+        pkg == context.packageName || pkg in ALWAYS_ALLOWED || pkg in NeverBlocked.alarmApps(context) ||
+            pkg in AllowedApps.chosen(context)
 
     private fun refresh() {
         if (shouldCover()) attach() else detach()
@@ -184,6 +192,7 @@ class SessionCover(private val context: Context) {
     }
 
     private fun detach() {
+        handler.removeCallbacks(backToCountdown)
         view?.let {
             try {
                 windowManager.removeView(it)
@@ -197,12 +206,14 @@ class SessionCover(private val context: Context) {
     }
 
     private fun minimize() {
+        showingAll = false
         minimizedUntil = SystemClock.elapsedRealtime() + AppSettings.OVERLAY_REAPPEAR_MS
         detach()
     }
 
     private fun launch(intent: Intent?) {
         intent ?: return
+        showingAll = false
         launchedAt = SystemClock.elapsedRealtime()
         detach()
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -229,7 +240,9 @@ class SessionCover(private val context: Context) {
         }
     }
 
-    private fun buildCover(): View {
+    private fun buildCover(): View = if (showingAll) buildAllAppsPage() else buildCountdownPage()
+
+    private fun buildCountdownPage(): View {
         val root = FrameLayout(context).apply { setBackgroundColor(COLOR_BG) }
 
         val minimize = text("–", 30f, COLOR_TEXT).apply {
@@ -279,8 +292,6 @@ class SessionCover(private val context: Context) {
                 gravity = Gravity.CENTER
             })
         } else {
-            column.addView(text(context.getString(R.string.settings_allowed_apps), 14f, COLOR_MUTED))
-            column.addView(space(dp(12)))
             apps.chunked(4).forEach { rowApps ->
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -291,18 +302,87 @@ class SessionCover(private val context: Context) {
             }
         }
 
-        column.addView(space(dp(32)))
-        column.addView(text(context.getString(R.string.cover_open_tapodoro), 15f, COLOR_ACCENT).apply {
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            // 48dp minimum touch target (WCAG 2.5.5 / Android accessibility guidance)
-            minHeight = dp(48)
-            gravity = Gravity.CENTER
-            setOnClickListener {
-                launch(Intent(context, MainActivity::class.java))
-            }
+        column.addView(space(dp(16)))
+        column.addView(textButton(context.getString(R.string.cover_all_apps), COLOR_TEXT) { showAllApps() })
+        column.addView(space(dp(8)))
+        column.addView(textButton(context.getString(R.string.cover_open_tapodoro), COLOR_ACCENT) {
+            launch(Intent(context, MainActivity::class.java))
         })
+        return wrapScrolling(root, column)
+    }
 
+    /**
+     * Every app that can be opened during focus: the listed ones, the other allowed apps, and
+     * calls, messages, the camera and the clock. Goes back to the countdown on Back,
+     * or after [ALL_APPS_IDLE_MS] without a touch.
+     */
+    private fun buildAllAppsPage(): View {
+        // Any touch on the page restarts the wait before going back
+        val root = object : FrameLayout(context) {
+            override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+                handler.removeCallbacks(backToCountdown)
+                handler.postDelayed(backToCountdown, ALL_APPS_IDLE_MS)
+                return super.dispatchTouchEvent(ev)
+            }
+        }.apply { setBackgroundColor(COLOR_BG) }
+        handler.removeCallbacks(backToCountdown)
+        handler.postDelayed(backToCountdown, ALL_APPS_IDLE_MS)
+
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), statusBarHeight() + dp(24), dp(16), dp(24))
+        }
+        column.addView(text(context.getString(R.string.cover_all_apps_title), 14f, COLOR_ACCENT).apply {
+            letterSpacing = 0.15f
+            typeface = Typeface.DEFAULT_BOLD
+        })
+        column.addView(space(dp(20)))
+        allAllowedApps().chunked(4).forEach { rowApps ->
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+            rowApps.forEach { row.addView(appCell(it)) }
+            column.addView(row)
+        }
+        column.addView(space(dp(24)))
+        column.addView(textButton(context.getString(R.string.cover_back), COLOR_ACCENT) { showCountdown() })
+        return wrapScrolling(root, column)
+    }
+
+    private fun showAllApps() {
+        showingAll = true
+        detach()
+        refresh()
+    }
+
+    private fun showCountdown() {
+        if (!showingAll) return
+        showingAll = false
+        detach()
+        refresh()
+    }
+
+    /** Every app the cover lifts for that can be opened, the listed ones first, each once. */
+    private fun allAllowedApps(): List<String> {
+        val pm = context.packageManager
+        val rest = (AllowedApps.chosen(context) + ALWAYS_ALLOWED + NeverBlocked.alarmApps(context))
+            .filter { it != context.packageName && pm.getLaunchIntentForPackage(it) != null }
+            .sortedBy { label(it).lowercase() }
+        return (allowedApps() + rest).distinct()
+    }
+
+    // A tappable line of text, at least 48dp tall (WCAG 2.5.5 / Android accessibility guidance)
+    private fun textButton(value: String, color: Int, onClick: () -> Unit) = text(value, 15f, color).apply {
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(16), dp(12), dp(16), dp(12))
+        minHeight = dp(48)
+        gravity = Gravity.CENTER
+        setOnClickListener { onClick() }
+    }
+
+    private fun wrapScrolling(root: FrameLayout, column: LinearLayout): View {
         // Centred, but scrolls when large system fonts make it taller than the screen.
         // Added before the minimize button so that button stays on top and tappable.
         val scroller = ScrollView(context).apply { isFillViewport = true }

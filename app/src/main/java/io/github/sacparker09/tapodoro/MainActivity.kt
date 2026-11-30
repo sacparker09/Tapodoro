@@ -40,6 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -671,9 +672,26 @@ fun MainScreen() {
                         ActionRow(
                             icon = Icons.Default.Tune,
                             label = stringResource(R.string.title_activity_settings),
-                            subtitle = stringResource(R.string.main_blocked_apps_nfc_tags_qr),
+                            subtitle = stringResource(R.string.main_allowed_apps_nfc_tags_qr),
                             onClick = { context.startActivity(Intent(context, SettingsActivity::class.java)) }
                         )
+                    }
+                }
+
+                // A pause taken mid-round can end early: it only makes blocking stricter, so
+                // it's a plain tap. Planned breaks between rounds keep their length.
+                if (isServiceRunning && breakEnd > now) {
+                    OutlinedButton(
+                        onClick = {
+                            context.startService(
+                                Intent(context, AppMonitoringService::class.java)
+                                    .setAction(AppMonitoringService.ACTION_END_BREAK)
+                            )
+                            breakEnd = 0L
+                        },
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
+                    ) {
+                        Text(stringResource(R.string.pause_end_now), style = MaterialTheme.typography.labelLarge)
                     }
                 }
 

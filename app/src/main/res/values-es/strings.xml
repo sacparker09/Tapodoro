@@ -15,11 +15,11 @@
     <string name="shortcut_start_session_disabled">El acceso directo de Tapodoro no está disponible ahora mismo.</string>
     <string name="fork_notice">Tapodoro se basa en TapBlok, de Chris Johnson (github.com/cajdata/TapBlok), usado y modificado bajo la licencia Apache 2.0.</string>
     <string name="trademark_notice">Tapodoro es una app independiente y no está afiliada, asociada ni respaldada por Francesco Cirillo. Pomodoro Technique® y Pomodoro® son marcas registradas de Francesco Cirillo.</string>
-    <string name="app_selection_select_apps_to_block">Elige las apps que bloquear</string>
+    <string name="app_selection_select_apps_to_allow">Apps permitidas</string>
     <string name="app_selection_select_all">Seleccionar todas</string>
     <string name="app_selection_unselect_all">Quitar todas</string>
     <string name="app_selection_search_apps">Buscar apps</string>
-    <string name="app_selection_always_available">Siempre disponibles, por eso no aparecen: Teléfono, Mensajes, la cámara, Reloj y Ajustes.</string>
+    <string name="app_selection_always_available">Las apps marcadas se pueden usar durante la concentración; las demás se bloquean, también las que instales más adelante. Siempre disponibles, así que no aparecen: Teléfono, Mensajes, la cámara, Reloj y Ajustes.</string>
     <string name="blocking_blocked">BLOQUEADA</string>
     <string name="blocking_unlocks_in">Se desbloquea en</string>
     <string name="blocking_go_home">Ir al inicio</string>
@@ -49,7 +49,7 @@
     <string name="main_add_2">Añadir</string>
     <string name="main_reports">Informes</string>
     <string name="main_scan_qr_code">Escanear código QR</string>
-    <string name="main_blocked_apps_nfc_tags_qr">Apps bloqueadas, tags NFC, código QR, ciclo de concentración</string>
+    <string name="main_allowed_apps_nfc_tags_qr">Apps permitidas, tags NFC, código QR, ciclo de concentración</string>
     <string name="main_focus_stopped">Concentración detenida.</string>
     <string name="main_this_qr_code_isn_t">Este código QR no está añadido en este teléfono. No se pueden añadir códigos durante una sesión.</string>
     <string name="main_code_added_focus_started">Código añadido. Concentración iniciada.</string>
@@ -71,7 +71,7 @@
     <string name="onboarding_two_permissions">Dos permisos</string>
     <string name="onboarding_tapodoro_needs_these_to_block">Tapodoro los necesita para bloquear apps. Todo se queda en este teléfono: la app no tiene acceso a internet.</string>
     <string name="onboarding_allow">Permitir</string>
-    <string name="onboarding_apps_to_block">Apps que bloquear</string>
+    <string name="onboarding_apps_to_allow">Apps permitidas</string>
     <string name="onboarding_your_key_optional">Tu llave (opcional)</string>
     <string name="onboarding_write_an_nfc_tag">Escribir un tag NFC</string>
     <string name="onboarding_any_ntag213_215_or_216">Sirve cualquier pegatina NTAG213, 215 o 216. Un solo tag funciona en todos los teléfonos de casa.</string>
@@ -82,7 +82,7 @@
     <string name="onboarding_lets_tapodoro_show_the_block">Permite a Tapodoro mostrar la pantalla de bloqueo encima de una app bloqueada.</string>
     <string name="onboarding_notifications_recommended">Notificaciones (recomendado)</string>
     <string name="onboarding_shows_the_countdown_while_you">Muestra la cuenta atrás mientras te concentras y te avisa cuando un descanso está por terminar.</string>
-    <string name="overlay_apps_allowed_apps">Apps permitidas</string>
+    <string name="overlay_apps_allowed_apps">Apps en la pantalla que cubre</string>
     <string name="qr_code_share_or_print">Compartir o imprimir</string>
     <string name="qr_code_code_settings_optional">Ajustes del código (opcional)</string>
     <string name="qr_code_couldn_t_make_the_picture">No se pudo crear la imagen.</string>
@@ -120,8 +120,8 @@
     <string name="settings_hold_duration">Tiempo que hay que mantener pulsado</string>
     <string name="settings_pauses_allowed_per_focus">Pausas permitidas por ronda</string>
     <string name="settings_pause_length">Duración de la pausa</string>
-    <string name="settings_allowed_apps">Apps permitidas</string>
-    <string name="settings_with_no_allowed_apps_only">Sin apps permitidas, durante una sesión solo se pueden usar Tapodoro, las llamadas, las alarmas y la cámara.</string>
+    <string name="settings_allowed_apps">Apps en la pantalla que cubre</string>
+    <string name="settings_with_no_allowed_apps_only">Aún no hay accesos directos en la pantalla que cubre. Tus apps permitidas se pueden abrir igualmente desde su botón Todas las apps permitidas.</string>
     <string name="settings_days">Días</string>
     <string name="settings_select_at_least_one_day">Elige al menos un día para que funcione la programación.</string>
     <string name="settings_privacy_everything_stays_on_this">Privacidad: todo se queda en este teléfono. Tapodoro no tiene acceso a internet y no recoge datos.</string>
@@ -130,8 +130,9 @@
     <string name="settings_name">Nombre</string>
     <string name="settings_rename">Cambiar nombre</string>
     <string name="settings_done">Listo</string>
-    <string name="settings_apps_tags_and_qr_code">Apps, tags y código QR</string>
-    <string name="settings_manage_blocked_apps">Gestionar apps bloqueadas</string>
+    <string name="settings_your_key">Tu llave</string>
+    <string name="settings_allowed_apps_section">Apps permitidas</string>
+    <string name="settings_manage_allowed_apps">Gestionar apps permitidas</string>
     <string name="settings_write_nfc_tag">Escribir tag NFC</string>
     <string name="settings_read_nfc_tag">Leer tag NFC</string>
     <string name="settings_add_a_code_from_another">Añadir el código de otro teléfono de casa</string>
@@ -149,7 +150,7 @@
     <string name="settings_strict_mode_2">Modo estricto</string>
     <string name="settings_emergency_override">Parada de emergencia</string>
     <string name="settings_pauses_during_focus">Pausas durante la concentración</string>
-    <string name="settings_lock_screen">Pantalla de bloqueo</string>
+    <string name="settings_cover_screen">Pantalla que cubre</string>
     <string name="settings_cover_the_screen_during_a">Cubrir la pantalla durante una sesión</string>
     <string name="settings_scheduled_blocking">Bloqueo programado</string>
     <string name="settings_start_sessions_on_a_schedule">Empezar sesiones según un horario</string>
@@ -217,6 +218,7 @@
     <string name="main_pill_paused">En pausa %1$s</string>
     <string name="main_pill_break">Descanso %1$s</string>
     <string name="status_paused">En pausa</string>
+    <string name="pause_end_now">Volver a concentrarme</string>
     <string name="status_focusing">Concentración</string>
     <string name="status_ready">Listo para concentrarte</string>
     <string name="status_focus_starts_again">El descanso acaba a las %1$s</string>
@@ -334,14 +336,13 @@
     <string name="onboarding_bullet_key">Parar antes de tiempo cuesta: hace falta un tag NFC o un código QR que guardas al otro lado de la habitación.</string>
     <string name="onboarding_usage_why">Permite a Tapodoro ver qué app está abierta durante una ronda, para poder cubrir una app bloqueada. Busca Tapodoro en la lista y actívalo.</string>
     <string name="onboarding_allowed">Permitido</string>
-    <string name="onboarding_apps_text">Elige las apps que te distraen: redes sociales, vídeos, juegos, el navegador. Las llamadas, las alarmas, la cámara y el propio Tapodoro nunca se bloquean.</string>
-    <string name="onboarding_choose_apps">Elegir apps que bloquear</string>
-    <string name="onboarding_change_apps">Cambiar apps bloqueadas</string>
-    <string name="onboarding_no_apps_yet">Aún no has elegido ninguna app. También puedes hacerlo más tarde en Ajustes.</string>
-    <plurals name="onboarding_apps_blocked">
-        <item quantity="one">Se bloqueará %d app durante las rondas.</item>
-        <item quantity="many">Se bloquearán %d apps durante las rondas.</item>
-        <item quantity="other">Se bloquearán %d apps durante las rondas.</item>
+    <string name="onboarding_apps_text">Durante una ronda se bloquean todas las apps salvo las que permitas, así que elige las que necesitas: mapas, música, apps de trabajo. Las llamadas, las alarmas, la cámara y el propio Tapodoro siempre están permitidos.</string>
+    <string name="onboarding_choose_apps">Elegir apps permitidas</string>
+    <string name="onboarding_change_apps">Cambiar apps permitidas</string>
+    <string name="onboarding_no_apps_yet">Aún no hay nada permitido, así que todas las apps se bloquean durante las rondas. Puedes cambiarlo más tarde en Ajustes.</string>
+    <plurals name="onboarding_apps_allowed">
+        <item quantity="one">%d app se puede usar durante las rondas.</item>
+        <item quantity="other">%d apps se pueden usar durante las rondas.</item>
     </plurals>
     <string name="onboarding_key_text">Una ronda dura hasta que se acaba su tiempo. Para empezarla o detenerla con un toque, crea una llave y guárdala en un sitio al que tengas que levantarte a ir: otra habitación, un cajón, la puerta de la nevera.</string>
     <string name="onboarding_no_key">¿Aún no tienes llave? Puedes empezar rondas desde la pantalla principal, y la parada de emergencia de allí siempre detiene una ronda.</string>
@@ -382,8 +383,11 @@
     <string name="tile_tap_to_open">Toca para abrir</string>
     <string name="cover_until_stopped">Hasta que se detenga la concentración</string>
     <string name="cover_minimize">Minimizar durante 30 segundos</string>
-    <string name="cover_no_allowed_apps">No hay apps permitidas. Elige algunas en los ajustes de Tapodoro cuando no estés en tiempo de concentración.</string>
+    <string name="cover_no_allowed_apps">Aún no hay apps aquí. Elige algunas en los ajustes de Tapodoro, en Apps en la pantalla que cubre, cuando no estés en tiempo de concentración.</string>
     <string name="cover_open_tapodoro">Abrir Tapodoro</string>
+    <string name="cover_all_apps">Todas las apps permitidas</string>
+    <string name="cover_all_apps_title">PERMITIDAS DURANTE LA CONCENTRACIÓN</string>
+    <string name="cover_back">Volver</string>
     <string name="cover_focusing">CONCENTRACIÓN</string>
 
     <!-- Round end and length picker -->
@@ -421,7 +425,7 @@
     <!-- QR codes, allowed apps, NFC writing -->
     <string name="qr_code_named">Código %1$s</string>
     <string name="qr_household_code">Código de casa %1$s</string>
-    <string name="overlay_apps_help">Elige hasta %1$d apps que puedas abrir desde la pantalla de bloqueo (%2$d/%1$d elegidas). Las apps bloqueadas no aparecen.</string>
+    <string name="overlay_apps_help">Elige hasta %1$d apps que puedas abrir desde la pantalla de bloqueo (%2$d/%1$d elegidas). Solo aparecen las apps permitidas.</string>
     <string name="overlay_locked">Bloqueado mientras hay una sesión activa.</string>
     <string name="nfc_write_unsupported">Este tipo de tag no es compatible. Usa un tag NTAG213/215/216.</string>
     <string name="nfc_write_read_only">¡El tag es de solo lectura!</string>
