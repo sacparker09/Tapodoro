@@ -49,6 +49,54 @@ object TestDevice {
         shell("input keyevent KEYCODE_HOME")
     }
 
+    private var savedPrefs: Map<String, Map<String, *>>? = null
+    private var savedBlocked: List<io.github.sacparker09.tapodoro.database.BlockedApp>? = null
+
+    /**
+     * Snapshot of every preferences file and the blocked-apps list, so a test run on a
+     * personal phone leaves its settings, stats and blocked apps as they were.
+     */
+    fun saveUserState() {
+        val dir = java.io.File(context.applicationInfo.dataDir, "shared_prefs")
+        savedPrefs = dir.listFiles().orEmpty()
+            .filter { it.name.endsWith(".xml") }
+            .associate { file ->
+                val name = file.name.removeSuffix(".xml")
+                name to HashMap(context.getSharedPreferences(name, Context.MODE_PRIVATE).all)
+            }
+        savedBlocked = runBlocking { AppDatabase.getDatabase(context).blockedAppDao().getAllBlockedAppsList() }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun restoreUserState() {
+        val dir = java.io.File(context.applicationInfo.dataDir, "shared_prefs")
+        val saved = savedPrefs ?: return
+        // Files the test created get emptied too
+        val names = saved.keys + dir.listFiles().orEmpty().filter { it.name.endsWith(".xml") }.map { it.name.removeSuffix(".xml") }
+        names.forEach { name ->
+            val editor = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear()
+            saved[name]?.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is String -> editor.putString(key, value)
+                    is Set<*> -> editor.putStringSet(key, value as Set<String>)
+                }
+            }
+            editor.commit()
+        }
+        savedBlocked?.let { apps ->
+            runBlocking {
+                val dao = AppDatabase.getDatabase(context).blockedAppDao()
+                dao.deleteAll()
+                dao.insertAll(apps)
+            }
+        }
+        SessionSurfaces.refresh(context)
+    }
+
     fun block(vararg packages: String) = runBlocking {
         val dao = AppDatabase.getDatabase(context).blockedAppDao()
         packages.forEach { dao.insert(io.github.sacparker09.tapodoro.database.BlockedApp(it)) }
