@@ -44,6 +44,7 @@
     <string name="main_update">Cambiar</string>
     <string name="main_update_done">Listo</string>
     <string name="main_change_label">Cambiar etiqueta</string>
+    <string name="main_change_break">Cambiar descanso</string>
     <string name="main_round_label_title">Etiqueta de esta ronda</string>
     <string name="main_round_label_text">Toda la ronda cuenta con la nueva etiqueta en Informes, y las siguientes rondas la mantienen.</string>
     <string name="main_permissions_required">Faltan permisos</string>
@@ -127,7 +128,7 @@
     <string name="settings_pauses_allowed_per_focus">Pausas permitidas por ronda</string>
     <string name="settings_pause_length">Duración de la pausa</string>
     <string name="settings_allowed_apps">Apps en la pantalla que cubre</string>
-    <string name="settings_with_no_allowed_apps_only">Aún no hay accesos directos en la pantalla que cubre. Tus apps permitidas se pueden abrir igualmente desde su botón Todas las apps permitidas.</string>
+    <string name="settings_with_no_allowed_apps_only">Si no eliges ninguna, la pantalla que cubre muestra Teléfono y Mensajes. Tus otras apps permitidas se abren desde su botón Todas las apps permitidas.</string>
     <string name="settings_days">Días</string>
     <string name="settings_select_at_least_one_day">Elige al menos un día para que funcione la programación.</string>
     <string name="settings_privacy_everything_stays_on_this">Privacidad: todo se queda en este teléfono. Tapodoro no tiene acceso a internet y no recoge datos.</string>
@@ -416,6 +417,7 @@
     <string name="tile_tap_to_open">Toca para abrir</string>
     <string name="cover_until_stopped">Hasta que se detenga la concentración</string>
     <string name="cover_minimize">Minimizar durante 30 segundos</string>
+    <string name="cover_hide_for">Ocultar %1$s</string>
     <string name="cover_no_allowed_apps">Aún no hay apps aquí. Elige algunas en los ajustes de Tapodoro, en Apps en la pantalla que cubre, cuando no estés en tiempo de concentración.</string>
     <string name="cover_open_tapodoro">Abrir Tapodoro</string>
     <string name="cover_all_apps">Todas las apps permitidas</string>

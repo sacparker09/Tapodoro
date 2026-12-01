@@ -44,6 +44,7 @@
     <string name="main_update">変更</string>
     <string name="main_update_done">完了</string>
     <string name="main_change_label">ラベルを変更</string>
+    <string name="main_change_break">休憩を変更</string>
     <string name="main_round_label_title">このラウンドのラベル</string>
     <string name="main_round_label_text">このラウンド全体が新しいラベルでレポートに記録され、次のラウンドにも引き継がれます。</string>
     <string name="main_permissions_required">権限が必要です</string>
@@ -127,7 +128,7 @@
     <string name="settings_pauses_allowed_per_focus">1ラウンドで使える一時停止の回数</string>
     <string name="settings_pause_length">一時停止の時間</string>
     <string name="settings_allowed_apps">カバー画面に表示するアプリ</string>
-    <string name="settings_with_no_allowed_apps_only">カバー画面にはまだショートカットがありません。許可したアプリは「使えるアプリをすべて表示」ボタンから開けます。</string>
+    <string name="settings_with_no_allowed_apps_only">何も選ばない場合、カバー画面には電話とメッセージが表示されます。ほかの許可したアプリは「使えるアプリをすべて表示」ボタンから開けます。</string>
     <string name="settings_days">曜日</string>
     <string name="settings_select_at_least_one_day">スケジュールを使うには、1つ以上の曜日を選択してください。</string>
     <string name="settings_privacy_everything_stays_on_this">プライバシー：データはすべてこのスマートフォンに保存されます。Tapodoro はインターネットに接続せず、データを収集しません。</string>
@@ -399,6 +400,7 @@
     <string name="tile_tap_to_open">タップして開く</string>
     <string name="cover_until_stopped">集中を停止するまで</string>
     <string name="cover_minimize">30秒間最小化</string>
+    <string name="cover_hide_for">%1$s 隠す</string>
     <string name="cover_no_allowed_apps">まだアプリがありません。集中時間以外のときに、Tapodoro の設定の「カバー画面に表示するアプリ」で選んでください。</string>
     <string name="cover_open_tapodoro">Tapodoro を開く</string>
     <string name="cover_all_apps">使えるアプリをすべて表示</string>

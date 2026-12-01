@@ -81,6 +81,8 @@ class SessionCover(private val context: Context) {
 
         // Usage events lag a launch by up to a second; don't re-cover in that window
         private const val LAUNCH_GRACE_MS = 3_000L
+        /** How long after "Go home" the block screen can still be reported in front. */
+        private const val GO_HOME_MS = 3_000L
         private const val TICK_MS = 1_000L
         private const val SCREEN_OFF_TICK_MS = 15_000L
 
@@ -89,6 +91,8 @@ class SessionCover(private val context: Context) {
         private const val COLOR_TEXT = 0xFFFFFFFF.toInt()
         private const val COLOR_MUTED = 0xFFB9C3D1.toInt()
         private const val COLOR_ACCENT = 0xFFFF7A4D.toInt()
+        // Outlined buttons' border, as in the app's dark theme
+        private const val COLOR_OUTLINE = 0xFF8792A3.toInt()
     }
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -101,6 +105,8 @@ class SessionCover(private val context: Context) {
     private var active = false
     private var minimizedUntil = 0L
     private var launchedAt = 0L
+    // Until then, Tapodoro in front doesn't lift the cover (see [showNow])
+    private var goHomeUntil = 0L
     private var foreground: String? = null
     // False until the service has checked what's in front: covering before that flashes the cover
     // over Tapodoro itself as a round starts from the app
@@ -149,22 +155,53 @@ class SessionCover(private val context: Context) {
         }
     }
 
+    /**
+     * Puts the cover up now, for the block screen's "Go home": the home screen opens beneath it
+     * instead of showing until the next check notices it. Still off when the cover is turned
+     * off or was just minimized.
+     */
+    fun showNow() {
+        handler.post {
+            foreground = null // "nothing usable in front" until the next check says what is
+            foregroundKnown = true
+            liftAll = false
+            launchedAt = 0L // an app opened from the cover a moment ago no longer counts
+            goHomeUntil = SystemClock.elapsedRealtime() + GO_HOME_MS
+            refresh()
+            updateCountdown()
+        }
+    }
+
     private fun enabled(): Boolean =
         AppSettings.prefs(context).getBoolean(AppSettings.KEY_OVERLAY_ENABLED, true)
 
     private fun allowedApps(): List<String> {
         val pm = context.packageManager
-        return AppSettings.prefs(context).getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty()
-            .filter { it != context.packageName && AllowedApps.isAllowed(context, it) && pm.getLaunchIntentForPackage(it) != null }
+        val chosen = AppSettings.prefs(context).getStringSet(AppSettings.KEY_OVERLAY_APPS, emptySet()).orEmpty()
+        fun usableShortcut(pkg: String) =
+            pkg != context.packageName && AllowedApps.isAllowed(context, pkg) && pm.getLaunchIntentForPackage(pkg) != null
+        // None chosen: the phone's own Phone and Messages apps, in that order
+        if (chosen.isEmpty()) return defaultApps().filter(::usableShortcut)
+        return chosen
+            .filter(::usableShortcut)
             .sortedBy { label(it).lowercase() }
             .take(AppSettings.OVERLAY_MAX_APPS)
     }
+
+    /** The default calling and texting apps, whichever they are on this phone. */
+    private fun defaultApps(): List<String> = listOfNotNull(
+        runCatching { context.getSystemService(android.telecom.TelecomManager::class.java)?.defaultDialerPackage }.getOrNull(),
+        runCatching { android.provider.Telephony.Sms.getDefaultSmsPackage(context) }.getOrNull()
+    ).distinct()
 
     private fun shouldCover(): Boolean {
         if (!active || !enabled() || liftAll || !foregroundKnown) return false
         val now = SystemClock.elapsedRealtime()
         if (now < minimizedUntil || now - launchedAt < LAUNCH_GRACE_MS) return false
         val fg = foreground ?: return true
+        // Just after the block screen's "Go home", the block screen (Tapodoro's own) is still
+        // reported in front for a moment: it mustn't lift the cover it asked for
+        if (now < goHomeUntil && fg == context.packageName) return true
         // Lifted for any allowed app, not only those listed on it. Settings and the home
         // screen are usable during focus but stay covered: the cover is the home screen then
         return !usable(fg)
@@ -214,6 +251,7 @@ class SessionCover(private val context: Context) {
     private fun launch(intent: Intent?) {
         intent ?: return
         showingAll = false
+        goHomeUntil = 0L // opening Tapodoro from the cover lifts it as usual
         launchedAt = SystemClock.elapsedRealtime()
         detach()
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -245,14 +283,17 @@ class SessionCover(private val context: Context) {
     private fun buildCountdownPage(): View {
         val root = FrameLayout(context).apply { setBackgroundColor(COLOR_BG) }
 
-        val minimize = text("–", 30f, COLOR_TEXT).apply {
-            gravity = Gravity.CENTER
+        // "Hide 30s": says what it does (it used to be a bare "–"); the cover comes back after that
+        val hideFor = Texts.shortDuration(context, (AppSettings.OVERLAY_REAPPEAR_MS / 1000).toInt())
+        val minimize = outlinedButton(context.getString(R.string.cover_hide_for, hideFor)) { minimize() }.apply {
+            setPadding(dp(16), 0, dp(16), 0)
             contentDescription = context.getString(R.string.cover_minimize)
-            setOnClickListener { minimize() }
         }
-        root.addView(minimize, FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP or Gravity.END).apply {
-            topMargin = statusBarHeight() + dp(8)
-            marginEnd = dp(12)
+        root.addView(minimize, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, dp(40), Gravity.TOP or Gravity.END
+        ).apply {
+            topMargin = statusBarHeight() + dp(12)
+            marginEnd = dp(16)
         })
 
         val column = LinearLayout(context).apply {
@@ -265,10 +306,35 @@ class SessionCover(private val context: Context) {
             runCatching { setImageDrawable(context.packageManager.getApplicationIcon(context.packageName)) }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LinearLayout.LayoutParams(dp(88), dp(88)).apply { bottomMargin = dp(16) })
-        column.addView(text(context.getString(R.string.cover_focusing), 14f, COLOR_ACCENT).apply {
+        // The round's label ("● CHORES", with its colour dot), or FOCUSING without one
+        val timed = sessionEndAt(context) > 0
+        val label = if (timed) RoundLabels.ofCurrentRound(context) else null
+        val heading = if (label == null) {
+            android.text.SpannableString(context.getString(R.string.cover_focusing))
+        } else {
+            val slot = RoundLabels.colors(context)[label]
+            val prefix = if (slot != null) "● " else ""
+            android.text.SpannableString(prefix + label.uppercase()).apply {
+                if (slot != null) setSpan(
+                    android.text.style.ForegroundColorSpan(io.github.sacparker09.tapodoro.ui.theme.LabelColors.darkArgb(slot)),
+                    0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+        column.addView(TextView(context).apply {
+            text = heading
+            textSize = 14f
+            setTextColor(COLOR_ACCENT)
+            gravity = Gravity.CENTER
             letterSpacing = 0.15f
             typeface = Typeface.DEFAULT_BOLD
         })
+        // "Round 1 of 4" under it when the focus cycle is on
+        if (timed && FocusCycle.isEnabled(context)) {
+            column.addView(text(FocusCycle.progressLabel(context), 14f, COLOR_MUTED).apply {
+                setPadding(0, dp(4), 0, 0)
+            })
+        }
         // As large as the screen width allows; auto-sizing needs a fixed height
         countdownView = text("", 160f, COLOR_TEXT).apply {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -284,6 +350,18 @@ class SessionCover(private val context: Context) {
         ))
         endsView = text("", 16f, COLOR_MUTED)
         column.addView(endsView)
+        // A timed round can be relabelled: opens Tapodoro with the label picker showing
+        // (the cover can't hold a picker itself, and it lifts while Tapodoro is in front)
+        if (sessionEndAt(context) > 0) {
+            column.addView(space(dp(4)))
+            column.addView(textButton(context.getString(R.string.main_change_label), COLOR_MUTED) {
+                launch(
+                    Intent(context, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_CHANGE_LABEL, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            })
+        }
 
         val apps = allowedApps()
         column.addView(space(dp(40)))
@@ -304,10 +382,20 @@ class SessionCover(private val context: Context) {
 
         column.addView(space(dp(16)))
         column.addView(textButton(context.getString(R.string.cover_all_apps), COLOR_TEXT) { showAllApps() })
-        column.addView(space(dp(8)))
-        column.addView(textButton(context.getString(R.string.cover_open_tapodoro), COLOR_ACCENT) {
+        // A pause, when the round has any left: the same as the block screen's button
+        val left = pausesLeft(context)
+        if (left > 0 && breakEndAt(context) == 0L) {
+            val pauseMinutes = AppSettings.prefs(context).getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
+            column.addView(space(dp(16)))
+            // The service lifts the cover for the pause
+            column.addView(outlinedButton(context.getString(R.string.blocking_pause_for, pauseMinutes, left)) {
+                takePause(context)
+            }, buttonParams())
+        }
+        column.addView(space(dp(12)))
+        column.addView(outlinedButton(context.getString(R.string.cover_open_tapodoro)) {
             launch(Intent(context, MainActivity::class.java))
-        })
+        }, buttonParams())
         return wrapScrolling(root, column)
     }
 
@@ -381,6 +469,36 @@ class SessionCover(private val context: Context) {
         gravity = Gravity.CENTER
         setOnClickListener { onClick() }
     }
+
+    /**
+     * A pill-shaped outlined button like the app's own (main screen, block screen): a grey
+     * outline, orange text, and a ripple on touch.
+     */
+    private fun outlinedButton(value: String, onClick: () -> Unit) = text(value, 14f, COLOR_ACCENT).apply {
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        letterSpacing = 0.01f
+        gravity = Gravity.CENTER
+        maxLines = 2
+        setPadding(dp(24), 0, dp(24), 0)
+        val pill = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dp(28).toFloat()
+            setStroke(dp(1), COLOR_OUTLINE)
+        }
+        val mask = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(28).toFloat()
+            setColor(android.graphics.Color.WHITE)
+        }
+        background = android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x33FF7A4D), pill, mask
+        )
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { onClick() }
+    }
+
+    /** Full width (inside the cover's side padding), 56 dp tall like the app's buttons. */
+    private fun buttonParams() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56))
 
     private fun wrapScrolling(root: FrameLayout, column: LinearLayout): View {
         // Centred, but scrolls when large system fonts make it taller than the screen.

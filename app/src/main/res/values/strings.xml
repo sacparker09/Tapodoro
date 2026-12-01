@@ -44,6 +44,7 @@
     <string name="main_update">Update</string>
     <string name="main_update_done">Done</string>
     <string name="main_change_label">Change label</string>
+    <string name="main_change_break">Change break</string>
     <string name="main_round_label_title">Label for this round</string>
     <string name="main_round_label_text">The whole round counts under the new label in Reports, and later rounds keep it.</string>
     <string name="main_permissions_required">Permissions Required</string>
@@ -127,7 +128,7 @@
     <string name="settings_pauses_allowed_per_focus">Pauses allowed per focus</string>
     <string name="settings_pause_length">Pause length</string>
     <string name="settings_allowed_apps">Apps listed on cover screen</string>
-    <string name="settings_with_no_allowed_apps_only">No shortcuts on the cover yet. Your allowed apps can still be opened from its All allowed apps button.</string>
+    <string name="settings_with_no_allowed_apps_only">With none chosen, the cover shows Phone and Messages. Your other allowed apps open from its All allowed apps button.</string>
     <string name="settings_days">Days</string>
     <string name="settings_select_at_least_one_day">Select at least one day for the schedule to run.</string>
     <string name="settings_privacy_everything_stays_on_this">Privacy: everything stays on this phone. Tapodoro has no internet access and collects no data.</string>
@@ -415,6 +416,7 @@
     <string name="tile_tap_to_open">Tap to open</string>
     <string name="cover_until_stopped">Until the focus is stopped</string>
     <string name="cover_minimize">Minimize for 30 seconds</string>
+    <string name="cover_hide_for">Hide %1$s</string>
     <string name="cover_no_allowed_apps">No apps listed here yet. Pick some in Tapodoro Settings, under Apps listed on cover screen, when you\'re not in focus time.</string>
     <string name="cover_open_tapodoro">Open Tapodoro</string>
     <string name="cover_all_apps">All allowed apps</string>

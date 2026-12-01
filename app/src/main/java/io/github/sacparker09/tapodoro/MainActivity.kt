@@ -95,22 +95,45 @@ import androidx.compose.ui.graphics.graphicsLayer
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        /** Opens with the running round's label picker showing (the cover's "Change label"). */
+        const val EXTRA_CHANGE_LABEL = "io.github.sacparker09.tapodoro.CHANGE_LABEL"
+    }
+
+    // Bumped for each request to show the label picker, so a repeat request shows it again
+    private val labelRequests = mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // First run: setup goes on top, and finishing it lands here
         if (savedInstanceState == null && OnboardingActivity.isNeeded(this)) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
+        if (savedInstanceState == null) takeLabelRequest(intent)
         setContent {
             TapodoroTheme {
-                MainScreen()
+                MainScreen(labelRequest = labelRequests.intValue)
             }
+        }
+    }
+
+    // Already open underneath: the cover's "Change label" arrives here
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeLabelRequest(intent)
+    }
+
+    private fun takeLabelRequest(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_CHANGE_LABEL, false) == true) {
+            labelRequests.intValue++
+            intent.removeExtra(EXTRA_CHANGE_LABEL)
         }
     }
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(labelRequest: Int = 0) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -137,6 +160,10 @@ fun MainScreen() {
     // Relabelling the round that's running, from the round card
     var showRoundLabel by remember { mutableStateOf(false) }
     var showAddRoundLabel by remember { mutableStateOf(false) }
+    // Opened from the cover's "Change label": only while a timed round runs
+    LaunchedEffect(labelRequest) {
+        if (labelRequest > 0 && isSessionActive(context) && sessionEndAt(context) > 0) showRoundLabel = true
+    }
     // Length and label choices under the Start button, hidden behind "Update"
     var editingStart by rememberSaveable { mutableStateOf(false) }
     var endAt by remember { mutableStateOf(sessionEndAt(context)) }
@@ -458,6 +485,23 @@ fun MainScreen() {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = cardMuted
                                 )
+                                // Back to the break screen, where its length can be changed
+                                if (FocusRestart.canChangeBreak(context)) {
+                                    Text(
+                                        text = stringResource(R.string.main_change_break),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                        modifier = Modifier
+                                            .padding(top = 6.dp)
+                                            .clip(MaterialTheme.shapes.small)
+                                            .clickable(role = Role.Button) {
+                                                context.startActivity(Intent(context, SessionEndActivity::class.java))
+                                            }
+                                            .padding(vertical = 4.dp)
+                                    )
+                                }
                             } else Text(
                                 text = run {
                                     val timeLeft = if (isServiceRunning && endAt > 0) {
@@ -566,6 +610,41 @@ fun MainScreen() {
                         )
                     }
                   }
+                }
+
+                // Under the round card: take a pause (as on the cover and block screen), or end
+                // one early. Ending early only makes blocking stricter, so it's a plain tap;
+                // planned breaks between rounds keep their length.
+                if (isServiceRunning && breakEnd > now) {
+                    OutlinedButton(
+                        onClick = {
+                            context.startService(
+                                Intent(context, AppMonitoringService::class.java)
+                                    .setAction(AppMonitoringService.ACTION_END_BREAK)
+                            )
+                            breakEnd = 0L
+                        },
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
+                    ) {
+                        Text(stringResource(R.string.pause_end_now), style = MaterialTheme.typography.labelLarge)
+                    }
+                } else if (isServiceRunning && pausesLeft(context) > 0) {
+                    // `now` ticks each second, so the count re-reads after a pause elsewhere
+                    val pauseMinutes = appPrefs.getInt(AppSettings.KEY_BREAK_MINUTES, AppSettings.DEFAULT_BREAK_MINUTES)
+                    OutlinedButton(
+                        onClick = {
+                            if (takePause(context)) {
+                                // The service sets the pause's end a moment later
+                                breakEnd = System.currentTimeMillis() + pauseMinutes * 60_000L
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(56.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.blocking_pause_for, pauseMinutes, pausesLeft(context)),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 }
 
                 // Today's tally, streak and a week of Sugo pots. `now` changes on resume and
@@ -774,22 +853,6 @@ fun MainScreen() {
                     }
                 }
 
-                // A pause taken mid-round can end early: it only makes blocking stricter, so
-                // it's a plain tap. Planned breaks between rounds keep their length.
-                if (isServiceRunning && breakEnd > now) {
-                    OutlinedButton(
-                        onClick = {
-                            context.startService(
-                                Intent(context, AppMonitoringService::class.java)
-                                    .setAction(AppMonitoringService.ACTION_END_BREAK)
-                            )
-                            breakEnd = 0L
-                        },
-                        modifier = Modifier.fillMaxWidth().height(56.dp)
-                    ) {
-                        Text(stringResource(R.string.pause_end_now), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
 
                 // Emergency stop during a session; during a break between sessions the same
                 // slow hold is the only way to cancel the restart (no one-tap cancel)

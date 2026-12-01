@@ -10,6 +10,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sacparker09.tapodoro.R
@@ -34,6 +35,9 @@ object LabelColors {
         R.string.colour_blue, R.string.colour_orange, R.string.colour_aqua, R.string.colour_yellow,
         R.string.colour_pink, R.string.colour_green, R.string.colour_violet, R.string.colour_red
     )
+
+    /** The dark-theme colour as an ARGB int, for views outside Compose (the always-dark cover). */
+    fun darkArgb(slot: Int): Int = dark[slot.mod(dark.size)].toArgb()
 
     @Composable
     @ReadOnlyComposable

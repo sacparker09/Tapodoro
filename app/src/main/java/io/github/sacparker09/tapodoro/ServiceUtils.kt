@@ -210,6 +210,24 @@ fun breakEndAt(context: Context): Long {
     return if (end > System.currentTimeMillis()) end else 0L
 }
 
+/** Pauses the round has left to take ("Pause for 5 min (2 left)"). */
+fun pausesLeft(context: Context): Int =
+    AppSettings.prefs(context).getInt(AppSettings.KEY_BREAKS_REMAINING, 0)
+
+/**
+ * Takes one of the round's pauses, from the main screen or the cover (the block screen does the
+ * same). False when none are left or one is already running.
+ */
+fun takePause(context: Context): Boolean {
+    val left = pausesLeft(context)
+    if (left <= 0 || breakEndAt(context) > 0) return false
+    AppSettings.prefs(context).edit().putInt(AppSettings.KEY_BREAKS_REMAINING, left - 1).apply()
+    context.startService(
+        Intent(context, AppMonitoringService::class.java).setAction(AppMonitoringService.ACTION_START_BREAK)
+    )
+    return true
+}
+
 /** Ends a session whether or not the service process is currently alive. */
 fun stopMonitoringSession(context: Context) {
     context.stopService(Intent(context, AppMonitoringService::class.java))

@@ -89,13 +89,26 @@ class BlockingActivity : ComponentActivity() {
         val strictMode = prefs.getBoolean(AppSettings.KEY_STRICT_MODE, false)
         val unlockMinutes = prefs.getInt(AppSettings.KEY_UNLOCK_MINUTES, AppSettings.DEFAULT_UNLOCK_MINUTES)
 
-        val goHome = {
-            val intent = Intent(Intent.ACTION_MAIN).apply {
+        val goHome: () -> Unit = {
+            val home = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_HOME)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
-            startActivity(intent)
-            finishAndRemoveTask()
+            if (isSessionActive(this)) {
+                // The cover goes up first, then the home screen opens beneath it. Opening home
+                // straight away showed it for a moment before the cover caught up.
+                runCatching {
+                    startService(Intent(this, AppMonitoringService::class.java)
+                        .setAction(AppMonitoringService.ACTION_SHOW_COVER))
+                }
+                window.decorView.postDelayed({
+                    startActivity(home)
+                    finishAndRemoveTask()
+                }, 200)
+            } else {
+                startActivity(home)
+                finishAndRemoveTask()
+            }
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -115,6 +128,14 @@ class BlockingActivity : ComponentActivity() {
                             action = AppMonitoringService.ACTION_START_BREAK
                         }
                         startService(breakIntent)
+                        finishAndRemoveTask()
+                    },
+                    onOpenTapodoroClick = {
+                        startActivity(
+                            Intent(this, MainActivity::class.java).addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            )
+                        )
                         finishAndRemoveTask()
                     },
                     onScanToUnlockClick = {
@@ -200,7 +221,8 @@ fun BlockingScreen(
     onGoHomeClick: () -> Unit,
     onBlockingOver: () -> Unit,
     onTakeBreakClick: () -> Unit,
-    onScanToUnlockClick: () -> Unit
+    onScanToUnlockClick: () -> Unit,
+    onOpenTapodoroClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -339,6 +361,15 @@ fun BlockingScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.blocking_go_home))
+            }
+
+            // Straight to Tapodoro: change the label, take a pause there, scan, or hold to stop
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onOpenTapodoroClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.cover_open_tapodoro))
             }
 
             if (strictMode) {

@@ -53,6 +53,7 @@ class AppMonitoringService : Service() {
         // Ends a pause early: blocking resumes and the unused minutes come off the round
         const val ACTION_END_BREAK = "io.github.sacparker09.tapodoro.ACTION_END_BREAK"
         const val ACTION_UNLOCK_APP = "io.github.sacparker09.tapodoro.ACTION_UNLOCK_APP"
+        const val ACTION_SHOW_COVER = "io.github.sacparker09.tapodoro.ACTION_SHOW_COVER"
         const val EXTRA_UNLOCK_PACKAGE = "io.github.sacparker09.tapodoro.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
         private const val UNLOCK_SETTLE_MS = 1_500L
@@ -99,6 +100,12 @@ class AppMonitoringService : Service() {
 
         if (intent?.action == ACTION_END_BREAK) {
             endBreakEarly()
+            return START_STICKY
+        }
+
+        // The block screen's "Go home": the cover goes up before the home screen opens
+        if (intent?.action == ACTION_SHOW_COVER) {
+            if (isRunning) overlay.showNow()
             return START_STICKY
         }
 

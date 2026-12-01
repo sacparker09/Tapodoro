@@ -24,6 +24,7 @@ object FocusRestart {
     private const val NOTIFICATION_ID = 4
     private const val NUDGE_REQUEST_CODE = 2002
     private const val START_SOON_REQUEST_CODE = 2004 // 2003 is the round alert's button
+    private const val BREAK_SCREEN_REQUEST_CODE = 2005
     // How long before a break ends the nudge fires
     const val NUDGE_LEAD_MS = 60_000L
     // How often an ended break buzzes until the next round is started
@@ -48,6 +49,13 @@ object FocusRestart {
     /** How long the pending work-shift break is, in minutes. */
     fun shiftBreakMinutes(context: Context): Int =
         AppSettings.prefs(context).getInt(KEY_SHIFT_BREAK_MINUTES, 0)
+
+    /**
+     * Whether the break waiting now can have its length changed on the break screen: a focus
+     * cycle break, not a work-shift rest or meal (those keep their length).
+     */
+    fun canChangeBreak(context: Context): Boolean =
+        restartAt(context) > 0 && FocusCycle.isEnabled(context) && shiftBreak(context) == null
 
     /** The work-shift rest or meal the pending break is, if it's one. */
     fun shiftBreak(context: Context): WorkShift.Kind? =
@@ -243,7 +251,15 @@ object FocusRestart {
     }
 
     private fun showBreakNotification(context: Context, at: Long, endingSoon: Boolean = false) {
-        val open = PendingIntent.getActivity(
+        // A tap opens the break screen, where its length can be changed (as "Change break" on
+        // the main screen does); work-shift rests and meals keep their length, so the main screen
+        val open = if (canChangeBreak(context)) {
+            PendingIntent.getActivity(
+                context, BREAK_SCREEN_REQUEST_CODE,
+                Intent(context, SessionEndActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+        } else PendingIntent.getActivity(
             context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val next = RoundLabels.describeNextRound(context)?.let { " " + context.getString(R.string.status_next, it) } ?: ""
