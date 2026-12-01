@@ -1,5 +1,8 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -101,6 +104,24 @@ class MainView extends WatchUi.View {
         } else if (Status.canStartNext(status)) {
             drawAction(dc, h * 78 / 100, WatchUi.loadResource(_starting ? Rez.Strings.Starting : Rez.Strings.StartNext) as String);
         }
+
+        // The time of day at the bottom, small and muted; a little lower under an action button
+        var hasAction = !(kind.equals("focus") || kind.equals("untimed")) && (Status.canResume(status) || Status.canStartNext(status));
+        dc.setColor(Colors.MUTED, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(w / 2, h * (hasAction ? 92 : 89) / 100, Graphics.FONT_XTINY, clockTime(),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // "1:05 PM", or "13:05" when the watch is set to 24-hour time
+    private function clockTime() as String {
+        var t = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var minutes = (t.min as Number).format("%02d");
+        var hour = t.hour as Number;
+        if (System.getDeviceSettings().is24Hour) {
+            return Lang.format("$1$:$2$", [hour, minutes]);
+        }
+        var shown = hour % 12 == 0 ? 12 : hour % 12;
+        return Lang.format("$1$:$2$ $3$", [shown, minutes, hour < 12 ? "AM" : "PM"]);
     }
 
     // A faint full track with the orange part over it. Arcs run counter-clockwise from
