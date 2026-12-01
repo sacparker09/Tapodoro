@@ -24,7 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.unit.dp
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroTheme
 import io.github.sacparker09.tapodoro.ui.theme.TapodoroChip
@@ -76,17 +83,16 @@ class SessionLengthActivity : ComponentActivity() {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                                // Fills up like the app's other bars, gliding between the seconds
+                                val filled by animateFloatAsState(
+                                    targetValue = (START_SECONDS - secondsLeft) / START_SECONDS.toFloat(),
+                                    animationSpec = tween(1_000, easing = LinearEasing),
+                                    label = "startCountdown"
+                                )
                                 LinearProgressIndicator(
-                                    progress = { secondsLeft / START_SECONDS.toFloat() },
+                                    progress = { filled },
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                // A link rather than a button: keeping the default is the usual path
-                                TextButton(onClick = { changing = true }) {
-                                    Text(
-                                        stringResource(R.string.length_change),
-                                        textDecoration = TextDecoration.Underline
-                                    )
-                                }
                             } else {
                                 // Two per row: five chips don't fit across a dialog
                                 AppSettings.SESSION_LENGTH_OPTIONS.chunked(2).forEach { pair ->
@@ -114,13 +120,25 @@ class SessionLengthActivity : ComponentActivity() {
                                     }
                                 }
                             }
+                            // One row: "Change length" on the left, a bold "Start now" on the right
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (!changing) {
+                                    TextButton(onClick = { changing = true }) {
+                                        Text(stringResource(R.string.length_change))
+                                    }
+                                } else Spacer(Modifier.width(1.dp))
+                                Button(onClick = { choose(defaultMinutes) }) {
+                                    Text(stringResource(R.string.length_start_now), fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     },
-                    confirmButton = {
-                        TextButton(onClick = { choose(defaultMinutes) }) {
-                            Text(stringResource(R.string.length_start_now))
-                        }
-                    }
+                    // The buttons are in the row above
+                    confirmButton = {}
                 )
             }
         }
