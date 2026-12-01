@@ -50,6 +50,30 @@ module Status {
         return left;
     }
 
+    // How much of a timed round has gone, 0.0 to 1.0, like the bar on the phone's round card;
+    // null outside a timed round or from a phone app that doesn't send the round's times.
+    // Holds still during a pause, as the round's clock does.
+    function roundProgress(status as Dictionary?) as Float? {
+        if (status == null) {
+            return null;
+        }
+        var start = status[Protocol.ROUND_START];
+        var end = status[Protocol.ROUND_END];
+        if (!(start instanceof Number) || !(end instanceof Number) || end <= start) {
+            return null;
+        }
+        // In a pause, "until" is when the pause ends: the round has gone as far as it will then
+        var at = Time.now().value();
+        if (kind(status).equals("pause")) {
+            var until = status[Protocol.UNTIL];
+            if (until instanceof Number) {
+                at = until;
+            }
+        }
+        var gone = 1.0 - (end - at).toFloat() / (end - start).toFloat();
+        return gone < 0.0 ? 0.0 : (gone > 1.0 ? 1.0 : gone);
+    }
+
     function canResume(status as Dictionary?) as Boolean {
         if (status == null) {
             return false;

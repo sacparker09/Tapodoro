@@ -8,6 +8,8 @@ import Toybox.WatchUi;
 module Colors {
     const ACCENT = 0xFF7A4D;
     const MUTED = 0xB9C3D1;
+    // The progress ring's unfilled part: just visible on black
+    const TRACK = 0x3B2A26;
 }
 
 // The full screen: what's running, a large countdown, and the round's blocked count.
@@ -63,6 +65,12 @@ class MainView extends WatchUi.View {
             return;
         }
 
+        // A thin ring around the edge, filling clockwise from 12 o'clock as the round goes
+        var progress = Status.roundProgress(status);
+        if (progress != null) {
+            drawRing(dc, progress as Float);
+        }
+
         // The round screen is narrower near the top and bottom
         var lineWidth = w * 78 / 100;
 
@@ -95,6 +103,27 @@ class MainView extends WatchUi.View {
         }
     }
 
+    // A faint full track with the orange part over it. Arcs run counter-clockwise from
+    // 3 o'clock in degrees, so clockwise from 12 o'clock is 90 down to 90 - 360 * progress.
+    private function drawRing(dc as Graphics.Dc, progress as Float) as Void {
+        var w = dc.getWidth();
+        var pen = w / 60 < 3 ? 3 : w / 60;
+        var radius = w / 2 - pen / 2 - 1;
+        dc.setPenWidth(pen);
+        dc.setColor(Colors.TRACK, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(w / 2, dc.getHeight() / 2, radius);
+        var sweep = (360 * progress).toNumber();
+        if (sweep > 0) {
+            dc.setColor(Colors.ACCENT, Graphics.COLOR_TRANSPARENT);
+            if (sweep >= 360) {
+                dc.drawCircle(w / 2, dc.getHeight() / 2, radius);
+            } else {
+                dc.drawArc(w / 2, dc.getHeight() / 2, radius, Graphics.ARC_CLOCKWISE, 90, 90 - sweep);
+            }
+        }
+        dc.setPenWidth(1);
+    }
+
     // The action as an outlined button, and a mark on the edge beside the START button that does it
     private function drawAction(dc as Graphics.Dc, y as Number, text as String) as Void {
         var w = dc.getWidth();
@@ -116,21 +145,26 @@ class MainView extends WatchUi.View {
         dc.setPenWidth(1);
     }
 
-    // "Writing · Round 2 of 4": if it doesn't fit even in the smallest font, the label is shortened
-    // and the round number kept whole
+    // "Writing · Round 2 of 4" as two lines centred on y: the label in the accent colour, and
+    // "Round 2 of 4" under it, smaller and muted. A title without the separator ("Short break")
+    // stays one line. The label sits higher, where the round screen is narrower.
     private function drawTitle(dc as Graphics.Dc, y as Number, text as String, width as Number) as Void {
-        var smallest = Graphics.FONT_XTINY;
         var split = text.find(" · ");
-        if (split == null || dc.getTextWidthInPixels(text, smallest) <= width) {
+        if (split == null) {
             drawLine(dc, y, text, width);
             return;
         }
-        var detail = text.substring(split, text.length()) as String;
         var label = text.substring(0, split) as String;
-        var room = width - dc.getTextWidthInPixels(detail, smallest);
-        var shortLabel = Graphics.fitTextToArea(label, smallest, room, dc.getFontHeight(smallest), true);
-        dc.drawText(dc.getWidth() / 2, y, smallest, (shortLabel == null ? "" : shortLabel) + detail,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var detail = text.substring(split + 3, text.length()) as String;
+        var labelWidth = width * 85 / 100;
+        var labelFont = largestFitting(dc, label, [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], labelWidth);
+        var detailFont = largestFitting(dc, detail, [Graphics.FONT_TINY, Graphics.FONT_XTINY], width);
+        var labelHeight = dc.getFontHeight(labelFont);
+        var detailHeight = dc.getFontHeight(detailFont);
+        var top = y - (labelHeight + detailHeight) / 2;
+        drawFitted(dc, top + labelHeight / 2, labelFont, label, labelWidth, labelHeight);
+        dc.setColor(Colors.MUTED, Graphics.COLOR_TRANSPARENT);
+        drawFitted(dc, top + labelHeight + detailHeight / 2, detailFont, detail, width, detailHeight);
     }
 
     // One line in the largest font it fits in whole; cut with an ellipsis only in the smallest

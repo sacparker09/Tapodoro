@@ -10,6 +10,8 @@ module Protocol {
     const BLOCKED = "b";          // blocked openings this round
     const CAN_START_NEXT = "n";   // true during a break: the next round can start early
     const CAN_RESUME = "r";       // true during a pause: it can end early ("Back to focus")
+    const ROUND_START = "s";      // a timed round's start and end, in epoch seconds, for the
+    const ROUND_END = "e";        // progress ring; missing from older phone apps
 
     // Watch to phone
     const ACTION = "a";

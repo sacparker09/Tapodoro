@@ -40,6 +40,9 @@ object GarminLink {
     private const val KEY_BLOCKED = "b"
     private const val KEY_CAN_START_NEXT = "n"
     private const val KEY_CAN_RESUME = "r"
+    // A timed round's start and end (epoch seconds), for the watch's progress ring
+    private const val KEY_ROUND_START = "s"
+    private const val KEY_ROUND_END = "e"
     private const val KEY_ACTION = "a"
     private const val ACTION_NEXT = "next"
     private const val ACTION_SYNC = "sync"
@@ -139,7 +142,16 @@ object GarminLink {
             SessionSurfaces.Kind.BREAK -> "break"
             SessionSurfaces.Kind.UNTIMED -> "untimed"
         }
-        return mapOf(
+        // A timed round (running or paused): how far through it is shows as a ring on the watch.
+        // Older watch apps ignore keys they don't know.
+        val ring = if (status.kind == SessionSurfaces.Kind.FOCUS || status.kind == SessionSurfaces.Kind.PAUSE) {
+            val endAt = sessionEndAt(context)
+            val startedAt = AppSettings.prefs(context).getLong(AppSettings.KEY_SESSION_STARTED_AT, 0L)
+            if (endAt > 0 && startedAt in 1 until endAt) {
+                mapOf(KEY_ROUND_START to (startedAt / 1000).toInt(), KEY_ROUND_END to (endAt / 1000).toInt())
+            } else emptyMap()
+        } else emptyMap()
+        return ring + mapOf(
             KEY_VERSION to 1,
             KEY_KIND to kind,
             KEY_TITLE to status.title,
