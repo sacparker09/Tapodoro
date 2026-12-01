@@ -43,6 +43,9 @@
     <string name="main_start_summary_no_label">%1$s, senza etichetta.</string>
     <string name="main_update">Modifica</string>
     <string name="main_update_done">Fatto</string>
+    <string name="main_change_label">Cambia etichetta</string>
+    <string name="main_round_label_title">Etichetta di questo round</string>
+    <string name="main_round_label_text">Tutto il round conta con la nuova etichetta nei Resoconti, e i round successivi la mantengono.</string>
     <string name="main_permissions_required">Servono dei permessi</string>
     <string name="main_tapodoro_needs_a_few_permissions">Tapodoro ha bisogno di alcuni permessi per controllare e bloccare le app.</string>
     <string name="main_grant_usage_access">Concedi l\'accesso ai dati di utilizzo</string>

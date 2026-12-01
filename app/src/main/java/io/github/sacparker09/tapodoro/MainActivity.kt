@@ -134,6 +134,9 @@ fun MainScreen() {
     var labels by remember { mutableStateOf(RoundLabels.all(context)) }
     var selectedLabel by remember { mutableStateOf(RoundLabels.selected(context)) }
     var showAddLabel by remember { mutableStateOf(false) }
+    // Relabelling the round that's running, from the round card
+    var showRoundLabel by remember { mutableStateOf(false) }
+    var showAddRoundLabel by remember { mutableStateOf(false) }
     // Length and label choices under the Start button, hidden behind "Update"
     var editingStart by rememberSaveable { mutableStateOf(false) }
     var endAt by remember { mutableStateOf(sessionEndAt(context)) }
@@ -486,6 +489,51 @@ fun MainScreen() {
                                 style = MaterialTheme.typography.bodySmall,
                                 color = cardMuted
                             )
+                            // A label never loosens blocking, so a running round can be relabelled
+                            if (roundCard && endAt > 0) {
+                                Text(
+                                    text = stringResource(R.string.main_change_label),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                                    modifier = Modifier
+                                        .padding(top = 6.dp)
+                                        .clip(MaterialTheme.shapes.small)
+                                        .clickable(role = Role.Button) { showRoundLabel = true }
+                                        .padding(vertical = 4.dp)
+                                )
+                            }
+                            if (showRoundLabel) {
+                                RoundLabelDialog(
+                                    current = RoundLabels.ofCurrentRound(context),
+                                    labels = labels,
+                                    onPick = { label ->
+                                        RoundLabels.setCurrentRound(context, label)
+                                        selectedLabel = label
+                                        showRoundLabel = false
+                                        now = System.currentTimeMillis()
+                                    },
+                                    onAdd = {
+                                        showRoundLabel = false
+                                        showAddRoundLabel = true
+                                    },
+                                    onDismiss = { showRoundLabel = false }
+                                )
+                            }
+                            if (showAddRoundLabel) {
+                                AddLabelDialog(
+                                    onDismiss = { showAddRoundLabel = false },
+                                    onAdd = { text ->
+                                        RoundLabels.add(context, text)?.let { added ->
+                                            labels = RoundLabels.all(context)
+                                            RoundLabels.setCurrentRound(context, added)
+                                            selectedLabel = added
+                                            now = System.currentTimeMillis()
+                                        }
+                                        showAddRoundLabel = false
+                                    }
+                                )
+                            }
                         }
                         // Sugo pot: one level of sauce per finished round in this cycle
                         val potOutline = cardMuted
@@ -1162,6 +1210,63 @@ internal fun WeeklyGoalRow(rounds: Int, goal: Int) {
 }
 
 /** Asks for a new round label; the text is trimmed and capped at RoundLabels.MAX_LENGTH. */
+/** Picks the label for the round that's running: None, the saved labels, or a new one. */
+@Composable
+private fun RoundLabelDialog(
+    current: String?,
+    labels: List<String>,
+    onPick: (String?) -> Unit,
+    onAdd: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val colors = remember(labels) { RoundLabels.colors(context) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.main_round_label_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(R.string.main_round_label_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TapodoroChip(
+                        selected = current == null,
+                        onClick = { onPick(null) },
+                        label = { Text(stringResource(R.string.main_none)) }
+                    )
+                    labels.forEach { label ->
+                        TapodoroChip(
+                            selected = current == label,
+                            onClick = { onPick(label) },
+                            label = { Text(label) },
+                            dotColor = colors[label]?.let { LabelColors.of(it) }
+                        )
+                    }
+                    if (labels.size < RoundLabels.MAX_LABELS) {
+                        val addDescription = stringResource(R.string.main_add_a_label)
+                        TapodoroChip(
+                            selected = false,
+                            showCheck = false,
+                            onClick = onAdd,
+                            label = { Text(stringResource(R.string.main_add)) },
+                            modifier = Modifier.semantics { contentDescription = addDescription }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.main_update_done)) }
+        }
+    )
+}
+
 @Composable
 private fun AddLabelDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     var text by remember { mutableStateOf("") }

@@ -40,6 +40,8 @@ class AppMonitoringService : Service() {
     @Volatile private var notifiedEndAt = 0L
     // Minutes left as last shown in the notification (0 = under a minute)
     @Volatile private var notifiedMinutes = -1
+    // The round label the notification shows; it can be changed mid-round from the main screen
+    @Volatile private var notifiedLabel: String? = null
 
     companion object {
         const val NOTIFICATION_ID = 1
@@ -176,7 +178,8 @@ class AppMonitoringService : Service() {
                 val endAt = sessionEndAt(localContext)
                 // Not once the service is shutting down: onDestroy clears the end time, and
                 // posting then would leave a stale "Tapodoro is Active" behind
-                if ((endAt != notifiedEndAt || minutesLeftShown(localContext) != notifiedMinutes) && isRunning) {
+                if ((endAt != notifiedEndAt || minutesLeftShown(localContext) != notifiedMinutes ||
+                        RoundLabels.ofCurrentRound(localContext) != notifiedLabel) && isRunning) {
                     notifiedEndAt = endAt
                     notificationManager().notify(NOTIFICATION_ID, buildNotification(endAt))
                 }
@@ -256,6 +259,7 @@ class AppMonitoringService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
         notifiedMinutes = minutesLeftShown(this)
+        notifiedLabel = RoundLabels.ofCurrentRound(this)
         val breakEnd = breakEndAt(this)
         // "Study · Round 2 of 4"; just the title without the cycle
         fun withRound(title: String) =

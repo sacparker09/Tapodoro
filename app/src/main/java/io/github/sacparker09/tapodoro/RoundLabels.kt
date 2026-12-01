@@ -173,6 +173,21 @@ object RoundLabels {
         ).joinToString(context.getString(R.string.list_separator)).ifEmpty { null }
 
     /** The label of the round running now (or the one that just ended), or null. */
+    /**
+     * Relabels the round that's running (null = no label). Its minutes go into Reports when it
+     * ends, so the whole round counts under the new label. It also becomes the pick for the
+     * rounds after it, like choosing one before starting.
+     */
+    fun setCurrentRound(context: Context, label: String?) {
+        AppSettings.prefs(context).edit {
+            if (label == null) remove(AppSettings.KEY_SESSION_LABEL)
+            else putString(AppSettings.KEY_SESSION_LABEL, label)
+        }
+        select(context, label)
+        // Tile, widget and watch; the round's notification follows within a second
+        SessionSurfaces.refresh(context)
+    }
+
     fun ofCurrentRound(context: Context): String? =
         AppSettings.prefs(context).getString(AppSettings.KEY_SESSION_LABEL, null)
 }

@@ -43,6 +43,9 @@
     <string name="main_start_summary_no_label">%1$s, sin etiqueta.</string>
     <string name="main_update">Cambiar</string>
     <string name="main_update_done">Listo</string>
+    <string name="main_change_label">Cambiar etiqueta</string>
+    <string name="main_round_label_title">Etiqueta de esta ronda</string>
+    <string name="main_round_label_text">Toda la ronda cuenta con la nueva etiqueta en Informes, y las siguientes rondas la mantienen.</string>
     <string name="main_permissions_required">Faltan permisos</string>
     <string name="main_tapodoro_needs_a_few_permissions">Tapodoro necesita algunos permisos para vigilar y bloquear apps.</string>
     <string name="main_grant_usage_access">Dar acceso a datos de uso</string>
