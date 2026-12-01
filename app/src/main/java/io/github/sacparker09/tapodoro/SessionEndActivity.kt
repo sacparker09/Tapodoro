@@ -203,11 +203,14 @@ private fun CycleBreakScreen(
 
     LaunchedEffect(Unit) {
         while (true) {
-            now = System.currentTimeMillis()
-            restartAt = FocusRestart.restartAt(context)
             // The next round started, or the cycle ended, elsewhere. A break that ran out stays
-            // here, counting on below zero until the user starts the next round.
-            if (restartAt == 0L) { onDone(); break }
+            // here, counting on below zero until the user starts the next round. Checked before
+            // it's shown: drawing a cleared (0) end time while the screen closes flashed a huge
+            // negative countdown.
+            val latest = FocusRestart.restartAt(context)
+            if (latest == 0L) { onDone(); break }
+            now = System.currentTimeMillis()
+            restartAt = latest
             delay(1000)
         }
     }
