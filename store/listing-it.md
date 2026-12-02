@@ -50,7 +50,7 @@ I TUOI PROGRESSI
 PRIVACY PER PROGETTO
 • Nessun account, nessuna pubblicità, nessun tracciamento
 • Tapodoro non ha accesso a internet: tutto resta sul tuo telefono
-• Gratuita e open source (Apache 2.0)
+• Gratuita e senza abbonamento
 
 NELLA TUA LINGUA
 • English, Español, Italiano e 日本語

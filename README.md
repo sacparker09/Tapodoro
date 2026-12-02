@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sacparker09/Tapodoro/releases/latest">
-    <img src="https://img.shields.io/github/v/release/sacparker09/Tapodoro?label=Download&logo=android&color=00C27A" />
+  <a href="https://play.google.com/store/apps/details?id=com.sparkinn.tapodoro">
+    <img src="https://img.shields.io/badge/Get_it_on-Google_Play-00C27A?logo=googleplay" />
   </a>
 </p>
 
-<p align="center">Android 7.0+ &nbsp;·&nbsp; Apache 2.0 &nbsp;·&nbsp; Free, no account, no tracking &nbsp;·&nbsp; English · Español · Italiano · 日本語</p>
+<p align="center">Android 7.0+ &nbsp;·&nbsp; Free, no account, no tracking &nbsp;·&nbsp; English · Español · Italiano · 日本語</p>
 
 ---
 
@@ -76,13 +76,13 @@
 - **🔁 Survives restarts** — A reboot or an app update mid-round picks right back up.
 - **♿ Accessible** — Every control works with TalkBack and Voice Access.
 - **🌍 Four languages** — English, Spanish, Italian and Japanese.
-- **🔓 Private and open** — No account, no ads, no internet access: everything stays on your phone. Free and open source.
+- **🔓 Private** — No account, no ads, no internet access: everything stays on your phone.
 
 ---
 
 ## 🚀 Getting Started
 
-1. **Install** — Download the APK from the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest).
+1. **Install** — Get Tapodoro from [Google Play](https://play.google.com/store/apps/details?id=com.sparkinn.tapodoro).
 2. **First run** — Tapodoro walks you through the two permissions it needs (Usage access and Display over other apps), the apps to allow (everything else is blocked during a round), and making a key.
 3. **Make a key** — Write an NFC tag or create a QR code, and keep it somewhere you have to get up for.
 4. **Start a round** — Pick a length and a label and tap **Start Focus**.

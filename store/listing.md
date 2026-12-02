@@ -56,7 +56,7 @@ SEE YOUR PROGRESS
 PRIVATE BY DESIGN
 • No account, no ads, no tracking
 • Tapodoro has no internet access: everything stays on your phone
-• Free and open source (Apache 2.0)
+• Free, with no subscription
 
 IN YOUR LANGUAGE
 • English, Español, Italiano and 日本語

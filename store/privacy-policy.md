@@ -5,8 +5,7 @@
 - One plain, public web page (HTML, not a PDF), reachable without signing in. Google Play
   checks that the address opens.
 - Page title: "Tapodoro Privacy Policy". Keep the headings and the permissions table below.
-- Fill in the two placeholders: **[CONTACT EMAIL]** (the same developer email as in Play
-  Console) and, if wanted, **[SOURCE CODE LINK]**; otherwise delete the "Open source" section.
+- Fill in the placeholder **[CONTACT EMAIL]** (the same developer email as in Play Console).
 - Don't add analytics, cookies, ads or tracking scripts to the page: the policy says Tapodoro
   collects nothing, and the page shouldn't contradict that.
 - Please send back the page's final address. It goes into the app (Settings → About → Privacy
@@ -67,11 +66,6 @@ apps opened and, if you use them, work-shift times and breaks) only to the place
 ## Children
 
 Tapodoro collects no personal information from anyone, including children.
-
-## Open source
-
-Tapodoro is open source under the Apache 2.0 license, so anyone can check what it does:
-[SOURCE CODE LINK].
 
 ## Changes
 

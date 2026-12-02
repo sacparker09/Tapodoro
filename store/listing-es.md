@@ -50,7 +50,7 @@ TU PROGRESO
 PRIVACIDAD DE SERIE
 • Sin cuenta, sin anuncios, sin seguimiento
 • Tapodoro no tiene acceso a internet: todo se queda en tu teléfono
-• Gratis y de código abierto (Apache 2.0)
+• Gratis y sin suscripción
 
 EN TU IDIOMA
 • English, Español, Italiano y 日本語

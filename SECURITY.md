@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the [latest release](https://github.com/sacparker09/Tapodoro/releases/latest) is supported. Tapodoro runs entirely on-device with no server component, so updating to the newest APK is always the fix path.
+Only the latest version on [Google Play](https://play.google.com/store/apps/details?id=com.sparkinn.tapodoro) is supported. Tapodoro runs entirely on-device with no server component, so updating to the newest version is always the fix path.
 
 ## Reporting a Vulnerability
 
