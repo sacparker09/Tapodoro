@@ -245,7 +245,11 @@
     <string name="status_pick_round">Pick a length and start a round</string>
     <string name="status_pick_focus">Pick a length and start a focus</string>
     <string name="main_nfc_launch_blocked">Scanning your tag outside Tapodoro won\'t work until you allow \"Launch via NFC\" for Tapodoro.</string>
-    <string name="main_alarms_explanation">So breaks end and scheduled sessions start on time. Without it, Android may run them a few minutes late.</string>
+    <string name="main_alarms_explanation">So the next round starts on its own when a break ends, and scheduled sessions start on time. Without it, you\'ll have to open Tapodoro to start them.</string>
+    <string name="onboarding_alarms_recommended">Alarms &amp; reminders (recommended)</string>
+    <string name="onboarding_alarms_why">Starts the next round on its own when a break ends, and runs scheduled sessions on time.</string>
+    <string name="notif_tap_to_start_title">Time to focus</string>
+    <string name="notif_tap_to_start_text">Tap to start blocking. To have rounds start on their own, allow Alarms &amp; reminders for Tapodoro.</string>
     <string name="main_add_a_label">Add a label</string>
     <string name="main_start_next_round_now">Start the next round now</string>
     <string name="main_start_focus">Start Focus</string>

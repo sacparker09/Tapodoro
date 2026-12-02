@@ -15,12 +15,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Exact alarms end breaks and start scheduled blocking on time. USE_EXACT_ALARM
-         (auto-granted to timer apps) covers 13+. SCHEDULE_EXACT_ALARM covers 12/12L, and is
-         the fallback if USE_EXACT_ALARM is ever dropped: the main screen then asks the user
-         to allow "Alarms & reminders" (ExactAlarms) -->
+    <!-- Exact alarms end breaks and start scheduled blocking on time. SCHEDULE_EXACT_ALARM
+         is granted by the user ("Alarms & reminders"); until then the main screen asks
+         (ExactAlarms). Play allows USE_EXACT_ALARM only for alarm clock and calendar apps,
+         so it's removed here even if a library ever adds it. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.USE_EXACT_ALARM"
+        tools:node="remove" />
 
     <uses-permission android:name="android.permission.NFC" />
     <!-- Three pulses when a timed session ends -->

@@ -238,6 +238,7 @@ fun stopMonitoringSession(context: Context) {
         .remove(AppSettings.KEY_BREAK_END_AT)
         .apply()
     cancelPendingServiceRestart(context)
+    ExactAlarms.clearTapToStart(context)
     SessionSurfaces.refresh(context)
 }
 
@@ -258,7 +259,24 @@ fun cancelPendingServiceRestart(context: Context) {
 fun startMonitoringService(context: Context) {
     val intent = Intent(context, AppMonitoringService::class.java)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        context.startForegroundService(intent)
+        try {
+            context.startForegroundService(intent)
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses a background start unless an exact alarm (or the user) triggered
+            // it. Without "Alarms & reminders" the alarm was inexact: mark the session active so
+            // MainActivity starts blocking when Tapodoro is next opened, and ask the user to tap.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                e is android.app.ForegroundServiceStartNotAllowedException
+            ) {
+                android.util.Log.w("ServiceUtils", "Background service start not allowed.", e)
+                AppSettings.prefs(context).edit()
+                    .putBoolean(AppSettings.KEY_MONITORING_ACTIVE, true)
+                    .apply()
+                ExactAlarms.notifyTapToStart(context)
+            } else {
+                throw e
+            }
+        }
     } else {
         context.startService(intent)
     }

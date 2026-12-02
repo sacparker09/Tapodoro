@@ -242,7 +242,11 @@
     <string name="status_pick_round">Scegli una durata e inizia un round</string>
     <string name="status_pick_focus">Scegli una durata e inizia a concentrarti</string>
     <string name="main_nfc_launch_blocked">La scansione del tag fuori da Tapodoro non funzionerà finché non consenti «Avvio tramite NFC» per Tapodoro.</string>
-    <string name="main_alarms_explanation">Così le pause finiscono e le sessioni programmate iniziano in orario. Senza questo permesso, Android può ritardarle di qualche minuto.</string>
+    <string name="main_alarms_explanation">Così il round successivo parte da solo alla fine di una pausa e le sessioni programmate iniziano in orario. Senza questo permesso dovrai aprire Tapodoro per avviarli.</string>
+    <string name="onboarding_alarms_recommended">Sveglie e promemoria (consigliato)</string>
+    <string name="onboarding_alarms_why">Avvia da solo il round successivo quando finisce una pausa e fa partire in orario le sessioni programmate.</string>
+    <string name="notif_tap_to_start_title">È ora di concentrarsi</string>
+    <string name="notif_tap_to_start_text">Tocca per avviare il blocco. Perché i round partano da soli, consenti Sveglie e promemoria per Tapodoro.</string>
     <string name="main_add_a_label">Aggiungi un\'etichetta</string>
     <string name="main_start_next_round_now">Inizia subito il prossimo round</string>
     <string name="main_start_focus">Inizia</string>

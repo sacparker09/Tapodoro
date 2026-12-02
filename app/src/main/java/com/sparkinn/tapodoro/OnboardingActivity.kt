@@ -134,6 +134,7 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
     val hasUsage = remember(resumes) { hasUsageStatsPermission(context) }
     val hasOverlay = remember(resumes) { Settings.canDrawOverlays(context) }
     var hasNotifications by remember(resumes) { mutableStateOf(notificationsAllowed(context)) }
+    val hasAlarms = remember(resumes) { ExactAlarms.allowed(context) }
     val allowedCount = remember(resumes) { AllowedApps.chosen(context).size }
 
     fun next() = scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
@@ -152,7 +153,7 @@ private fun OnboardingScreen(onFinish: () -> Unit) {
         ) { page ->
             when (page) {
                 0 -> WelcomePage()
-                1 -> PermissionsPage(hasUsage, hasOverlay, hasNotifications, onNotifications = { hasNotifications = it })
+                1 -> PermissionsPage(hasUsage, hasOverlay, hasNotifications, hasAlarms, onNotifications = { hasNotifications = it })
                 2 -> AllowedAppsPage(allowedCount)
                 else -> KeyPage()
             }
@@ -257,6 +258,7 @@ private fun PermissionsPage(
     hasUsage: Boolean,
     hasOverlay: Boolean,
     hasNotifications: Boolean,
+    hasAlarms: Boolean,
     onNotifications: (Boolean) -> Unit
 ) = Page {
     val context = LocalContext.current
@@ -290,6 +292,16 @@ private fun PermissionsPage(
             why = stringResource(R.string.onboarding_shows_the_countdown_while_you),
             granted = hasNotifications,
             onAllow = { notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        )
+    }
+    // Off by default for new installs on Android 14+; without it the next round can't start
+    // on its own when a break ends (see ExactAlarms)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        PermissionCard(
+            title = stringResource(R.string.onboarding_alarms_recommended),
+            why = stringResource(R.string.onboarding_alarms_why),
+            granted = hasAlarms,
+            onAllow = { runCatching { context.startActivity(ExactAlarms.settingsIntent(context)) } }
         )
     }
 }

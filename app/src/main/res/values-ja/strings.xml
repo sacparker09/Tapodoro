@@ -236,7 +236,11 @@
     <string name="status_pick_round">時間を選んでラウンドを開始</string>
     <string name="status_pick_focus">時間を選んで集中を開始</string>
     <string name="main_nfc_launch_blocked">Tapodoro の「NFC 経由で起動」を許可するまで、アプリの外でタグをスキャンしても動作しません。</string>
-    <string name="main_alarms_explanation">休憩の終了やスケジュールしたセッションの開始を時間どおりにするために必要です。許可しないと、Android が数分遅らせることがあります。</string>
+    <string name="main_alarms_explanation">休憩が終わると次のラウンドが自動で始まり、スケジュールしたセッションも時間どおりに始まります。許可しないと、開始するたびに Tapodoro を開く必要があります。</string>
+    <string name="onboarding_alarms_recommended">アラームとリマインダー（推奨）</string>
+    <string name="onboarding_alarms_why">休憩が終わると次のラウンドを自動で開始し、スケジュールしたセッションを時間どおりに実行します。</string>
+    <string name="notif_tap_to_start_title">集中の時間です</string>
+    <string name="notif_tap_to_start_text">タップしてブロックを開始します。ラウンドを自動で始めるには、Tapodoro のアラームとリマインダーを許可してください。</string>
     <string name="main_add_a_label">ラベルを追加</string>
     <string name="main_start_next_round_now">次のラウンドを今すぐ開始</string>
     <string name="main_start_focus">集中を開始</string>

@@ -73,6 +73,7 @@ class AppMonitoringService : Service() {
         // service started with startForegroundService() ends without having gone foreground
         notifiedEndAt = sessionEndAt(this)
         startForeground(NOTIFICATION_ID, buildNotification(notifiedEndAt))
+        ExactAlarms.clearTapToStart(this)
         // Screen-on is only delivered to runtime-registered receivers
         registerReceiver(wakeReceiver, android.content.IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)

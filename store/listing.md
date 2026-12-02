@@ -139,16 +139,9 @@ user stops it. No existing foreground service type covers app blocking.
 Video idea (screen recording, under 30 s): start a round, open a blocked app, show the block
 screen and the countdown notification, end the round.
 
-**Exact alarms (USE_EXACT_ALARM)** — declare the app as a **timer app**:
-
-```
-Tapodoro is a focus timer. Exact alarms end each focus round on time, start the next round
-when a break ends, give a one-minute warning before a break ends, and start scheduled focus
-sessions at the time the user set. Late alarms would end rounds and breaks at the wrong time.
-```
-
-If Play rejects USE_EXACT_ALARM, the fallback is SCHEDULE_EXACT_ALARM with an in-app prompt
-to allow "Alarms & reminders" (a code change).
+**Exact alarms:** no declaration. Tapodoro uses SCHEDULE_EXACT_ALARM, which the user allows
+as "Alarms & reminders" (the main screen asks). Play allows USE_EXACT_ALARM only for alarm
+clock and calendar apps, so the manifest removes it.
 
 **Usage access (PACKAGE_USAGE_STATS):** no Play Console form, but reviewers read the
 description: the full description above explains it.
