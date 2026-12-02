@@ -9,7 +9,7 @@ Key facts:
 - Unlock methods: any NDEF-compatible NFC tag (NTAG213/215/216), or a per-install QR code generated in the app.
 - Strict Mode: sessions can only be stopped by scanning with Tapodoro open in the foreground; scanning on a block screen unlocks just that one app for a limited time (1–30 minutes).
 - Scheduled Blocking: sessions start and stop automatically at chosen times and days, including overnight windows.
-- Automation: opt-in broadcast actions (io.github.sacparker09.tapodoro.SCHEDULE_START / SCHEDULE_STOP) let Tasker, MacroDroid, or Samsung Routines trigger sessions.
+- Automation: opt-in broadcast actions (com.sparkinn.tapodoro.SCHEDULE_START / SCHEDULE_STOP) let Tasker, MacroDroid, or Samsung Routines trigger sessions.
 - Configurable friction: 0–5 five-minute breaks per session; emergency override hold of 30 seconds, 1, 2 or 3 minutes (always available).
 - Safety list: the dialer, SMS app, camera, settings, system UI, and launcher can never be blocked.
 - Privacy: everything runs locally on-device in a Room database; no account, no analytics, internet not required.

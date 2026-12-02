@@ -202,7 +202,7 @@
     <string name="settings_strict_mode_caption">Una sessione si può fermare solo scansionando con Tapodoro aperto. Scansionare su una schermata di blocco sblocca solo quell\'app, per un po\'.</string>
     <string name="settings_cover_caption">Un conto alla rovescia a schermo intero copre tutto tranne le app consentite, Tapodoro, le chiamate, i messaggi, le sveglie e la fotocamera. Il pulsante – lo toglie per 30 secondi.</string>
     <string name="settings_none_chosen">Nessuna scelta</string>
-    <string name="settings_automation_caption">Tasker, MacroDroid, Routine di Samsung e app simili possono avviare o fermare le sessioni inviando io.github.sacparker09.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
+    <string name="settings_automation_caption">Tasker, MacroDroid, Routine di Samsung e app simili possono avviare o fermare le sessioni inviando com.sparkinn.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
     <string name="settings_colour_for">Colore di %1$s</string>
     <string name="settings_choose_colour">Scegli %1$s</string>
     <string name="settings_colour_current">%1$s, attuale</string>

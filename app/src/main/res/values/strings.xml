@@ -202,7 +202,7 @@
     <string name="settings_cover_caption">A full-screen countdown covers everything except your allowed apps, Tapodoro, calls, messages, alarms and the camera. The – button lifts it for 30 seconds.</string>
     <string name="settings_none_chosen">None chosen</string>
     <string name="settings_count_of_max" translatable="false">%1$d/%2$d</string>
-    <string name="settings_automation_caption">Tasker, MacroDroid, Samsung Routines and similar apps can start or stop sessions by broadcasting io.github.sacparker09.tapodoro.SCHEDULE_START or SCHEDULE_STOP</string>
+    <string name="settings_automation_caption">Tasker, MacroDroid, Samsung Routines and similar apps can start or stop sessions by broadcasting com.sparkinn.tapodoro.SCHEDULE_START or SCHEDULE_STOP</string>
     <string name="settings_version" translatable="false">Tapodoro %1$s</string>
     <string name="settings_colour_for">Colour for %1$s</string>
     <string name="settings_choose_colour">Choose %1$s</string>

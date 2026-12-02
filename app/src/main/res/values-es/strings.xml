@@ -202,7 +202,7 @@
     <string name="settings_strict_mode_caption">Una sesión solo se puede detener escaneando con Tapodoro abierto. Escanear en una pantalla de bloqueo desbloquea solo esa app, por un tiempo.</string>
     <string name="settings_cover_caption">Una cuenta atrás a pantalla completa lo cubre todo salvo tus apps permitidas, Tapodoro, las llamadas, los mensajes, las alarmas y la cámara. El botón – la retira durante 30 segundos.</string>
     <string name="settings_none_chosen">Ninguna elegida</string>
-    <string name="settings_automation_caption">Tasker, MacroDroid, Rutinas de Samsung y apps parecidas pueden empezar o detener sesiones enviando io.github.sacparker09.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
+    <string name="settings_automation_caption">Tasker, MacroDroid, Rutinas de Samsung y apps parecidas pueden empezar o detener sesiones enviando com.sparkinn.tapodoro.SCHEDULE_START o SCHEDULE_STOP</string>
     <string name="settings_colour_for">Color de %1$s</string>
     <string name="settings_choose_colour">Elegir %1$s</string>
     <string name="settings_colour_current">%1$s, actual</string>

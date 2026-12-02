@@ -1,0 +1,29 @@
+package com.sparkinn.tapodoro
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+
+class ShortcutHandlerActivity : ComponentActivity() {
+
+    companion object {
+        const val ACTION_START_MONITORING = "com.sparkinn.tapodoro.START_MONITORING"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if (intent?.action == ACTION_START_MONITORING) {
+            if (!isSessionActive(this)) {
+                startTimedSession(this, AppSettings.defaultFocusMinutes(this))
+                startActivity(android.content.Intent(this, SessionLengthActivity::class.java))
+            } else {
+                Toast.makeText(this, R.string.shortcut_handler_a_focus_is_already_running, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Finish the activity immediately as it has no UI
+        finish()
+    }
+}
+

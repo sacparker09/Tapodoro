@@ -125,13 +125,13 @@ Enable **Settings → Allow automation apps**, then have your automation app sen
 
 ```
 # Start a session
-am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sacparker09.tapodoro.SCHEDULE_START
+am broadcast -n com.sparkinn.tapodoro/.ScheduleReceiver -a com.sparkinn.tapodoro.SCHEDULE_START
 
 # Stop a session
-am broadcast -n io.github.sacparker09.tapodoro/.ScheduleReceiver -a io.github.sacparker09.tapodoro.SCHEDULE_STOP
+am broadcast -n com.sparkinn.tapodoro/.ScheduleReceiver -a com.sparkinn.tapodoro.SCHEDULE_STOP
 ```
 
-In Tasker: **System → Send Intent** with Action `io.github.sacparker09.tapodoro.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `io.github.sacparker09.tapodoro`, Class `io.github.sacparker09.tapodoro.ScheduleReceiver`, Target `Broadcast Receiver`. External triggers are ignored unless the toggle is on.
+In Tasker: **System → Send Intent** with Action `com.sparkinn.tapodoro.SCHEDULE_START` (or `SCHEDULE_STOP`), Package `com.sparkinn.tapodoro`, Class `com.sparkinn.tapodoro.ScheduleReceiver`, Target `Broadcast Receiver`. External triggers are ignored unless the toggle is on.
 
 ---
 

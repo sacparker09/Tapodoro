@@ -200,7 +200,7 @@
     <string name="settings_strict_mode_caption">セッションは Tapodoro を開いた状態でスキャンしないと停止できません。ブロック画面でスキャンすると、そのアプリだけが一時的に解除されます。</string>
     <string name="settings_cover_caption">全画面のカウントダウンが、許可したアプリ、Tapodoro、通話、メッセージ、アラーム、カメラ以外をすべて覆います。「–」ボタンで30秒間だけ非表示にできます。</string>
     <string name="settings_none_chosen">未選択</string>
-    <string name="settings_automation_caption">Tasker、MacroDroid、Samsung のルーティンなどのアプリから、io.github.sacparker09.tapodoro.SCHEDULE_START または SCHEDULE_STOP を送信してセッションを開始・停止できます</string>
+    <string name="settings_automation_caption">Tasker、MacroDroid、Samsung のルーティンなどのアプリから、com.sparkinn.tapodoro.SCHEDULE_START または SCHEDULE_STOP を送信してセッションを開始・停止できます</string>
     <string name="settings_colour_for">%1$s の色</string>
     <string name="settings_choose_colour">%1$s を選択</string>
     <string name="settings_colour_current">%1$s（現在の色）</string>

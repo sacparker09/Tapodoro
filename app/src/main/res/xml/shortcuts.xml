@@ -8,9 +8,9 @@
         android:shortcutDisabledMessage="@string/shortcut_start_session_disabled">
         <!-- Must match ShortcutHandlerActivity.ACTION_START_MONITORING -->
         <intent
-            android:action="io.github.sacparker09.tapodoro.START_MONITORING"
-            android:targetPackage="io.github.sacparker09.tapodoro"
-            android:targetClass="io.github.sacparker09.tapodoro.ShortcutHandlerActivity" />
+            android:action="com.sparkinn.tapodoro.START_MONITORING"
+            android:targetPackage="com.sparkinn.tapodoro"
+            android:targetClass="com.sparkinn.tapodoro.ShortcutHandlerActivity" />
     </shortcut>
 </shortcuts>
 

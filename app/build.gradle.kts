@@ -13,11 +13,11 @@ val localProps = Properties().apply {
 }
 
 android {
-    namespace = "io.github.sacparker09.tapodoro"
+    namespace = "com.sparkinn.tapodoro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.sacparker09.tapodoro"
+        applicationId = "com.sparkinn.tapodoro"
         minSdk = 24
         targetSdk = 36
         versionCode = 9
