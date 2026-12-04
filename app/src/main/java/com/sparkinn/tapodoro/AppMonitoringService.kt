@@ -56,6 +56,7 @@ class AppMonitoringService : Service() {
         const val ACTION_SHOW_COVER = "com.sparkinn.tapodoro.ACTION_SHOW_COVER"
         const val EXTRA_UNLOCK_PACKAGE = "com.sparkinn.tapodoro.extra.UNLOCK_PACKAGE"
         private const val INITIAL_EVENT_LOOKBACK_MS = 60 * 60 * 1000L
+        private const val EVENT_OVERLAP_MS = 5_000L
         private const val UNLOCK_SETTLE_MS = 1_500L
         private const val SCREEN_OFF_POLL_MS = 15_000L
         private const val DREAM_ACTIVITY = "android.service.dreams.DreamActivity"
@@ -451,7 +452,12 @@ class AppMonitoringService : Service() {
     private fun getForegroundApp(): String? {
         val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val now = System.currentTimeMillis()
-        val begin = if (lastEventTimestamp == 0L) now - INITIAL_EVENT_LOOKBACK_MS else lastEventTimestamp + 1
+        // Re-read the last few seconds each time, not only events newer than the last one seen:
+        // Android sometimes records an app switch a moment late, with an earlier time than events
+        // already read, and skipping it left the previous app "in front" (the cover stayed up
+        // over an allowed app). Events come in time order, so the newest switch still wins.
+        val begin = if (lastEventTimestamp == 0L) now - INITIAL_EVENT_LOOKBACK_MS
+            else lastEventTimestamp - EVENT_OVERLAP_MS
         val events = usageStatsManager.queryEvents(begin, now)
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
@@ -459,9 +465,12 @@ class AppMonitoringService : Service() {
             // A system dialog (permission prompt, share sheet) belongs to the app behind
             // it, so a blocked app asking for a permission as it opens is still blocked
             // A screensaver (the Clock's, while charging) isn't the app being opened
+            // A screen from an app with no home-screen icon (Google sign-in, a photo picker) also
+            // belongs to the app that opened it, so an allowed app isn't covered while using it
             if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND &&
                 event.packageName !in SessionCover.SYSTEM_DIALOGS &&
-                event.className != DREAM_ACTIVITY
+                event.className != DREAM_ACTIVITY &&
+                AllowedApps.isOwnApp(this, event.packageName)
             ) {
                 currentForegroundApp = event.packageName
             }

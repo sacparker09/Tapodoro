@@ -64,8 +64,20 @@ object AllowedApps {
      */
     fun isBlocked(context: Context, pkg: String): Boolean {
         if (isAllowed(context, pkg)) return false
-        return launchable.getOrPut(pkg) { context.packageManager.getLaunchIntentForPackage(pkg) != null }
+        return isLaunchable(context, pkg)
     }
+
+    /**
+     * Whether a screen from [pkg] is an app of its own. A screen from an app without a
+     * home-screen icon (Google sign-in, the photo or file picker, a payment sheet) is one that
+     * the app in front opened, so it counts as that app: the cover mustn't come up over it in an
+     * allowed app. Home screens and always-allowed apps (the in-call screen) always count.
+     */
+    fun isOwnApp(context: Context, pkg: String): Boolean =
+        isAllowed(context, pkg) || isLaunchable(context, pkg)
+
+    private fun isLaunchable(context: Context, pkg: String): Boolean =
+        launchable.getOrPut(pkg) { context.packageManager.getLaunchIntentForPackage(pkg) != null }
 
     /** The apps the picker offers: everything with a home-screen icon that isn't always allowed. */
     fun choosable(context: Context): List<AppInfo> {
